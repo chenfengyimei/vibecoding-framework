@@ -9,4 +9,4 @@
 - **Rules**：只为实际功能建包，不建空壳；git 是唯一 Git 出口，task 是唯一 task.json 写入口，persistence 是唯一持久化原语；支撑包不反向依赖系统包。
 - **Related**：[docs/architecture/MODULE_BOUNDARIES.md](../docs/architecture/MODULE_BOUNDARIES.md)。
 
-当前已实现：cli、platform、persistence、security、config、workspace、git（探测）、bootstrap、intelligence、task（M0–M3）。其余包随里程碑创建。
+当前已实现：cli、platform、persistence、security、config、workspace、git（探测+底层+guard）、gitgov、bootstrap、intelligence、task（M0–M4）。其余包随里程碑创建。

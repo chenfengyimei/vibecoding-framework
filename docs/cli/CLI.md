@@ -58,8 +58,8 @@
 | `vcf scan` | `--full --incremental` | 不可用 | ✅ M2 |
 | `vcf task new\|show\|list\|transition\|checkpoint\|handoff\|resume\|board\|archive` | `--id --level --to --reason` | 不可用 | ✅ M3 |
 | `vcf lease acquire\|renew\|release` | `--id --minutes` | 不可用 | ✅ M3 |
-| `vcf git status\|start\|preflight\|commit\|push\|sync\|integrate\|recover\|cleanup\|worktree` | `--task --message --target` | 不可用 | 🚧 M4 |
-| `vcf guard check` | `--op force-push\|reset-hard\|clean\|delete-branch` | 不可用 | 🚧 M4 |
+| `vcf git status\|start\|preflight\|commit\|push\|sync\|integrate\|recover\|cleanup\|worktree` | `--task --message --target` | 不可用 | ✅ M4 |
+| `vcf guard check` | `--op force-push\|reset-hard\|clean\|delete-branch` | 不可用 | ✅ M4 |
 | `vcf test plan\|run\|evidence\|invalidate` | `--task --level --scope` | 不可用 | 🚧 M5 |
 | `vcf validate` | `config\|task\|docs\|repo\|all` | 仅人工 | ✅ M1(config) / 🚧 M7 |
 | `vcf update check\|apply\|rollback` | `--backup-id --source` | `--source` 手工比对 | 🚧 M7 |

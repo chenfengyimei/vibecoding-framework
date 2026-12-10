@@ -1,0 +1,144 @@
+package git
+
+import (
+	"fmt"
+	"strings"
+	"time"
+)
+
+// Add 暂存指定路径（禁止 -A）。
+func Add(dir string, paths []string) error {
+	if len(paths) == 0 {
+		return fmt.Errorf("no paths to add")
+	}
+	args := append([]string{"add", "--"}, paths...)
+	_, err := run(dir, defaultTimeout, args...)
+	return err
+}
+
+// Commit 提交并返回新 HEAD SHA。
+func Commit(dir, message string) (string, error) {
+	if _, err := run(dir, defaultTimeout, "commit", "-m", message); err != nil {
+		return "", err
+	}
+	return HeadCommit(dir)
+}
+
+// CreateBranch 基于 base 创建并切换分支（base 为空则用当前 HEAD）。
+func CreateBranch(dir, branch, base string) error {
+	args := []string{"switch", "-c", branch}
+	if base != "" {
+		args = append(args, base)
+	}
+	_, err := run(dir, defaultTimeout, args...)
+	return err
+}
+
+// Checkout 切换已有分支。
+func Checkout(dir, branch string) error {
+	_, err := run(dir, defaultTimeout, "checkout", branch)
+	return err
+}
+
+// BranchExists 判断本地分支是否存在。
+func BranchExists(dir, branch string) bool {
+	_, err := run(dir, defaultTimeout, "rev-parse", "--verify", branch)
+	return err == nil
+}
+
+// RemoteExists 判断远程是否存在。
+func RemoteExists(dir, remote string) bool {
+	_, err := run(dir, defaultTimeout, "remote", "get-url", remote)
+	return err == nil
+}
+
+// Push 推送分支（绝不 force）。
+func Push(dir, remote, branch string) error {
+	_, err := run(dir, defaultTimeout, "push", remote, branch)
+	return err
+}
+
+// Fetch 拉取远程信息。
+func Fetch(dir, remote string) error {
+	_, err := run(dir, 300*time.Second, "fetch", remote)
+	return err
+}
+
+// Merge 合并分支（--no-ff），冲突时返回错误。
+func Merge(dir, branch string) error {
+	_, err := run(dir, defaultTimeout, "merge", "--no-ff", branch)
+	return err
+}
+
+// MergeAbort 安全终止未完成的 merge。
+func MergeAbort(dir string) error {
+	_, err := run(dir, defaultTimeout, "merge", "--abort")
+	return err
+}
+
+// ConflictedFiles 返回冲突文件列表。
+func ConflictedFiles(dir string) ([]string, error) {
+	out, err := run(dir, defaultTimeout, "diff", "--name-only", "--diff-filter=U")
+	if err != nil {
+		return nil, err
+	}
+	var files []string
+	for _, l := range strings.Split(out, "\n") {
+		if strings.TrimSpace(l) != "" {
+			files = append(files, l)
+		}
+	}
+	return files, nil
+}
+
+// WorktreeAdd 用官方 worktree 创建独立工作区与新分支。
+func WorktreeAdd(dir, path, branch string) error {
+	_, err := run(dir, defaultTimeout, "worktree", "add", "-b", branch, path)
+	return err
+}
+
+// StatusLines 返回 porcelain 状态行。
+func StatusLines(dir string) ([]string, error) {
+	out, err := run(dir, defaultTimeout, "status", "--porcelain")
+	if err != nil {
+		return nil, err
+	}
+	var lines []string
+	for _, l := range strings.Split(out, "\n") {
+		if strings.TrimSpace(l) != "" {
+			lines = append(lines, l)
+		}
+	}
+	return lines, nil
+}
+
+// Behind 返回 HEAD 落后 remote/branch 的提交数。
+func Behind(dir, branch, remote string) (int, error) {
+	out, err := run(dir, defaultTimeout, "rev-list", "--count", "HEAD.."+remote+"/"+branch)
+	if err != nil {
+		return 0, err
+	}
+	var n int
+	fmt.Sscanf(strings.TrimSpace(out), "%d", &n)
+	return n, nil
+}
+
+// DeleteBranch 安全删除分支（-d 拒绝未合并）。
+func DeleteBranch(dir, branch string) error {
+	_, err := run(dir, defaultTimeout, "branch", "-d", branch)
+	return err
+}
+
+// IsMerged 判断分支是否已合并入 target。
+func IsMerged(dir, branch, target string) bool {
+	out, err := run(dir, defaultTimeout, "branch", "--merged", target)
+	if err != nil {
+		return false
+	}
+	for _, l := range strings.Split(out, "\n") {
+		if strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(l), "* ")) == branch {
+			return true
+		}
+	}
+	return false
+}

@@ -1,0 +1,136 @@
+package cli
+
+import (
+	"flag"
+	"io"
+	"strings"
+
+	"github.com/chenfengyimei/vibecoding-framework/internal/config"
+	"github.com/chenfengyimei/vibecoding-framework/internal/git"
+	"github.com/chenfengyimei/vibecoding-framework/internal/gitgov"
+)
+
+func gitErrCode(err error) int {
+	msg := strings.ToLower(err.Error())
+	switch {
+	case strings.Contains(msg, "conflict"):
+		return 5
+	case strings.Contains(msg, "blocked"), strings.Contains(msg, "forbidden"):
+		return 6
+	case strings.Contains(msg, "git"), strings.Contains(msg, "push"), strings.Contains(msg, "merge"), strings.Contains(msg, "remote"), strings.Contains(msg, "branch"):
+		return 4
+	default:
+		return classify(err)
+	}
+}
+
+func failGit(stdout, stderr io.Writer, opts options, command string, err error) int {
+	code := gitErrCode(err)
+	return emit(stdout, stderr, opts, Result{Command: command, ErrorCode: code, Message: err.Error()}, code)
+}
+
+func cmdGit(opts options, args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		return emit(stdout, stderr, opts, Result{Command: "git", ErrorCode: ExitUsage, Message: "usage: vcf git status|start|preflight|commit|push|sync|integrate|recover|cleanup|worktree"}, ExitUsage)
+	}
+	root := projectRoot(opts)
+	sub := args[0]
+	f := flag.NewFlagSet("git", flag.ContinueOnError)
+	id := f.String("task", "", "任务 ID")
+	message := f.String("message", "", "提交信息")
+	target := f.String("target", "", "目标分支")
+	base := f.String("base", "", "基础分支")
+	slug := f.String("slug", "", "分支 slug")
+	paths := f.String("paths", "", "归属路径（逗号分隔）")
+	if err := f.Parse(args[1:]); err != nil {
+		return emit(stdout, stderr, opts, Result{Command: "git", ErrorCode: ExitUsage, Message: err.Error()}, ExitUsage)
+	}
+	var owned []string
+	if *paths != "" {
+		owned = strings.Split(*paths, ",")
+	}
+
+	switch sub {
+	case "status":
+		branch, _ := git.CurrentBranch(root)
+		lines, _ := git.StatusLines(root)
+		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", Details: map[string]any{"branch": branch, "changes": lines}}, ExitOK)
+	case "start":
+		t, err := gitgov.Start(root, *id, *base, *slug)
+		if err != nil {
+			return failGit(stdout, stderr, opts, "git", err)
+		}
+		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: t.ID, Details: map[string]any{"branch": t.Branch, "base": t.BaseBranch}}, ExitOK)
+	case "preflight":
+		rep, err := gitgov.Preflight(root, *id)
+		if err != nil {
+			return failGit(stdout, stderr, opts, "git", err)
+		}
+		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: *id, Details: rep}, ExitOK)
+	case "commit":
+		sha, err := gitgov.Commit(root, *id, *message, owned)
+		if err != nil {
+			return failGit(stdout, stderr, opts, "git", err)
+		}
+		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: *id, Details: map[string]any{"commit": sha}}, ExitOK)
+	case "push":
+		if err := gitgov.Push(root, *id); err != nil {
+			return failGit(stdout, stderr, opts, "git", err)
+		}
+		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: *id, Details: map[string]any{"pushed": true}}, ExitOK)
+	case "sync":
+		behind, err := gitgov.Sync(root, *id)
+		if err != nil {
+			return failGit(stdout, stderr, opts, "git", err)
+		}
+		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: *id, Details: map[string]any{"behind": behind}}, ExitOK)
+	case "integrate":
+		report, err := gitgov.Integrate(root, *id, *target)
+		if err != nil {
+			code := 5
+			return emit(stdout, stderr, opts, Result{Command: "git", TaskID: *id, ErrorCode: code, Message: err.Error(), Details: toMap(report)}, code)
+		}
+		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: *id, Details: map[string]any{"integrated": true}}, ExitOK)
+	case "recover":
+		msg, err := gitgov.Recover(root, *id)
+		if err != nil {
+			return failGit(stdout, stderr, opts, "git", err)
+		}
+		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: *id, Details: map[string]any{"recover": msg}}, ExitOK)
+	case "cleanup":
+		msg, err := gitgov.Cleanup(root, *id)
+		if err != nil {
+			return failGit(stdout, stderr, opts, "git", err)
+		}
+		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: *id, Details: map[string]any{"cleanup": msg}}, ExitOK)
+	case "worktree":
+		path, err := gitgov.Worktree(root, *id, *slug)
+		if err != nil {
+			return failGit(stdout, stderr, opts, "git", err)
+		}
+		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: *id, Details: map[string]any{"worktree": path}}, ExitOK)
+	default:
+		return emit(stdout, stderr, opts, Result{Command: "git", ErrorCode: ExitUsage, Message: "unknown subcommand: " + sub}, ExitUsage)
+	}
+}
+
+func cmdGuard(opts options, args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 || args[0] != "check" {
+		return emit(stdout, stderr, opts, Result{Command: "guard", ErrorCode: ExitUsage, Message: "usage: vcf guard check --op <op>"}, ExitUsage)
+	}
+	f := flag.NewFlagSet("guard", flag.ContinueOnError)
+	op := f.String("op", "", "操作名")
+	if err := f.Parse(args[1:]); err != nil {
+		return emit(stdout, stderr, opts, Result{Command: "guard", ErrorCode: ExitUsage, Message: err.Error()}, ExitUsage)
+	}
+	cfg, _, err := config.Load(projectRoot(opts))
+	if err != nil {
+		return fail(stdout, stderr, opts, "guard", err)
+	}
+	d := git.Check(*op, cfg)
+	code := ExitOK
+	if !d.Allowed {
+		code = 6
+	}
+	return emit(stdout, stderr, opts, Result{OK: d.Allowed, Command: "guard", ErrorCode: code, Details: toMap(d)}, code)
+}
