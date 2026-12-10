@@ -13,6 +13,8 @@
 - 任务锁：每任务唯一所有者，记录 Task ID/Agent/设备/Worktree/分支/更新时间/租约到期。同设备用 Git common directory 下本地锁；跨设备用远程任务分支与提交状态协调。
 - 租约过期不意味可直接抢占；接管者必须先检查原任务是否仍在执行（heartbeat + 分支 tip 双重校验）。
 - 交接先保存检查点再 Commit 与必要 Push；HANDOFF.md 含原/接管 Agent、目标、进度、分支、Commit、已改文件、已完成测试、未解决问题、下一步。
+- Worktree 内只提交源码归属路径（`vcf git commit --paths <src dirs>`）；`.vibecoding/` 状态由主工作区统一提交。双方都改同一 task.json 会在集成时冲突。
+- 创建 Worktree 前先把任务状态提交到基础分支，否则 Worktree 内没有 task.json，任务感知命令不可用。
 
 ## Workflow
 1. 规划分工 → 确认 owned_paths 互不相交（require_disjoint_paths）。

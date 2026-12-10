@@ -144,6 +144,31 @@ func ChangedFiles(dir string) ([]string, error) {
 	return files, nil
 }
 
+// UncommittedTracked 返回已跟踪文件的未提交改动（不含未跟踪文件）。
+// 只有已跟踪改动会被 checkout 覆盖；未跟踪文件由 git 自身保护。
+func UncommittedTracked(dir string) ([]string, error) {
+	out, err := runRaw(dir, defaultTimeout, "status", "--porcelain", "-z", "--untracked-files=no")
+	if err != nil {
+		return nil, err
+	}
+	fields := strings.Split(out, "\x00")
+	var files []string
+	for i := 0; i < len(fields); i++ {
+		f := fields[i]
+		if len(f) < 4 {
+			continue
+		}
+		xy, p := f[:2], f[3:]
+		if strings.ContainsAny(xy, "RC") {
+			i++
+		}
+		if p != "" {
+			files = append(files, filepath.ToSlash(p))
+		}
+	}
+	return files, nil
+}
+
 // Behind 返回 HEAD 落后 remote/branch 的提交数。
 func Behind(dir, branch, remote string) (int, error) {
 	out, err := run(dir, defaultTimeout, "rev-list", "--count", "HEAD.."+remote+"/"+branch)

@@ -252,21 +252,26 @@ func Integrate(root, id, target string) (*ConflictReport, error) {
 }
 
 // commitEngineState 在切换分支前提交引擎写回的框架状态。
-// 检查点提交会把 SHA 写回 task.json，留着它会阻止 checkout；只提交 .vibecoding/，
-// 存在项目源码改动时原样报错，绝不裹带用户工作。
+// 检查点提交会把 SHA 写回 task.json，留着它会阻止 checkout；只提交 .vibecoding/。
+// 已跟踪的项目源码改动会被 checkout 覆盖，原样报错；未跟踪文件由 git 保护，不阻断也不提交。
 func commitEngineState(root, id string) error {
-	files, err := git.ChangedFiles(root)
+	files, err := git.UncommittedTracked(root)
 	if err != nil {
 		return err
 	}
 	var state []string
 	for _, f := range files {
-		if f != workspace.DirName && !strings.HasPrefix(f, workspace.DirName+"/") {
-			return fmt.Errorf("uncommitted project changes block integrate: %s", f)
+		if f == workspace.DirName || strings.HasPrefix(f, workspace.DirName+"/") {
+			if !security.IsSensitivePath(f) {
+				state = append(state, f)
+			}
+			continue
 		}
-		if !security.IsSensitivePath(f) {
-			state = append(state, f)
+		// AGENTS.md 共同管理：不提交、也不阻断；切换分支若会覆盖它，git 自身会拒绝。
+		if f == "AGENTS.md" {
+			continue
 		}
+		return fmt.Errorf("uncommitted project changes block integrate: %s", f)
 	}
 	if len(state) == 0 {
 		return nil

@@ -76,8 +76,9 @@
 - `task new --criteria`：写入验收标准（逗号分隔 → AC1..ACn）。
 - `task checkpoint --completed --remaining --phase --test-level`：记录长程进度；提供即覆盖对应字段，随后生成 CHECKPOINT.md。
 - `test run`：执行项目声明的命令，落证据与缓存键，并把证据 ID 回写 `test_evidence_refs`；默认禁止 L4 全量。
-- `collab integrator`：`dirty` 只判定**项目源码**未提交改动；引擎写回的 `.vibecoding/` 状态不计入（检查点提交会把 SHA 写回 task.json）。
-- `git integrate`：切换分支前只提交 `.vibecoding/` 引擎状态；存在未提交项目源码改动时原样报错并保留当前分支，绝不裹带用户工作。
+- `collab integrator`：`dirty` 只判定**已跟踪的项目源码**未提交改动；引擎写回的 `.vibecoding/` 与共同管理的 `AGENTS.md` 不计入（检查点提交会把 SHA 写回 task.json）。
+- `git integrate`：切换分支前只提交 `.vibecoding/` 引擎状态；已跟踪的项目源码改动会被 checkout 覆盖，原样报错并保留当前分支；未跟踪文件不阻断也不提交，由 git 自身保护。
+- 多 worktree 并行：worktree 内只提交**源码归属路径**，框架状态由主工作区统一提交；否则双方都改同一 `task.json` 会在集成时冲突。
 - `git push`：失败保留本地 commit，返回 4；不 force push。
 - `git integrate`：冲突生成报告并返回 5，保留原分支，安全终止未完成 merge。
 - `guard check`：对危险操作做硬阻断裁决，安全底线不可被配置放宽。

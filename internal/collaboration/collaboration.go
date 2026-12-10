@@ -135,12 +135,12 @@ func projectDirty(root string) bool {
 	if !git.IsRepo(root) {
 		return false
 	}
-	files, err := git.ChangedFiles(root)
+	files, err := git.UncommittedTracked(root)
 	if err != nil {
 		return true
 	}
 	for _, f := range files {
-		if f == workspace.DirName || strings.HasPrefix(f, workspace.DirName+"/") {
+		if f == workspace.DirName || strings.HasPrefix(f, workspace.DirName+"/") || f == "AGENTS.md" {
 			continue
 		}
 		return true

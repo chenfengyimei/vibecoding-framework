@@ -2,6 +2,7 @@ package integration
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -78,8 +79,8 @@ func TestM05IntegratorAfterCheckpointCommit(t *testing.T) {
 	if rep.Dirty || !rep.Allowed {
 		t.Fatalf("M05 gate blocked by engine-written state: %+v", rep)
 	}
-	// 真正的项目源码未提交仍必须阻断。
-	writeFile(t, root, "src/b.txt", "b\n")
+	// 已跟踪的项目源码未提交改动仍必须阻断。
+	writeFile(t, root, "src/a.txt", "a modified\n")
 	rep2, err := collaboration.IntegratorCheck(root, tk.ID, "main")
 	if err != nil {
 		t.Fatal(err)
@@ -114,7 +115,7 @@ func TestIntegrateWithTrackedFrameworkState(t *testing.T) {
 	}
 }
 
-// 集成保护：存在未提交的项目源码改动时不得裹带用户工作。
+// 集成保护：已跟踪的项目源码改动会被 checkout 覆盖，必须拒绝且不裹带用户工作。
 func TestIntegrateRefusesUncommittedSource(t *testing.T) {
 	root := setupRepo(t)
 	tk := newTask(t, root)
@@ -127,16 +128,51 @@ func TestIntegrateRefusesUncommittedSource(t *testing.T) {
 	if _, err := gitgov.Commit(root, tk.ID, "feat: a", []string{"src/"}); err != nil {
 		t.Fatal(err)
 	}
-	writeFile(t, root, "user-work.txt", "do not sweep\n")
+	// README.md 已被跟踪，修改它才是会被覆盖的真实风险。
+	writeFile(t, root, "README.md", "# demo\n\nuser work in progress\n")
+	writeFile(t, root, "user-scratch.txt", "untracked scratch\n")
 	if _, err := gitgov.Integrate(root, tk.ID, "main"); err == nil {
-		t.Fatal("integrate must refuse with uncommitted user work")
+		t.Fatal("integrate must refuse with uncommitted tracked user work")
 	}
 	branch, _ := git.CurrentBranch(root)
 	if branch == "main" {
 		t.Fatal("integrate switched branch despite uncommitted user work")
 	}
-	if _, err := os.Stat(filepath.Join(root, "user-work.txt")); err != nil {
+	data, err := os.ReadFile(filepath.Join(root, "README.md"))
+	if err != nil || !strings.Contains(string(data), "user work in progress") {
 		t.Fatal("user work lost")
+	}
+	if _, err := os.Stat(filepath.Join(root, "user-scratch.txt")); err != nil {
+		t.Fatal("untracked scratch lost")
+	}
+}
+
+// 未跟踪的无关文件不阻断集成，也不被提交。
+func TestIntegrateKeepsUntrackedUnrelated(t *testing.T) {
+	root := setupRepo(t)
+	tk := newTask(t, root)
+	if _, err := gitgov.Start(root, tk.ID, "main", "untracked"); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, root, "src/a.txt", "a\n")
+	writeFile(t, root, "unrelated.txt", "not owned\n")
+	if _, err := gitgov.Commit(root, tk.ID, "feat: a", []string{"src/"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := gitgov.Integrate(root, tk.ID, "main"); err != nil {
+		t.Fatalf("untracked unrelated file must not block integrate: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "unrelated.txt")); err != nil {
+		t.Fatal("unrelated file lost")
+	}
+	cmd := exec.Command("git", "ls-files", "--cached")
+	cmd.Dir = root
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(out), "unrelated.txt") {
+		t.Fatal("unrelated file was committed")
 	}
 }
 
