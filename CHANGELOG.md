@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- M5：智能测试治理 L0–L4 决策、影响分析、候选命令选择（toolchain 驱动）、sha256 缓存键复用与失效、证据落盘、失败不重复用；`vcf test plan|run|evidence|invalidate`；T01–T12 通过。
 - M4：Git 治理（gitgov）start/preflight/commit/push/sync/integrate/recover/cleanup/worktree；权限矩阵 guard、journal、冲突报告；只提交归属路径、排除敏感文件、push 失败保留本地；`vcf git`/`vcf guard`；集成验收 G01–G12 通过。
 - M3：task.json 权威状态、13 状态机与转换表、rev 乐观并发与文件锁、租约、检查点、交接、恢复、看板、归档；`vcf task`/`vcf lease` 命令；集成验收 L01–L10 通过。
 - M2：intelligence 技术栈识别（14 工具链）、扫描器、PROJECT_INDEX、八张项目地图（AUTO 区块保留手写）、增量复用；`vcf scan`；init 初始扫描；集成验收 A05–A08 通过。
