@@ -55,9 +55,9 @@
 | `vcf init` | `--mode a\|b --git-init --force` | 不可用 | ✅ M1 |
 | `vcf doctor` / `vcf status` | `--json` | 不可用 | ✅ M1 |
 | `vcf config get\|set\|validate` | `--key --value` | 仅手改文件 | ✅ M1 |
-| `vcf scan` | `--full --incremental` | 不可用 | 🚧 M2 |
-| `vcf task new\|show\|list\|transition\|checkpoint\|handoff\|resume\|board\|archive` | `--id --level --to --reason` | 不可用 | 🚧 M3 |
-| `vcf lease acquire\|renew\|release` | `--id --minutes` | 不可用 | 🚧 M3/M6 |
+| `vcf scan` | `--full --incremental` | 不可用 | ✅ M2 |
+| `vcf task new\|show\|list\|transition\|checkpoint\|handoff\|resume\|board\|archive` | `--id --level --to --reason` | 不可用 | ✅ M3 |
+| `vcf lease acquire\|renew\|release` | `--id --minutes` | 不可用 | ✅ M3 |
 | `vcf git status\|start\|preflight\|commit\|push\|sync\|integrate\|recover\|cleanup\|worktree` | `--task --message --target` | 不可用 | 🚧 M4 |
 | `vcf guard check` | `--op force-push\|reset-hard\|clean\|delete-branch` | 不可用 | 🚧 M4 |
 | `vcf test plan\|run\|evidence\|invalidate` | `--task --level --scope` | 不可用 | 🚧 M5 |

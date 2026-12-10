@@ -13,6 +13,7 @@ import (
 
 	"github.com/chenfengyimei/vibecoding-framework/internal/bootstrap"
 	"github.com/chenfengyimei/vibecoding-framework/internal/config"
+	"github.com/chenfengyimei/vibecoding-framework/internal/intelligence"
 	"github.com/chenfengyimei/vibecoding-framework/internal/platform"
 	"github.com/chenfengyimei/vibecoding-framework/internal/workspace"
 )
@@ -95,6 +96,29 @@ func cmdDoctor(opts options, stdout, stderr io.Writer) int {
 func cmdStatus(opts options, stdout, stderr io.Writer) int {
 	s := bootstrap.Status(projectRoot(opts))
 	return emit(stdout, stderr, opts, Result{OK: true, Command: "status", Details: toMap(s)}, ExitOK)
+}
+
+func cmdScan(opts options, args []string, stdout, stderr io.Writer) int {
+	f := flag.NewFlagSet("scan", flag.ContinueOnError)
+	full := f.Bool("full", false, "全量扫描")
+	if err := f.Parse(args); err != nil {
+		return emit(stdout, stderr, opts, Result{Command: "scan", ErrorCode: ExitUsage, Message: err.Error()}, ExitUsage)
+	}
+	if resourcesFS == nil {
+		return emit(stdout, stderr, opts, Result{Command: "scan", ErrorCode: ExitInternal, Message: "resources not loaded"}, ExitInternal)
+	}
+	idx, reused, err := intelligence.Scan(projectRoot(opts), resourcesFS, intelligence.Options{Full: *full})
+	if err != nil {
+		return fail(stdout, stderr, opts, "scan", err)
+	}
+	langs := make([]string, 0, len(idx.Stack))
+	for _, s := range idx.Stack {
+		langs = append(langs, s.Language)
+	}
+	return emit(stdout, stderr, opts, Result{OK: true, Command: "scan", Details: map[string]any{
+		"stacks": langs, "modules": len(idx.Modules), "key_files": len(idx.KeyFiles),
+		"reused": reused, "unknowns": idx.Unknowns,
+	}}, ExitOK)
 }
 
 func cmdConfig(opts options, args []string, stdout, stderr io.Writer) int {

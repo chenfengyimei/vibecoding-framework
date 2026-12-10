@@ -63,3 +63,36 @@ func Init(dir, branch string) error {
 	_, err := run(dir, defaultTimeout, "init", "-b", branch)
 	return err
 }
+
+// ListFiles 返回尊重 .gitignore 的文件列表（已跟踪 + 未跟踪但未被排除），相对 slash 路径。
+func ListFiles(dir string) ([]string, error) {
+	out, err := run(dir, defaultTimeout, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
+	if err != nil {
+		return nil, err
+	}
+	var files []string
+	for _, p := range strings.Split(out, "\x00") {
+		if p != "" {
+			files = append(files, p)
+		}
+	}
+	return files, nil
+}
+
+// HeadCommit 返回当前 HEAD 提交 SHA；无提交时返回空字符串与 nil。
+func HeadCommit(dir string) (string, error) {
+	out, err := run(dir, defaultTimeout, "rev-parse", "HEAD")
+	if err != nil {
+		return "", nil
+	}
+	return out, nil
+}
+
+// IsDirty 判断工作区是否存在未提交修改。
+func IsDirty(dir string) (bool, error) {
+	out, err := run(dir, defaultTimeout, "status", "--porcelain")
+	if err != nil {
+		return false, err
+	}
+	return strings.TrimSpace(out) != "", nil
+}

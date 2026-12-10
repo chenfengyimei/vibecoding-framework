@@ -10,6 +10,7 @@ import (
 
 	"github.com/chenfengyimei/vibecoding-framework/internal/config"
 	"github.com/chenfengyimei/vibecoding-framework/internal/git"
+	"github.com/chenfengyimei/vibecoding-framework/internal/intelligence"
 	"github.com/chenfengyimei/vibecoding-framework/internal/platform"
 	"github.com/chenfengyimei/vibecoding-framework/internal/workspace"
 )
@@ -31,6 +32,7 @@ type InitResult struct {
 	GitBranch    string   `json:"git_branch,omitempty"`
 	GitVersion   string   `json:"git_version,omitempty"`
 	FilesWritten int      `json:"files_written"`
+	Stacks       []string `json:"stacks,omitempty"`
 	Warnings     []string `json:"warnings,omitempty"`
 }
 
@@ -79,6 +81,13 @@ func Init(fsys fs.FS, projectRoot string, opts InitOptions) (InitResult, error) 
 	res.Warnings = append(res.Warnings, warnings...)
 	if err := config.Validate(cfg); err != nil {
 		return res, err
+	}
+	idx, _, err := intelligence.Scan(root, fsys, intelligence.Options{Full: true, RulesVersion: opts.RulesVersion})
+	if err != nil {
+		return res, err
+	}
+	for _, s := range idx.Stack {
+		res.Stacks = append(res.Stacks, s.Language)
 	}
 	if !res.GitRepo {
 		res.Warnings = append(res.Warnings, "no git repository; run with --git-init only if authorized")
