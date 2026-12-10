@@ -1,0 +1,8 @@
+{
+  "name": "@vcf-demo/a",
+  "version": "0.1.0",
+  "private": true,
+  "description": "monorepo 示例中的 TypeScript 子包",
+  "type": "module",
+  "main": "index.ts"
+}

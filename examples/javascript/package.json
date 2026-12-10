@@ -1,0 +1,10 @@
+{
+  "name": "vcf-javascript-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VCF JavaScript 技术栈识别示例",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

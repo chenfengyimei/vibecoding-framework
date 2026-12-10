@@ -1,0 +1,11 @@
+{
+  "name": "vcf-typescript-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VCF TypeScript 技术栈识别示例",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test src/index.test.ts"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "vcf-monorepo-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VCF 多包仓库识别示例：TypeScript 子包 + Python 子包",
+  "workspaces": [
+    "packages/a"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present"
+  }
+}

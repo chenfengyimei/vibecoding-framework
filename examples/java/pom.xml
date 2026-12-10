@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.example.vcf</groupId>
+  <artifactId>vcf-java-demo</artifactId>
+  <version>0.1.0</version>
+  <packaging>jar</packaging>
+  <name>vcf-java-demo</name>
+  <description>VCF Java 技术栈识别示例</description>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+  </properties>
+
+  <!-- 零第三方依赖：不声明 JUnit，避免联网下载；示例只用于识别与扫描。 -->
+</project>

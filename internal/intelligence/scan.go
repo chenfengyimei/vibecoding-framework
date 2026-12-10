@@ -81,50 +81,67 @@ var manifestNames = map[string]bool{
 }
 
 // ListProjectFiles 返回项目文件（相对 slash）。Git 仓库用 ls-files 尊重 .gitignore；否则遍历。
-// 排除生成目录、框架目录与敏感文件。
+// 排除生成目录、框架目录与敏感文件；语言专属排除项仅对已识别技术栈生效，避免误伤 monorepo。
 func ListProjectFiles(root string, tcs []Toolchain) ([]string, error) {
-	exclude := map[string]bool{}
-	for k := range commonExclude {
-		exclude[k] = true
-	}
-	for _, tc := range tcs {
-		for _, e := range tc.Exclude {
-			exclude[e] = true
-		}
-	}
-	var files []string
+	var raw []string
 	if git.IsRepo(root) {
 		listed, err := git.ListFiles(root)
 		if err != nil {
 			return nil, err
 		}
-		for _, f := range listed {
-			if excludedPath(f, exclude) || security.IsSensitivePath(f) {
-				continue
+		raw = listed
+	} else {
+		err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return nil
 			}
-			files = append(files, f)
-		}
-		return files, nil
-	}
-	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+			rel, _ := filepath.Rel(root, p)
+			rel = filepath.ToSlash(rel)
+			if d.IsDir() {
+				if commonExclude[d.Name()] {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if excludedPath(rel, commonExclude) || security.IsSensitivePath(rel) {
+				return nil
+			}
+			raw = append(raw, rel)
+			return nil
+		})
 		if err != nil {
-			return nil
+			return nil, err
 		}
-		rel, _ := filepath.Rel(root, p)
-		rel = filepath.ToSlash(rel)
-		if d.IsDir() {
-			if exclude[d.Name()] {
-				return filepath.SkipDir
+	}
+
+	// 先按通用排除过滤，再识别技术栈，最后仅应用已识别栈的专属排除。
+	var preliminary []string
+	for _, f := range raw {
+		if excludedPath(f, commonExclude) || security.IsSensitivePath(f) {
+			continue
+		}
+		preliminary = append(preliminary, f)
+	}
+	stacks := DetectStacks(preliminary, tcs)
+	exclude := map[string]bool{}
+	for k := range commonExclude {
+		exclude[k] = true
+	}
+	for _, s := range stacks {
+		if tc, ok := ToolchainByName(tcs, s.Language); ok {
+			for _, e := range tc.Exclude {
+				exclude[e] = true
 			}
-			return nil
 		}
-		if excludedPath(rel, exclude) || security.IsSensitivePath(rel) {
-			return nil
+	}
+	var files []string
+	for _, f := range preliminary {
+		if excludedPath(f, exclude) {
+			continue
 		}
-		files = append(files, rel)
-		return nil
-	})
-	return files, err
+		files = append(files, f)
+	}
+	return files, nil
 }
 
 func excludedPath(rel string, exclude map[string]bool) bool {

@@ -1,0 +1,9 @@
+[package]
+name = "vcf-rust-demo"
+version = "0.1.0"
+edition = "2021"
+description = "VCF Rust 技术栈识别示例"
+publish = false
+
+# 零第三方依赖：示例只用于识别与扫描，不联网拉取 crate。
+[dependencies]

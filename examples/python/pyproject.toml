@@ -1,0 +1,11 @@
+# VCF 识别示例：只用于技术栈识别与扫描，不构建、不安装依赖。
+# 因此不声明 [build-system]，也不声明任何第三方依赖。
+[project]
+name = "vcf-python-demo"
+version = "0.1.0"
+description = "VCF Python 技术栈识别示例"
+requires-python = ">=3.9"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
