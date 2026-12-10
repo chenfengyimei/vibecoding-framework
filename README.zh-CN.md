@@ -38,7 +38,7 @@ VCF 会创建 `.vibecoding/` 并在 `AGENTS.md` 中维护专属区块。启动 A
 
 ## 状态
 
-V1.0 里程碑 M0–M8 已实现，CI 四平台全绿，GATE-01..12 全部通过。尚未发布：干净环境验证需 tag 触发，所有者选择暂不发布。详见 [CHANGELOG.md](CHANGELOG.md) 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
+V1.0 里程碑 M0–M8 已实现，CI 四平台全绿，GATE-01..12 全部通过。**v1.0.0 已发布**：六平台二进制、模式 B 规则包与 `SHA256SUMS` 见 [Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.0)；发布流水线的干净环境验证（无 Go/Python/Node）已通过。详见 [CHANGELOG.md](CHANGELOG.md) 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
 
 ## 许可证
 

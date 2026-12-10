@@ -9,6 +9,14 @@
 - **Rules**：每个主要目录含 README 八要素；门禁判定必须引用可复现证据；未执行项标注 UNVERIFIED，禁止用文档完成度代替功能完成度；未经所有者授权不推送、不打 tag、不发布 Release。
 - **Related**：[../cli/CLI.md](../cli/CLI.md)、[../architecture/DISTRIBUTION_ARCHITECTURE.md](../architecture/DISTRIBUTION_ARCHITECTURE.md)、[../../CHANGELOG.md](../../CHANGELOG.md)。
 
+## 当前发布
+
+`v1.0.0`（2026-12-10）：<https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.0>
+
+- 触发：tag `v1.0.0` → Release run 48594016438，`build` / `clean-env` / `publish` 三 job 全绿。
+- 资产 8 个：六平台二进制 + `vcf-rules-v1.0.0.zip` + `SHA256SUMS`。
+- 判定与未执行项见 [GATE_MATRIX.md](GATE_MATRIX.md)；接入步骤见 [INSTALL.md](INSTALL.md)。
+
 ## 产物
 
 | 产物 | 生成方式 | 说明 |

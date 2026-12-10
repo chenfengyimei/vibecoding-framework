@@ -6,7 +6,7 @@ VCF 不要求安装 Go、Python、Node 或任何额外运行时。只需要目�
 
 ### 1. 下载二进制
 
-从 GitHub Releases 下载对应平台文件，校验 SHA-256 后放入 `PATH`：
+从 [GitHub Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/latest) 下载对应平台文件，校验 SHA-256 后放入 `PATH`（当前正式版 `v1.0.0`）：
 
 | 平台 | 文件 |
 | --- | --- |
@@ -63,13 +63,24 @@ vcf self install-local     # 复制到 .vibecoding/bin/，已被 .gitignore 排�
 
 ## 三、升级与回滚（模式 A）
 
+直接从 Release 升级（推荐）：
+
 ```bash
-vcf update check --source /path/to/extracted/.vibecoding
-vcf update apply --source /path/to/extracted/.vibecoding
+vcf update check --release latest          # 先看变更分类，不写入
+vcf update apply --release latest          # 下载 → SHA-256 校验 → 备份 → 替换
+vcf update apply --release v1.0.0          # 指定版本
 vcf update rollback --backup-id <id>
 ```
 
-- `--source` 是解压后的规则包目录（含 `MANIFEST.json`）。
+离线或自定义来源：
+
+```bash
+vcf update check --source /path/to/extracted/.vibecoding
+vcf update apply --source /path/to/extracted/.vibecoding
+```
+
+- `--release` 从 GitHub Releases 取规则包，按 `SHA256SUMS` 校验 SHA-256 后解压；校验不通过即拒绝，不落盘。`--repo owner/name` 可覆盖默认仓库。
+- `--release` 与 `--source` 互斥；`--source` 是解压后的规则包目录（含 `MANIFEST.json`）。
 - 升级只处理 framework-owned 文件；`config/project.json`、`project/`、`state/` 与项目源码不被覆盖。
 - 双方都修改同一框架文件时保留你的版本，新版暂存为 `<file>.new`，并生成冲突报告，命令返回 5。
 - 备份保留最近三次，位于 `.vibecoding/runtime/backups/`；升级中途失败会返回备份 ID 供回滚。

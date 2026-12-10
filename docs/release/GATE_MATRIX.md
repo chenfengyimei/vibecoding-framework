@@ -28,30 +28,49 @@
 | --- | --- |
 | CLI 契约与退出码 | `internal/cli` 测试：`--json` 形状、2/5/6/9 映射、validate/update/acceptance 正路径与用法错误 |
 | 模式 B 规则包可用 | `TestPackRulesUsableWithoutCLI`（无 `bin/`，解压后 docs/config 校验通过） |
-| 干净环境无运行时 | `release.yml` 的 `clean-env` job（debian-slim，仅 git/unzip，断言无 go/python/node）——**尚未运行**（需 tag 触发，未授权发布） |
+| 干净环境无运行时 | `release.yml` 的 `clean-env` job（debian-slim，仅 git/unzip，断言无 go/python/node）——**Release run 48594016438 实跑通过（30s）**：`No language runtimes present`、`Lifecycle with binary only`、`Mode B rules package needs no runtime` 三步全绿 |
 | 六目标交叉编译 | `ci.yml` 的 `cross-compile` job **CI 实跑通过**；本机 `dist/` 已产出六二进制 + 规则包 + SHA256SUMS |
 | CI 实跑暴露的问题 | ① 兼容性测试未设进程级 git 身份（runner 无全局身份）；② Windows 检出 CRLF 污染 `embed.FS`，各平台 MANIFEST 哈希不一致；③ `macos-13`/`macos-14` 标签已退役导致永久排队/直接失败；④ 纯标准库无 `go.sum`，`setup-go` 缓存告警。四项均已修复 |
 
 ## 最终判定
 
-**PASS**（所有者于 2026-12-10 裁定 GATE-12 通过，接受现有证据）
+**PASS，且已发布 v1.0.0**（所有者于 2026-12-10 裁定 GATE-12 通过并授权发布）
 
 - GATE-01..12 全部有证据：01..08、10、11 为自动化断言；09 由 CI run 48566551257 四平台实跑全绿佐证；12 由 B01–B06 取证报告佐证并经所有者裁定。
+- 干净环境无运行时依赖由 Release run 48594016438 的 `clean-env` job 实跑佐证，不再是未执行项。
 - 裁定人：所有者（chenfeng）。执行与取证：本轮 Agent；Agent 不自证通过。
 
 ### 明确未执行项（不得视为已验证）
 
 | 项 | 状态 | 原因 |
 | --- | --- | --- |
-| `release.yml` 的 `clean-env`（无 go/python/node 干净容器跑生命周期与规则包解压） | 未运行 | 需 tag 触发；所有者选择暂不发布 |
-| GitHub Release 与六平台产物发布 | 未执行 | 同上；未打 tag、未创建 Release |
-| 模式 B 在真实无 CLI 机器上的人工核对 | 未执行 | 规则包可用性已由 `TestPackRulesUsableWithoutCLI` 自动断言，真机人工核对未做 |
+| 模式 B 在真实无 CLI 机器上的人工核对 | 未执行 | 规则包可用性已由 `TestPackRulesUsableWithoutCLI` 与 `clean-env` 的 `Mode B rules package needs no runtime` 自动断言，真机人工核对未做 |
 | B05 真实会话崩溃 / B06 长时自主循环 | 模拟 | 分别以新进程 `resume`、脚本连续驱动代替，已在各报告写明 |
-| 跨网络真实远程的认证与延迟 | 未验证 | 交接与推送用本地 bare 仓库 |
+| 跨网络真实远程的认证与延迟 | 未验证 | 交接与推送用本地 bare 仓库；GitHub Release 下载已走真实网络（见下） |
 
-### 发布前置
+### 发布记录
 
-若后续决定发布：需把 `VERSION` 与 CLI/规则版本从 `-dev` 改为正式版、补 CHANGELOG release 段、打 tag 触发 `release.yml`，并确认 `clean-env` 通过。以上均需所有者明确授权。
+- 授权：所有者于 2026-12-10 明确指示「解决缺口，然后发布」。
+- 版本：`VERSION`、CLI、规则版本统一为 `1.0.0`；tag `v1.0.0` 指向 commit `41efe63`。
+- 流水线：Release run **48594016438** 三 job 全绿 —— `build` 1m43s（tag/VERSION 一致性、vet+test、六目标、规则包、SHA256SUMS）、`clean-env` 30s、`publish` 10s。
+- 产物：<https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.0>，正式版（非 draft、非 prerelease），8 个资产：
+
+  | 资产 | 字节 |
+  | --- | --- |
+  | `vcf-windows-amd64.exe` | 6808064 |
+  | `vcf-windows-arm64.exe` | 6356992 |
+  | `vcf-darwin-amd64` | 6765328 |
+  | `vcf-darwin-arm64` | 6463426 |
+  | `vcf-linux-amd64` | 6602904 |
+  | `vcf-linux-arm64` | 6357144 |
+  | `vcf-rules-v1.0.0.zip` | 100602 |
+  | `SHA256SUMS` | 593 |
+
+- 发布后真实验证（本机下载已发布产物，非本地构建）：
+  - `vcf-windows-amd64.exe` 的 SHA-256 与 `SHA256SUMS` 逐字节相符；`version` 自报 `vcf 1.0.0 (rules 1.0.0, go1.23.12, windows/amd64)`。
+  - 该二进制 `init --git-init` 后 `acceptance --suite all` 返回 `ok=true`，6 项 behavior 人工项按设计不计入自动结论。
+  - `update check --release latest` 走真实 GitHub API + HTTPS 下载 + SHA256SUMS 校验，分类为 `updated=[VERSION]`、`kept=64`、`conflicts=0`，不写入。
+  - `update apply --release v1.0.0` 升级成功、`validate` 通过、返回备份 ID；`update rollback --backup-id <id>` 恢复原版本，项目数据未动。
 
 ## 行为验收暴露的缺陷（均已修复并加回归测试）
 
@@ -67,6 +86,6 @@
 
 ## 已知限制
 
-- `vcf update` 的 `--source` 目前只接受本地目录；Release 自动下载与版本比对留待后续版本。
+- `vcf update --release` 只做规则包 SHA-256 校验与文件分类，不做 CLI 二进制自升级；二进制需按 [INSTALL.md](INSTALL.md) 手工替换。
 - `validate docs` 校验 `.vibecoding/` 各目录 README 八要素，不校验 `docs/architecture/` 与实现的语义一致性（后者由人工评审与导航更新规则约束）。
 - `acceptance` 是项目现场就绪判定，不重跑里程碑用例；里程碑用例由 `go test` 断言。

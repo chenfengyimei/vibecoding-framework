@@ -22,7 +22,7 @@
 
 ## 更新通道
 
-`vcf update check` 对比 CLI/规则版本与 Release 清单；`apply` 下载 → SHA-256 校验 → 备份（三次）→ 原子替换 framework-owned → MANIFEST → validate；`rollback` 仅恢复 framework-owned。支持 `--source <目录|zip>` 离线更新。
+`vcf update check` 以当前 MANIFEST 为基线比对来源，分类 added/updated/kept/conflicts，不写入；`apply` 备份（保留三次）→ SHA-256 分类 → 原子替换 framework-owned → 重写 MANIFEST → validate；`rollback` 仅恢复 framework-owned 与 MANIFEST。来源二选一：`--release <tag|latest>`（GitHub Release 下载规则包，按 `SHA256SUMS` 校验 SHA-256 后解压，`--repo` 可覆盖仓库）或 `--source <已解压目录>`（含 MANIFEST.json，不接受 zip）。
 
 ## 版本与签名
 

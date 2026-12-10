@@ -2,23 +2,17 @@
 
 本文件记录 VibeCoding Framework 的版本变化。格式遵循 Keep a Changelog，版本遵循语义化版本。
 
+## [Unreleased]
+
+暂无未发布变更。
+
 ## [1.0.0] - 2026-12-10
 
-V1.0 首个正式版。CLI 与规则版本均为 `1.0.0`，状态 schema 为 `1`。
+V1.0 首个正式版。CLI 与规则版本均为 `1.0.0`，状态 schema 为 `1`。M0–M8 全部内容随本版发布。
 
 ### Added
 - `vcf update check|apply --release <tag|latest> [--repo owner/name]`：从 GitHub Release 下载规则包，按 `SHA256SUMS` 校验 SHA-256 后解压使用；拒绝非 HTTPS 资产与越界解压路径。与 `--source` 互斥。
 - `--timeout` 真正生效：作用到常规 Git 命令与测试执行（fetch 固定 300s）。
-
-### Removed
-- 移除 `--no-color` 与 `--yes`：输出无 ANSI 颜色、命令无交互确认，二者只被解析而不产生任何效果。保留假契约比不提供更具误导性；传入按未知参数处理（退出码 2）。
-
-### Fixed
-- 规则包解压的绝对路径判定在 Windows 上失效（`filepath.IsAbs` 对根相对路径返回 false）；改为按规范化路径元素判定，并覆盖盘符前缀。
-
-## [Unreleased]
-
-### Added
 - 行为验收 B01–B06 已执行：固定 fixture `tests/fixtures/behavior-go`、固定 setup 变异、逐例十节取证报告 `docs/release/evidence/`；六项判定要点均有证据，所有者已裁定 PASS。
 - M8：发布流水线 `release.yml`（tag 与 VERSION 一致性校验、六目标构建、规则包、SHA256SUMS、干净容器无运行时验证、GitHub Release）；`scripts/packrules` 生成模式 B 规则包（不含 bin/，附 AGENTS 区块模板）；`docs/release/` 安装说明、GATE-01..12 判定矩阵、B01–B06 行为取证套件；`tests/e2e` 真实二进制全生命周期自举验证；`tests/compatibility` P01–P05；L09 恢复不重复已完成项。
 - M8：`vcf task new|checkpoint --paths` 设置 owned_paths 白名单（此前无法通过 CLI 设置）。
@@ -38,7 +32,11 @@ V1.0 首个正式版。CLI 与规则版本均为 `1.0.0`，状态 schema 为 `1`
 - M0：CLI 参考、版本兼容矩阵、架构文档全套、目录导航机制。
 - M0：三平台 CI 工作流（windows / ubuntu / macos amd64+arm64）与六目标交叉编译校验。
 
+### Removed
+- 移除 `--no-color` 与 `--yes`：输出无 ANSI 颜色、命令无交互确认，二者只被解析而不产生任何效果。保留假契约比不提供更具误导性；传入按未知参数处理（退出码 2）。
+
 ### Fixed
+- 规则包解压的绝对路径判定在 Windows 上失效（`filepath.IsAbs` 对根相对路径返回 false）；改为按规范化路径元素判定，并覆盖盘符前缀。
 - CI 标签退役：`macos-13`（2025-12-08 停止支持）导致 job 永久排队、`macos-14`（2026-11-02 移除）直接报 configuration not supported；改用 `macos-15-intel`（最后一个 x86_64 镜像）+ `macos-15`（arm64），保住双架构覆盖。
 - CI action 主版本过旧触发 Node 20 弃用告警：checkout/setup-go/upload-artifact 升 v7、download-artifact 升 v8；纯标准库无 `go.sum` 却开启依赖缓存，改为关闭；CI 测试统一 `-count=1`，不依赖热缓存。
 - CI Windows 暴露：源码检出即被转成 CRLF，`embed.FS` 嵌入 CRLF，各平台构建产出的 MANIFEST 哈希不一致；新增仓库根 `.gitattributes`（`eol=lf`）并在物化时把 `.md/.json/.txt` 归一为 LF 后再写入与计算哈希。
@@ -61,4 +59,5 @@ V1.0 首个正式版。CLI 与规则版本均为 `1.0.0`，状态 schema 为 `1`
 ### Notes
 - CLI 与规则版本自 1.0.0 起为正式版；`-dev` 后缀仅用于开发期构建，不作为发布物。
 - 退出码 `1` 保留为内部错误（规格书 §15.7 未占用），已在 CLI.md 声明。
-- 发布判定为 **PASS**：GATE-01..12 全部有证据（GATE-09 由 CI run 48566551257 四平台全绿佐证；GATE-12 由所有者于 2026-12-10 裁定接受 B01–B06 取证）。**尚未发布**：`clean-env` 需 tag 触发，所有者选择暂不发布；未执行项清单见 docs/release/GATE_MATRIX.md。
+- 发布判定为 **PASS**：GATE-01..12 全部有证据（GATE-09 由 CI run 48566551257 四平台全绿佐证；GATE-12 由所有者于 2026-12-10 裁定接受 B01–B06 取证）。
+- **已发布**：tag `v1.0.0` 触发 Release run 48594016438，`build`/`clean-env`/`publish` 三 job 全绿；干净容器（仅 git/unzip，无 go/python/node）跑通生命周期与模式 B 规则包解压。产物 8 个资产见 <https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.0>。剩余未执行项（真机模式 B 人工核对、真实会话崩溃与长时循环、跨网络远程认证）清单见 docs/release/GATE_MATRIX.md。
