@@ -13,12 +13,16 @@
 ### Fixed
 - **退出码随项目路径漂移**：`classify` 对错误文本搜 `"git"` 判定 Git 失败，导致位于任何含 `git` 字样目录下的项目（如 `D:\github\myproj`）把纯文件系统前置条件错误报成 `4`（Git 操作失败）而非 `3`。改为按错误来源判定：`internal/git` 的子进程错误统一包装 `git.ErrGit`，分类用 `errors.Is`。`gitgov`/`guard` 的冲突（5）与权限阻断（6）优先级不变。
 - **非法 `--repo`/`--release` 取值返回 3 而非 2**：这是用法错误，Agent 应改参数而不是重试。新增 `update.ErrInvalidArgument` 哨兵，CLI 映射为 `2`。
+- 发布流水线不再用 `gh release create --generate-notes`：该参数在本次发布连续两次触发 GitHub API `HTTP 500`，去掉后同一 tag 立即创建成功。改为按 `## [<version>]` 从 CHANGELOG 抽取本版本段落作为 Release 说明，段落缺失即失败，不静默发空说明。
 
 ### Added
 - `internal/version`：CLI 与规则版本号的唯一来源。此前 `internal/cli`、`internal/bootstrap`、`internal/workspace` 各硬编码一份，发版易漂移；新增测试断言 `VERSION` 文件与两个常量相等。
 
 ### Notes
 - 1.0.0 的 `--repo`/路径相关退出码不符合 docs/cli/CLI.md 契约，建议升级到 1.0.1。其余命令面、目录布局、状态 schema 与 1.0.0 完全一致。
+- **已发布**：<https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.1>，8 个资产。CI run 48600660674 四平台全绿；Release run 48600665616 的 `build` 与 `clean-env` 全绿，`publish` 因上述 `HTTP 500` 失败后以同一批已校验产物手工发布。
+- 规则包与 1.0.0 逐文件比对仅 `VERSION` 与 `MANIFEST.json` 不同，其余字节一致；已用 1.0.0 项目实测 `apply --release latest` → `rollback` 全链路，项目知识与 `config/project.json` 均保留。
+- 修复在二进制里，`vcf update` 只升级规则包，**须手工替换可执行文件**。
 
 ## [1.0.0] - 2026-12-10
 

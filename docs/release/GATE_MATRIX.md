@@ -17,7 +17,7 @@
 | 06 | 结果复用 | PASS | `TestT09T10T12CacheReuseAndInvalidate`、`TestT11FailureNotReused`、`TestP05CacheEnvironmentIsolation` | 放弃缓存，每任务重跑 |
 | 07 | 长程恢复 | PASS | `TestL01ToL04DeepCheckpointResume`、`TestL05Handoff`、`TestL06CrossDeviceViaGit`、`TestL07L08BlockUnblock`、`TestL09NoRepeatCompleted`、`TestL10CheckpointMismatch`、`TestTransitionMatrix`（13×13） | 依赖 `CHECKPOINT.md` 自述 |
 | 08 | 多 Agent 隔离 | PASS | `TestM01Disjoint`…`TestM07DuplicateClaim`、`TestG02ParallelWorktree`、`TestP02WorktreeState` | 分支约定，无锁 |
-| 09 | Windows/macOS 验收 | PASS | **发布 commit `41efe63` 由 CI run 48591792937 四平台全绿**：`ubuntu-latest` 34s、`windows-latest` 2m33s、`macos-15-intel`（amd64）1m55s、`macos-15`（arm64）1m4s，`cross-compile` 1m14s。此前 run 48566551257 亦四平台全绿。本机另以 `GIT_CONFIG_GLOBAL/SYSTEM=/dev/null` + `-count=1` 复现 CI 条件全绿 | 声明未验证 |
+| 09 | Windows/macOS 验收 | PASS | **1.0.1 发布 commit `8b02bbf` 由 CI run 48600660674 四平台全绿**：`ubuntu-latest` 31s、`windows-latest` 2m19s、`macos-15-intel`（amd64）1m57s、`macos-15`（arm64）1m2s，`cross-compile` 1m23s。1.0.0 发布 commit `41efe63` 由 run 48591792937 四平台全绿。本机另以 `GIT_CONFIG_GLOBAL/SYSTEM=/dev/null` + `-count=1` 复现 CI 条件全绿 | 声明未验证 |
 | 10 | 升级不覆盖项目数据 | PASS | `TestU01NormalUpgrade`…`TestU07RollbackKeepsProjectData`、`TestUpgradeBackupRetention` | 人工 diff，无冲突检测与回滚 |
 | 11 | 安全恢复机制 | PASS | `TestSafetyFloorNotLoosenable`、`TestG10DeleteUnmergedBlocked`、`TestG11ForcePushRefused`、`TestU06FailureRecovery`、`TestP04SensitiveInsideOwnedDir`、e2e 中 `guard check` 返回 6 | 仅规则禁止，无硬阻断 |
 | 12 | Agent 行为验收 | PASS | B01–B06 按固定 fixture 与 prompt 执行完毕，六项判定要点均有证据；逐例十节报告见 [evidence/](evidence/README.md)。执行中暴露并修复 9 个真实缺陷。**所有者裁定 PASS（2026-12-10，接受现有证据）** | 同样需人工判定，不因模式降级而免除 |
@@ -35,15 +35,22 @@
 
 ## 最终判定
 
-**PASS，且已发布 v1.0.0**（所有者于 2026-12-10 裁定 GATE-12 通过并授权发布）
+**PASS，已发布 v1.0.0 与 v1.0.1**（所有者于 2026-12-10 裁定 GATE-12 通过并授权发布）
 
-- GATE-01..12 全部有证据：01..08、10、11 为自动化断言；09 由发布 commit 的 CI run 48591792937 四平台实跑全绿佐证；12 由 B01–B06 取证报告佐证并经所有者裁定。
-- 干净环境无运行时依赖由 Release run 48594016438 的 `clean-env` job 实跑佐证，不再是未执行项。
+- GATE-01..12 全部有证据：01..08、10、11 为自动化断言；09 由各发布 commit 的四平台 CI 实跑佐证（1.0.0 → run 48591792937，1.0.1 → run 48600660674）；12 由 B01–B06 取证报告佐证并经所有者裁定。
+- 干净环境无运行时依赖由两次 Release 的 `clean-env` job 实跑佐证（48594016438、48600665616），不再是未执行项。
+- 1.0.1 只改退出码分类与版本号来源，未触及九大系统的功能面；GATE-01..08、10、11 的断言在 1.0.1 上全量重跑通过。
 - 裁定人：所有者（chenfeng）。执行与取证：本轮 Agent；Agent 不自证通过。
 
-### CI 运行器容量说明（非代码问题）
+### CI / 发布流水线的基础设施故障（非代码问题）
 
-`macos-15`（arm64）曾两次排队 15 分钟未分配到运行器而被取消，GitHub 注解原文：`The job was not acquired by Runner of type hosted even after multiple attempts` 与 `Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times`。该 job 步骤数为 0，即从未执行，**不是测试失败**。重跑后正常分配并在 64s 内全绿。判定以实际执行的 run 为准；遇到同类取消应重跑而非改代码或放宽断言。
+判定必须看**实际执行的 job**，不能只看 run 级 conclusion：
+
+| 现象 | 事实 | 处置 |
+| --- | --- | --- |
+| `macos-15`（arm64）排队 15 分钟后被取消 | GitHub 注解：`The job was not acquired by Runner of type hosted even after multiple attempts`、`Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times`。该 job 步骤数为 0，从未执行 | 重跑；不改代码、不放宽断言 |
+| run 级 conclusion 与 job 不一致 | run 48599058081 报 `success`，而其中 `test (macos-15)` 仍是 `queued`、0 步骤；重跑期间 run 又沿用上一次 attempt 的 `failure` | 以 `jobs[].status == completed` 且 `steps > 0` 为准 |
+| `gh release create --generate-notes` 连续两次 `HTTP 500` | 同一 tag、同一产物，去掉 `--generate-notes` 后立即创建成功 | `release.yml` 改为从 CHANGELOG 抽取本版本段落作为说明；缺失即失败 |
 
 ### 明确未执行项（不得视为已验证）
 
@@ -53,7 +60,37 @@
 | B05 真实会话崩溃 / B06 长时自主循环 | 模拟 | 分别以新进程 `resume`、脚本连续驱动代替，已在各报告写明 |
 | 跨网络真实远程的认证与延迟 | 未验证 | 交接与推送用本地 bare 仓库；GitHub Release 下载已走真实网络（见下） |
 
-### 发布记录
+### v1.0.1 发布记录
+
+- 起因：对**已发布**的 1.0.0 二进制做边界输入复核，发现两处退出码违反 [CLI 契约](../cli/CLI.md)。
+- 版本：`VERSION`/CLI/规则均为 `1.0.1`；tag `v1.0.1` 指向 commit `8b02bbf`。状态 schema 仍为 `1`。
+- 修复：
+  1. `classify` 对错误文本搜 `"git"`，导致位于含 `git` 字样目录（如 `github/`）下的项目把纯文件系统前置条件错误报成 `4`。改为 `git.ErrGit` 哨兵 + `errors.Is`；冲突（5）与权限阻断（6）优先级不变。
+  2. 非法 `--repo`/`--release` 返回 `3`，应为用法错误 `2`。新增 `update.ErrInvalidArgument`。
+- 新增 `internal/version` 作为版本号唯一来源（此前 cli/bootstrap/workspace 各硬编码一份），测试断言与 `VERSION` 一致。
+- 回归测试：`TestExitCodeIndependentOfProjectPath`（同一命令在 `github/` 与 `plain/` 下均须返回 3）、`TestUpdateReleaseUsage` 收紧为断言 `2`（原断言只要求 `!= 0`，正是它放过了错误码）。
+- 本机 `go vet ./...` 与 `go test ./... -count=1` 全绿；CI run **48600660674** 四平台全绿。
+- 流水线：Release run **48600665616** 的 `build`（100s）与 `clean-env` 全绿；`publish` 因 `--generate-notes` 触发 GitHub `HTTP 500` 两次失败，遂以本机 `gh release create --notes-file` + `gh release upload` 发布**同一批已校验产物**，并修好 workflow 供后续 tag 使用。
+- 产物：<https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.1>，正式版，8 个资产：
+
+  | 资产 | 字节 |
+  | --- | --- |
+  | `vcf-windows-amd64.exe` | 6808576 |
+  | `vcf-windows-arm64.exe` | 6356992 |
+  | `vcf-darwin-amd64` | 6765360 |
+  | `vcf-darwin-arm64` | 6463458 |
+  | `vcf-linux-amd64` | 6602904 |
+  | `vcf-linux-arm64` | 6357144 |
+  | `vcf-rules-v1.0.1.zip` | 100604 |
+  | `SHA256SUMS` | 593 |
+
+- 发布后真实验证（下载已发布产物）：
+  - 7 个资产 SHA-256 与 `SHA256SUMS` 全部相符；`version` 自报 `vcf 1.0.1 (rules 1.0.1, go1.23.12, windows/amd64)`。
+  - 两处修复在已发布二进制上复现通过：`github/` 与 `plain/` 路径均返回 `3`；非法 repo/tag 均返回 `2`。
+  - 真实升级链路：用 **1.0.0 二进制** init 出项目并写入自定义项目知识与 `config/project.json`，再用 **1.0.1 二进制** `update check --release latest`（`updated=[VERSION]`、`conflicts=0`）→ `apply`（`validate` 通过、返回备份 ID）→ 版本变 `1.0.1` 且项目知识与配置原样保留 → `rollback` 回到 `1.0.0`，项目数据仍在。
+  - 规则包与 1.0.0 逐文件比对：**仅 `VERSION` 与 `MANIFEST.json` 不同**，其余全部字节一致，故无迁移。
+
+### v1.0.0 发布记录
 
 - 授权：所有者于 2026-12-10 明确指示「解决缺口，然后发布」。
 - 版本：`VERSION`、CLI、规则版本统一为 `1.0.0`；tag `v1.0.0` 指向 commit `41efe63`。

@@ -6,7 +6,7 @@ VCF 不要求安装 Go、Python、Node 或任何额外运行时。只需要目�
 
 ### 1. 下载二进制
 
-从 [GitHub Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/latest) 下载对应平台文件，校验 SHA-256 后放入 `PATH`（当前正式版 `v1.0.0`）：
+从 [GitHub Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/latest) 下载对应平台文件，校验 SHA-256 后放入 `PATH`（当前正式版 `v1.0.1`）：
 
 | 平台 | 文件 |
 | --- | --- |
@@ -80,6 +80,7 @@ vcf update apply --source /path/to/extracted/.vibecoding
 ```
 
 - `--release` 从 GitHub Releases 取规则包，按 `SHA256SUMS` 校验 SHA-256 后解压；校验不通过即拒绝，不落盘。`--repo owner/name` 可覆盖默认仓库。
+- `update` 只升级规则包，**不替换 CLI 二进制**。修复若落在引擎里（如 1.0.1 的退出码修复），必须按第一节手工下载并覆盖 `PATH` 中的二进制。
 - `--release` 与 `--source` 互斥；`--source` 是解压后的规则包目录（含 `MANIFEST.json`）。
 - 升级只处理 framework-owned 文件；`config/project.json`、`project/`、`state/` 与项目源码不被覆盖。
 - 双方都修改同一框架文件时保留你的版本，新版暂存为 `<file>.new`，并生成冲突报告，命令返回 5。

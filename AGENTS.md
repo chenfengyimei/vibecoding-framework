@@ -33,4 +33,4 @@
 
 ## 当前里程碑
 
-M0–M8 已实现并提交。CI 四平台全绿。GATE-01..12 全部通过（GATE-12 由所有者于 2026-12-10 裁定）。v1.0.0 已发布：tag `v1.0.0` 触发 Release run 48594016438，`clean-env` 干净容器验证通过，六平台二进制 + 规则包 + SHA256SUMS 共 8 个资产上线。进度见 CHANGELOG.md 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
+M0–M8 已实现并提交。CI 四平台全绿。GATE-01..12 全部通过（GATE-12 由所有者于 2026-12-10 裁定）。当前发布 **v1.0.1**（退出码契约修复；规则内容同 1.0.0，无迁移），前一版 v1.0.0 仍可用但退出码不符契约。进度见 CHANGELOG.md 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
