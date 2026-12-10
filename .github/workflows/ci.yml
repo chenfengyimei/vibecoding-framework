@@ -10,29 +10,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-13, macos-14]
+        # macos-13/14 已退役；macos-15-intel 是最后一个 x86_64 镜像，macos-15 为 arm64。
+        os: [ubuntu-latest, windows-latest, macos-15-intel, macos-15]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.23.x'
-          cache: true
+          # 引擎纯标准库、无 go.sum，没有可缓存的依赖。
+          cache: false
       - name: Build
         run: go build ./...
       - name: Vet
         run: go vet ./...
       - name: Test
-        run: go test ./...
+        run: go test ./... -count=1
 
   cross-compile:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.23.x'
-          cache: true
+          cache: false
       - name: Build six targets
         run: |
           mkdir -p dist
@@ -41,12 +43,14 @@ jobs:
             ext=""; [ "$os" = "windows" ] && ext=".exe"
             GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 go build -trimpath -o "dist/vcf-${os}-${arch}${ext}" ./cmd/vcf
           done
+      - name: Rules package
+        run: go run ./scripts/packrules
       - name: Checksums
         run: |
           cd dist
           sha256sum vcf-* > SHA256SUMS
           cat SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: vcf-cross
           path: dist/

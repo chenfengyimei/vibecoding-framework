@@ -19,6 +19,6 @@
 
 ## 流水线
 
-- `ci.yml`：四平台（ubuntu / windows / macos-13 / macos-14）build + vet + test，另加六目标交叉编译与校验和。
+- `ci.yml`：四平台（ubuntu-latest / windows-latest / macos-15-intel / macos-15）build + vet + `test -count=1`，另加六目标交叉编译、规则包与校验和。`macos-13`/`macos-14` 已分别于 2025-12-08、2026-11-02 退役；`macos-15-intel` 是最后一个 x86_64 镜像，用于覆盖 amd64。引擎无第三方依赖、无 `go.sum`，故 `setup-go` 关闭缓存。
 - `release.yml`：`v*` tag 触发；校验 tag 与 `VERSION` 一致 → vet/test → 六目标构建 → 规则包 → SHA256SUMS → 干净容器（仅 git/unzip，无 go/python/node）跑生命周期与规则包解压 → 创建 GitHub Release。
 - 未使用 GoReleaser：交叉编译与校验和已由纯 `go build` + `sha256sum` 覆盖，避免引入额外构建期工具链。

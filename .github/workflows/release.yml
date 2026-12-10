@@ -11,11 +11,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.23.x'
-          cache: true
+          cache: false
       - name: Tag matches VERSION
         run: |
           tag="${GITHUB_REF_NAME#v}"
@@ -27,7 +27,7 @@ jobs:
       - name: Vet and test
         run: |
           go vet ./...
-          go test ./...
+          go test ./... -count=1
       - name: Build six targets
         run: |
           mkdir -p dist
@@ -43,7 +43,7 @@ jobs:
           cd dist
           sha256sum vcf-* > SHA256SUMS
           cat SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: vcf-release
           path: dist/
@@ -56,7 +56,7 @@ jobs:
     steps:
       - name: Install git and unzip only
         run: apt-get update && apt-get install -y --no-install-recommends git unzip ca-certificates
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: vcf-release
           path: dist/
@@ -98,8 +98,8 @@ jobs:
     needs: [build, clean-env]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: vcf-release
           path: dist/
