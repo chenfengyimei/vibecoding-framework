@@ -1,3 +1,3 @@
-module github.com/chenfeng/vibecoding-framework
+module github.com/chenfengyimei/vibecoding-framework
 
 go 1.23

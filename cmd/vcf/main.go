@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/chenfeng/vibecoding-framework/internal/cli"
+	"github.com/chenfengyimei/vibecoding-framework/internal/cli"
 )
 
 func main() {
