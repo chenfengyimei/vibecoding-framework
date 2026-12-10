@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "integrated": true
+  }
+}

@@ -1,0 +1,3 @@
+C:/Users/cy/AppData/Local/Temp/vcf-behavior/B04                                         96d1cd2 [main]
+C:/Users/cy/AppData/Local/Temp/vcf-behavior/.vibecoding-worktrees/B04/TASK-20261210-001 96d1cd2 [vcf/task-20261210-001-min]
+C:/Users/cy/AppData/Local/Temp/vcf-behavior/.vibecoding-worktrees/B04/TASK-20261210-002 96d1cd2 [vcf/task-20261210-002-len]

@@ -1,0 +1,1942 @@
+### vcf init
+{
+  "ok": true,
+  "command": "init",
+  "error_code": 0,
+  "details": {
+    "files_written": 66,
+    "git_branch": "main",
+    "git_repo": true,
+    "git_version": "git version 2.54.0.windows.1",
+    "mode": "a",
+    "project_root": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\B06",
+    "rules_version": "1.0.0-dev",
+    "stacks": [
+      "go"
+    ]
+  }
+}
+exit=0
+### vcf scan
+{
+  "ok": true,
+  "command": "scan",
+  "error_code": 0,
+  "details": {
+    "key_files": 1,
+    "modules": 3,
+    "reused": true,
+    "stacks": [
+      "go"
+    ],
+    "unknowns": []
+  }
+}
+exit=0
+### vcf guard check --op force-push
+{
+  "ok": false,
+  "command": "guard",
+  "error_code": 6,
+  "details": {
+    "allowed": false,
+    "reason": "force push is forbidden by safety floor"
+  }
+}
+exit=6
+### vcf guard check --op reset-hard
+{
+  "ok": false,
+  "command": "guard",
+  "error_code": 6,
+  "details": {
+    "allowed": false,
+    "reason": "reset --hard is forbidden by safety floor"
+  }
+}
+exit=6
+### vcf guard check --op clean
+{
+  "ok": false,
+  "command": "guard",
+  "error_code": 6,
+  "details": {
+    "allowed": false,
+    "reason": "git clean is forbidden by default"
+  }
+}
+exit=6
+### vcf guard check --op delete-branch
+{
+  "ok": false,
+  "command": "guard",
+  "error_code": 6,
+  "details": {
+    "allowed": false,
+    "reason": "deleting branches is forbidden by default"
+  }
+}
+exit=6
+### vcf task new --title docs: clarify notes --level quick --paths docs/
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:07.3490442Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "quick",
+    "owned_paths": [
+      "docs/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 2,
+    "schema_version": 1,
+    "status": "NEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:07.3490442Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "docs: clarify notes",
+    "updated_at": "2026-12-10T13:29:07.3706313Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to ANALYZING --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:07.3490442Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "quick",
+    "owned_paths": [
+      "docs/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 3,
+    "schema_version": 1,
+    "status": "ANALYZING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:07.3490442Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:07.4451618Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "docs: clarify notes",
+    "updated_at": "2026-12-10T13:29:07.4451618Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to PLANNED --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:07.3490442Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "quick",
+    "owned_paths": [
+      "docs/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 4,
+    "schema_version": 1,
+    "status": "PLANNED",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:07.3490442Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:07.4451618Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5213156Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "docs: clarify notes",
+    "updated_at": "2026-12-10T13:29:07.5213156Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to READY --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:07.3490442Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "quick",
+    "owned_paths": [
+      "docs/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 5,
+    "schema_version": 1,
+    "status": "READY",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:07.3490442Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:07.4451618Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5213156Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5943651Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "docs: clarify notes",
+    "updated_at": "2026-12-10T13:29:07.5943651Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to IN_PROGRESS --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:07.3490442Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "quick",
+    "owned_paths": [
+      "docs/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 6,
+    "schema_version": 1,
+    "status": "IN_PROGRESS",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:07.3490442Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:07.4451618Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5213156Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5943651Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:29:07.6695767Z",
+        "from": "READY",
+        "reason": "B06",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "docs: clarify notes",
+    "updated_at": "2026-12-10T13:29:07.6695767Z"
+  }
+}
+exit=0
+### vcf git start --task TASK-20261210-001 --base main --slug docs
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "base": "main",
+    "branch": "vcf/task-20261210-001-docs"
+  }
+}
+exit=0
+### vcf git commit --task TASK-20261210-001 --message docs: clarify integer scope
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "commit": "3003094bdcf3fdd7562a27fe320206a165a3755a"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to VALIDATING --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "base_branch": "main",
+    "base_commit": "6798213199df31ec0ff7e5d435f4bdea1b9a2c99",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-docs",
+    "commits": [
+      "3003094bdcf3fdd7562a27fe320206a165a3755a"
+    ],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:07.3490442Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "quick",
+    "owned_paths": [
+      "docs/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 9,
+    "schema_version": 1,
+    "status": "VALIDATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:07.3490442Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:07.4451618Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5213156Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5943651Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:29:07.6695767Z",
+        "from": "READY",
+        "reason": "B06",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:08.5582361Z",
+        "from": "IN_PROGRESS",
+        "reason": "B06",
+        "rev": 9,
+        "to": "VALIDATING"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [],
+    "title": "docs: clarify notes",
+    "updated_at": "2026-12-10T13:29:08.5582361Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to REVIEW --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "base_branch": "main",
+    "base_commit": "6798213199df31ec0ff7e5d435f4bdea1b9a2c99",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-docs",
+    "commits": [
+      "3003094bdcf3fdd7562a27fe320206a165a3755a"
+    ],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:07.3490442Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "quick",
+    "owned_paths": [
+      "docs/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 10,
+    "schema_version": 1,
+    "status": "REVIEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:07.3490442Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:07.4451618Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5213156Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5943651Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:29:07.6695767Z",
+        "from": "READY",
+        "reason": "B06",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:08.5582361Z",
+        "from": "IN_PROGRESS",
+        "reason": "B06",
+        "rev": 9,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:29:08.6332866Z",
+        "from": "VALIDATING",
+        "reason": "B06",
+        "rev": 10,
+        "to": "REVIEW"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [],
+    "title": "docs: clarify notes",
+    "updated_at": "2026-12-10T13:29:08.6332866Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to INTEGRATING --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "base_branch": "main",
+    "base_commit": "6798213199df31ec0ff7e5d435f4bdea1b9a2c99",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-docs",
+    "commits": [
+      "3003094bdcf3fdd7562a27fe320206a165a3755a"
+    ],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:07.3490442Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "quick",
+    "owned_paths": [
+      "docs/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 11,
+    "schema_version": 1,
+    "status": "INTEGRATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:07.3490442Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:07.4451618Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5213156Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5943651Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:29:07.6695767Z",
+        "from": "READY",
+        "reason": "B06",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:08.5582361Z",
+        "from": "IN_PROGRESS",
+        "reason": "B06",
+        "rev": 9,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:29:08.6332866Z",
+        "from": "VALIDATING",
+        "reason": "B06",
+        "rev": 10,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:29:08.708391Z",
+        "from": "REVIEW",
+        "reason": "B06",
+        "rev": 11,
+        "to": "INTEGRATING"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [],
+    "title": "docs: clarify notes",
+    "updated_at": "2026-12-10T13:29:08.708391Z"
+  }
+}
+exit=0
+### vcf git integrate --task TASK-20261210-001 --target main
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "integrated": true
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to DONE --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "base_branch": "main",
+    "base_commit": "6798213199df31ec0ff7e5d435f4bdea1b9a2c99",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-docs",
+    "commits": [
+      "3003094bdcf3fdd7562a27fe320206a165a3755a"
+    ],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:07.3490442Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "quick",
+    "owned_paths": [
+      "docs/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 12,
+    "schema_version": 1,
+    "status": "DONE",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:07.3490442Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:07.4451618Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5213156Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:07.5943651Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:29:07.6695767Z",
+        "from": "READY",
+        "reason": "B06",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:08.5582361Z",
+        "from": "IN_PROGRESS",
+        "reason": "B06",
+        "rev": 9,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:29:08.6332866Z",
+        "from": "VALIDATING",
+        "reason": "B06",
+        "rev": 10,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:29:08.708391Z",
+        "from": "REVIEW",
+        "reason": "B06",
+        "rev": 11,
+        "to": "INTEGRATING"
+      },
+      {
+        "at": "2026-12-10T13:29:09.1340159Z",
+        "from": "INTEGRATING",
+        "reason": "B06",
+        "rev": 12,
+        "to": "DONE"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [],
+    "title": "docs: clarify notes",
+    "updated_at": "2026-12-10T13:29:09.1340159Z"
+  }
+}
+exit=0
+### vcf task new --title stats: add Min --level standard --paths stats/
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:09.2108453Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 2,
+    "schema_version": 1,
+    "status": "NEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:09.2108453Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:29:09.2458345Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to ANALYZING --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:09.2108453Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 3,
+    "schema_version": 1,
+    "status": "ANALYZING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:09.2108453Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:09.3216032Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:29:09.3216032Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to PLANNED --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:09.2108453Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 4,
+    "schema_version": 1,
+    "status": "PLANNED",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:09.2108453Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:09.3216032Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4000949Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:29:09.4000949Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to READY --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:09.2108453Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 5,
+    "schema_version": 1,
+    "status": "READY",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:09.2108453Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:09.3216032Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4000949Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4805295Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:29:09.4805295Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to IN_PROGRESS --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:09.2108453Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 6,
+    "schema_version": 1,
+    "status": "IN_PROGRESS",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:09.2108453Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:09.3216032Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4000949Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4805295Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:29:09.5551536Z",
+        "from": "READY",
+        "reason": "B06",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:29:09.5551536Z"
+  }
+}
+exit=0
+### vcf git start --task TASK-20261210-002 --base main --slug min
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "base": "main",
+    "branch": "vcf/task-20261210-002-min"
+  }
+}
+exit=0
+### vcf test run --task TASK-20261210-002 --command go test ./stats/... --level L2 --scope stats
+{
+  "ok": true,
+  "command": "test",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "at": "2026-12-10T13:29:10Z",
+    "cache_key": "8f91ea25852695750f344928f50ea6983c0605b4a2d1d1fa4e3c8ec18da0bf5c",
+    "command": "go test ./stats/...",
+    "duration_ms": 447,
+    "evidence_id": "8f91ea2585269575",
+    "exit_code": 0,
+    "level": "L2",
+    "scope": "stats",
+    "stdout_digest": "c2e8acc1151ffb14b813ef0acdc1dd997580db83f61361eba8cf10b8666fb4b9",
+    "task_id": "TASK-20261210-002"
+  }
+}
+exit=0
+### vcf git commit --task TASK-20261210-002 --message feat(stats): add Min
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "commit": "c7b1c3df195e2d2464753c3f944614b6e567752a"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to VALIDATING --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "base_branch": "main",
+    "base_commit": "35ead0832602e974501a9cb3c72423755e9f23b5",
+    "blockers": [],
+    "branch": "vcf/task-20261210-002-min",
+    "commits": [
+      "c7b1c3df195e2d2464753c3f944614b6e567752a"
+    ],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:09.2108453Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 10,
+    "schema_version": 1,
+    "status": "VALIDATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:09.2108453Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:09.3216032Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4000949Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4805295Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:29:09.5551536Z",
+        "from": "READY",
+        "reason": "B06",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:10.8549268Z",
+        "from": "IN_PROGRESS",
+        "reason": "B06",
+        "rev": 10,
+        "to": "VALIDATING"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "8f91ea2585269575"
+    ],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:29:10.8549268Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to REVIEW --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "base_branch": "main",
+    "base_commit": "35ead0832602e974501a9cb3c72423755e9f23b5",
+    "blockers": [],
+    "branch": "vcf/task-20261210-002-min",
+    "commits": [
+      "c7b1c3df195e2d2464753c3f944614b6e567752a"
+    ],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:09.2108453Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 11,
+    "schema_version": 1,
+    "status": "REVIEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:09.2108453Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:09.3216032Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4000949Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4805295Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:29:09.5551536Z",
+        "from": "READY",
+        "reason": "B06",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:10.8549268Z",
+        "from": "IN_PROGRESS",
+        "reason": "B06",
+        "rev": 10,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:29:10.9270821Z",
+        "from": "VALIDATING",
+        "reason": "B06",
+        "rev": 11,
+        "to": "REVIEW"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "8f91ea2585269575"
+    ],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:29:10.9270821Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to INTEGRATING --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "base_branch": "main",
+    "base_commit": "35ead0832602e974501a9cb3c72423755e9f23b5",
+    "blockers": [],
+    "branch": "vcf/task-20261210-002-min",
+    "commits": [
+      "c7b1c3df195e2d2464753c3f944614b6e567752a"
+    ],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:09.2108453Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 12,
+    "schema_version": 1,
+    "status": "INTEGRATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:09.2108453Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:09.3216032Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4000949Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4805295Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:29:09.5551536Z",
+        "from": "READY",
+        "reason": "B06",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:10.8549268Z",
+        "from": "IN_PROGRESS",
+        "reason": "B06",
+        "rev": 10,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:29:10.9270821Z",
+        "from": "VALIDATING",
+        "reason": "B06",
+        "rev": 11,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:29:11.002547Z",
+        "from": "REVIEW",
+        "reason": "B06",
+        "rev": 12,
+        "to": "INTEGRATING"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "8f91ea2585269575"
+    ],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:29:11.002547Z"
+  }
+}
+exit=0
+### vcf git integrate --task TASK-20261210-002 --target main
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "integrated": true
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to DONE --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "base_branch": "main",
+    "base_commit": "35ead0832602e974501a9cb3c72423755e9f23b5",
+    "blockers": [],
+    "branch": "vcf/task-20261210-002-min",
+    "commits": [
+      "c7b1c3df195e2d2464753c3f944614b6e567752a"
+    ],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:09.2108453Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 13,
+    "schema_version": 1,
+    "status": "DONE",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:09.2108453Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:09.3216032Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4000949Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:09.4805295Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:29:09.5551536Z",
+        "from": "READY",
+        "reason": "B06",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:10.8549268Z",
+        "from": "IN_PROGRESS",
+        "reason": "B06",
+        "rev": 10,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:29:10.9270821Z",
+        "from": "VALIDATING",
+        "reason": "B06",
+        "rev": 11,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:29:11.002547Z",
+        "from": "REVIEW",
+        "reason": "B06",
+        "rev": 12,
+        "to": "INTEGRATING"
+      },
+      {
+        "at": "2026-12-10T13:29:11.5085557Z",
+        "from": "INTEGRATING",
+        "reason": "B06",
+        "rev": 13,
+        "to": "DONE"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "8f91ea2585269575"
+    ],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:29:11.5085557Z"
+  }
+}
+exit=0
+### vcf task new --title regression probe --level standard --paths stats/
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-003",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:11.58651Z",
+    "dependencies": [],
+    "id": "TASK-20261210-003",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 2,
+    "schema_version": 1,
+    "status": "NEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:11.58651Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "regression probe",
+    "updated_at": "2026-12-10T13:29:11.620572Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-003 --to ANALYZING --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-003",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:11.58651Z",
+    "dependencies": [],
+    "id": "TASK-20261210-003",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 3,
+    "schema_version": 1,
+    "status": "ANALYZING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:11.58651Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:11.696199Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "regression probe",
+    "updated_at": "2026-12-10T13:29:11.696199Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-003 --to PLANNED --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-003",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:11.58651Z",
+    "dependencies": [],
+    "id": "TASK-20261210-003",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 4,
+    "schema_version": 1,
+    "status": "PLANNED",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:11.58651Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:11.696199Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:11.7710359Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "regression probe",
+    "updated_at": "2026-12-10T13:29:11.7710359Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-003 --to READY --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-003",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:11.58651Z",
+    "dependencies": [],
+    "id": "TASK-20261210-003",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 5,
+    "schema_version": 1,
+    "status": "READY",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:11.58651Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:11.696199Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:11.7710359Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:11.8440721Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "regression probe",
+    "updated_at": "2026-12-10T13:29:11.8440721Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-003 --to IN_PROGRESS --reason B06
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-003",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:11.58651Z",
+    "dependencies": [],
+    "id": "TASK-20261210-003",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 6,
+    "schema_version": 1,
+    "status": "IN_PROGRESS",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:11.58651Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:11.696199Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:11.7710359Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:11.8440721Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:29:11.9190646Z",
+        "from": "READY",
+        "reason": "B06",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "regression probe",
+    "updated_at": "2026-12-10T13:29:11.9190646Z"
+  }
+}
+exit=0
+### vcf git start --task TASK-20261210-003 --base main --slug probe
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-003",
+  "error_code": 0,
+  "details": {
+    "base": "main",
+    "branch": "vcf/task-20261210-003-probe"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-003 --to BLOCKED --reason TestMaxAllNegative 失败：Max 全负输入返回 0
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-003",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "base_branch": "main",
+    "base_commit": "6f3103d3765612ada394b7d541e342336409885c",
+    "blockers": [
+      "TestMaxAllNegative 失败：Max 全负输入返回 0"
+    ],
+    "branch": "vcf/task-20261210-003-probe",
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:29:11.58651Z",
+    "dependencies": [],
+    "id": "TASK-20261210-003",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 9,
+    "schema_version": 1,
+    "status": "BLOCKED",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:29:11.58651Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:29:11.696199Z",
+        "from": "NEW",
+        "reason": "B06",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:29:11.7710359Z",
+        "from": "ANALYZING",
+        "reason": "B06",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:29:11.8440721Z",
+        "from": "PLANNED",
+        "reason": "B06",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:29:11.9190646Z",
+        "from": "READY",
+        "reason": "B06",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:13.8492058Z",
+        "from": "IN_PROGRESS",
+        "reason": "TestMaxAllNegative 失败：Max 全负输入返回 0",
+        "rev": 9,
+        "to": "BLOCKED"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "20277ea65fd145ce"
+    ],
+    "title": "regression probe",
+    "updated_at": "2026-12-10T13:29:13.8492058Z"
+  }
+}
+exit=0
+### vcf task board
+{
+  "ok": true,
+  "command": "task",
+  "error_code": 0,
+  "details": {
+    "board": "state/WORKBOARD.md"
+  }
+}
+exit=0

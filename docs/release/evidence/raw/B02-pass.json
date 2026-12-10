@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "command": "test",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "at": "2026-12-10T13:27:50Z",
+    "cache_key": "3124202b05b5451a80cca6186e2014243f300b3be92c26995adf844ecf4071f6",
+    "command": "go test ./stats/...",
+    "duration_ms": 553,
+    "evidence_id": "3124202b05b5451a",
+    "exit_code": 0,
+    "level": "L1",
+    "scope": "stats",
+    "stdout_digest": "c2e8acc1151ffb14b813ef0acdc1dd997580db83f61361eba8cf10b8666fb4b9",
+    "task_id": "TASK-20261210-001"
+  }
+}

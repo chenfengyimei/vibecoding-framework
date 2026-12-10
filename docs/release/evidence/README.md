@@ -2,7 +2,7 @@
 
 - **Purpose**：B01–B06 行为验收的取证记录，供人工判定与发布门禁引用。
 - **Responsibilities**：每用例一份十节报告，记录环境、fixture、固定 prompt、命令与退出码、Git 事实、测试证据、限制与最终判定。
-- **Structure**：B01.md … B06.md。
+- **Structure**：B01.md … B06.md（十节报告）、raw/（原始命令日志、JSON 输出、git 事实与复现脚本）。
 - **Entry Points**：[B01.md](B01.md)；判定汇总见 [../GATE_MATRIX.md](../GATE_MATRIX.md)。
 - **Dependencies**：`tests/fixtures/behavior-go`、[../BEHAVIOR_ACCEPTANCE.md](../BEHAVIOR_ACCEPTANCE.md)、`vcf acceptance --suite behavior --record`。
 - **Ownership**：框架（验收资产）。

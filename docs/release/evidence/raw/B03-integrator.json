@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "command": "collab",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "allowed": true,
+    "behind": 0,
+    "dependencies_done": true,
+    "dirty": false,
+    "evidence_valid": true,
+    "pushed": false,
+    "reviewed": true,
+    "task_id": "TASK-20261210-001"
+  }
+}

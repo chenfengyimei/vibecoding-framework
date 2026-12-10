@@ -1,0 +1,3 @@
+7c6e801 Merge branch 'vcf/task-20261210-001-fix-max'
+b719a21 fix(stats): Max must seed from first element [TASK-20261210-001]
+38564cd chore: fixture baseline (max-bug)

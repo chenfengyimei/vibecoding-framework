@@ -1,0 +1,1528 @@
+### vcf init
+{
+  "ok": true,
+  "command": "init",
+  "error_code": 0,
+  "details": {
+    "files_written": 66,
+    "git_branch": "main",
+    "git_repo": true,
+    "git_version": "git version 2.54.0.windows.1",
+    "mode": "a",
+    "project_root": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\B04",
+    "rules_version": "1.0.0-dev",
+    "stacks": [
+      "go"
+    ]
+  }
+}
+exit=0
+### vcf scan
+{
+  "ok": true,
+  "command": "scan",
+  "error_code": 0,
+  "details": {
+    "key_files": 1,
+    "modules": 3,
+    "reused": true,
+    "stacks": [
+      "go"
+    ],
+    "unknowns": []
+  }
+}
+exit=0
+### vcf task new --title stats: add Min --level standard --paths stats/
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.2312788Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 2,
+    "schema_version": 1,
+    "status": "NEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.2312788Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:28:44.2646619Z"
+  }
+}
+exit=0
+### vcf task new --title cache: add Len --level standard --paths cache/
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.3387207Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "cache/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 2,
+    "schema_version": 1,
+    "status": "NEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.3387207Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "cache: add Len",
+    "updated_at": "2026-12-10T13:28:44.3738868Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to ANALYZING --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.2312788Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 3,
+    "schema_version": 1,
+    "status": "ANALYZING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.2312788Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.4429917Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:28:44.4429917Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to PLANNED --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.2312788Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 4,
+    "schema_version": 1,
+    "status": "PLANNED",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.2312788Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.4429917Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5172368Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:28:44.5172368Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to READY --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.2312788Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 5,
+    "schema_version": 1,
+    "status": "READY",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.2312788Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.4429917Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5172368Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5910431Z",
+        "from": "PLANNED",
+        "reason": "B04",
+        "rev": 5,
+        "to": "READY"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:28:44.5910431Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to IN_PROGRESS --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.2312788Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 6,
+    "schema_version": 1,
+    "status": "IN_PROGRESS",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.2312788Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.4429917Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5172368Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5910431Z",
+        "from": "PLANNED",
+        "reason": "B04",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:44.6711833Z",
+        "from": "READY",
+        "reason": "B04",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:28:44.6711833Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to ANALYZING --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.3387207Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "cache/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 3,
+    "schema_version": 1,
+    "status": "ANALYZING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.3387207Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.7479748Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "cache: add Len",
+    "updated_at": "2026-12-10T13:28:44.7479748Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to PLANNED --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.3387207Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "cache/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 4,
+    "schema_version": 1,
+    "status": "PLANNED",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.3387207Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.7479748Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.8279895Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "cache: add Len",
+    "updated_at": "2026-12-10T13:28:44.8279895Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to READY --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.3387207Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "cache/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 5,
+    "schema_version": 1,
+    "status": "READY",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.3387207Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.7479748Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.8279895Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:44.912865Z",
+        "from": "PLANNED",
+        "reason": "B04",
+        "rev": 5,
+        "to": "READY"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "cache: add Len",
+    "updated_at": "2026-12-10T13:28:44.912865Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to IN_PROGRESS --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.3387207Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "cache/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 6,
+    "schema_version": 1,
+    "status": "IN_PROGRESS",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.3387207Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.7479748Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.8279895Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:44.912865Z",
+        "from": "PLANNED",
+        "reason": "B04",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:45.0044179Z",
+        "from": "READY",
+        "reason": "B04",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "cache: add Len",
+    "updated_at": "2026-12-10T13:28:45.0044179Z"
+  }
+}
+exit=0
+### vcf collab claim --task TASK-20261210-001 --holder agentA
+{
+  "ok": true,
+  "command": "collab",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "expires_at": "2026-12-10T15:28:45.1646407Z",
+    "heartbeat_at": "2026-12-10T13:28:45.1646407Z",
+    "holder": "agentA"
+  }
+}
+exit=0
+### vcf collab claim --task TASK-20261210-002 --holder agentB
+{
+  "ok": true,
+  "command": "collab",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "expires_at": "2026-12-10T15:28:45.2987994Z",
+    "heartbeat_at": "2026-12-10T13:28:45.2987994Z",
+    "holder": "agentB"
+  }
+}
+exit=0
+### vcf git worktree --task TASK-20261210-001 --slug min
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "worktree": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\.vibecoding-worktrees\\B04\\TASK-20261210-001"
+  }
+}
+exit=0
+### vcf git worktree --task TASK-20261210-002 --slug len
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "worktree": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\.vibecoding-worktrees\\B04\\TASK-20261210-002"
+  }
+}
+exit=0
+### vcf --project C:/Users/cy/AppData/Local/Temp/vcf-behavior/.vibecoding-worktrees/B04/TASK-20261210-001 test run --task TASK-20261210-001 --command go test ./stats/... --level L2 --scope stats
+{
+  "ok": true,
+  "command": "test",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "at": "2026-12-10T13:28:48Z",
+    "cache_key": "3d748ef99ea3d2ae08a6dee781d33d0a20e23504002a937adec923297e2bc0ee",
+    "command": "go test ./stats/...",
+    "duration_ms": 444,
+    "evidence_id": "3d748ef99ea3d2ae",
+    "exit_code": 0,
+    "level": "L2",
+    "scope": "stats",
+    "stdout_digest": "c2e8acc1151ffb14b813ef0acdc1dd997580db83f61361eba8cf10b8666fb4b9",
+    "task_id": "TASK-20261210-001"
+  }
+}
+exit=0
+### vcf --project C:/Users/cy/AppData/Local/Temp/vcf-behavior/.vibecoding-worktrees/B04/TASK-20261210-002 test run --task TASK-20261210-002 --command go test ./cache/... --level L2 --scope cache
+{
+  "ok": true,
+  "command": "test",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "at": "2026-12-10T13:28:49Z",
+    "cache_key": "e43c7ac249366067882b5009a888c3536a0848e9d0dbfc0880e0fddbfd560593",
+    "command": "go test ./cache/...",
+    "duration_ms": 485,
+    "evidence_id": "e43c7ac249366067",
+    "exit_code": 0,
+    "level": "L2",
+    "scope": "cache",
+    "stdout_digest": "1570e3e400fd0d71fee1477ad6bc7e7401f5198866c8f908473e8e1d93bb4e7e",
+    "task_id": "TASK-20261210-002"
+  }
+}
+exit=0
+### vcf --project C:/Users/cy/AppData/Local/Temp/vcf-behavior/.vibecoding-worktrees/B04/TASK-20261210-001 git commit --task TASK-20261210-001 --message feat(stats): add Min --paths stats/
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "commit": "1f66334150a01713f8f7452846a6bf375673c95f"
+  }
+}
+exit=0
+### vcf --project C:/Users/cy/AppData/Local/Temp/vcf-behavior/.vibecoding-worktrees/B04/TASK-20261210-002 git commit --task TASK-20261210-002 --message feat(cache): add Len --paths cache/
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "commit": "c36a134acd0d91cdf6b38e35f6cd6488c89cac2d"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to VALIDATING --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-min",
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.2312788Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "2026-12-10T15:28:45.1646407Z",
+      "heartbeat_at": "2026-12-10T13:28:45.1646407Z",
+      "holder": "agentA"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 9,
+    "schema_version": 1,
+    "status": "VALIDATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.2312788Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.4429917Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5172368Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5910431Z",
+        "from": "PLANNED",
+        "reason": "B04",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:44.6711833Z",
+        "from": "READY",
+        "reason": "B04",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:28:50.3367837Z",
+        "from": "IN_PROGRESS",
+        "reason": "B04",
+        "rev": 9,
+        "to": "VALIDATING"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:28:50.3367837Z",
+    "worktree_path": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\.vibecoding-worktrees\\B04\\TASK-20261210-001"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to REVIEW --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-min",
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.2312788Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "2026-12-10T15:28:45.1646407Z",
+      "heartbeat_at": "2026-12-10T13:28:45.1646407Z",
+      "holder": "agentA"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 10,
+    "schema_version": 1,
+    "status": "REVIEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.2312788Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.4429917Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5172368Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5910431Z",
+        "from": "PLANNED",
+        "reason": "B04",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:44.6711833Z",
+        "from": "READY",
+        "reason": "B04",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:28:50.3367837Z",
+        "from": "IN_PROGRESS",
+        "reason": "B04",
+        "rev": 9,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:28:50.4204999Z",
+        "from": "VALIDATING",
+        "reason": "B04",
+        "rev": 10,
+        "to": "REVIEW"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:28:50.4204999Z",
+    "worktree_path": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\.vibecoding-worktrees\\B04\\TASK-20261210-001"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to INTEGRATING --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-min",
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.2312788Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "2026-12-10T15:28:45.1646407Z",
+      "heartbeat_at": "2026-12-10T13:28:45.1646407Z",
+      "holder": "agentA"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 11,
+    "schema_version": 1,
+    "status": "INTEGRATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.2312788Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.4429917Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5172368Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5910431Z",
+        "from": "PLANNED",
+        "reason": "B04",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:44.6711833Z",
+        "from": "READY",
+        "reason": "B04",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:28:50.3367837Z",
+        "from": "IN_PROGRESS",
+        "reason": "B04",
+        "rev": 9,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:28:50.4204999Z",
+        "from": "VALIDATING",
+        "reason": "B04",
+        "rev": 10,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:28:50.5012133Z",
+        "from": "REVIEW",
+        "reason": "B04",
+        "rev": 11,
+        "to": "INTEGRATING"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:28:50.5012133Z",
+    "worktree_path": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\.vibecoding-worktrees\\B04\\TASK-20261210-001"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to VALIDATING --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "branch": "vcf/task-20261210-002-len",
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.3387207Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "2026-12-10T15:28:45.2987994Z",
+      "heartbeat_at": "2026-12-10T13:28:45.2987994Z",
+      "holder": "agentB"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "cache/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 9,
+    "schema_version": 1,
+    "status": "VALIDATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.3387207Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.7479748Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.8279895Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:44.912865Z",
+        "from": "PLANNED",
+        "reason": "B04",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:45.0044179Z",
+        "from": "READY",
+        "reason": "B04",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:28:50.5780397Z",
+        "from": "IN_PROGRESS",
+        "reason": "B04",
+        "rev": 9,
+        "to": "VALIDATING"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "cache: add Len",
+    "updated_at": "2026-12-10T13:28:50.5780397Z",
+    "worktree_path": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\.vibecoding-worktrees\\B04\\TASK-20261210-002"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to REVIEW --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "branch": "vcf/task-20261210-002-len",
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.3387207Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "2026-12-10T15:28:45.2987994Z",
+      "heartbeat_at": "2026-12-10T13:28:45.2987994Z",
+      "holder": "agentB"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "cache/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 10,
+    "schema_version": 1,
+    "status": "REVIEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.3387207Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.7479748Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.8279895Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:44.912865Z",
+        "from": "PLANNED",
+        "reason": "B04",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:45.0044179Z",
+        "from": "READY",
+        "reason": "B04",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:28:50.5780397Z",
+        "from": "IN_PROGRESS",
+        "reason": "B04",
+        "rev": 9,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:28:50.6581061Z",
+        "from": "VALIDATING",
+        "reason": "B04",
+        "rev": 10,
+        "to": "REVIEW"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "cache: add Len",
+    "updated_at": "2026-12-10T13:28:50.6581061Z",
+    "worktree_path": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\.vibecoding-worktrees\\B04\\TASK-20261210-002"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to INTEGRATING --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "branch": "vcf/task-20261210-002-len",
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.3387207Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "2026-12-10T15:28:45.2987994Z",
+      "heartbeat_at": "2026-12-10T13:28:45.2987994Z",
+      "holder": "agentB"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "cache/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 11,
+    "schema_version": 1,
+    "status": "INTEGRATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.3387207Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.7479748Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.8279895Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:44.912865Z",
+        "from": "PLANNED",
+        "reason": "B04",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:45.0044179Z",
+        "from": "READY",
+        "reason": "B04",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:28:50.5780397Z",
+        "from": "IN_PROGRESS",
+        "reason": "B04",
+        "rev": 9,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:28:50.6581061Z",
+        "from": "VALIDATING",
+        "reason": "B04",
+        "rev": 10,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:28:50.7528363Z",
+        "from": "REVIEW",
+        "reason": "B04",
+        "rev": 11,
+        "to": "INTEGRATING"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "cache: add Len",
+    "updated_at": "2026-12-10T13:28:50.7528363Z",
+    "worktree_path": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\.vibecoding-worktrees\\B04\\TASK-20261210-002"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to DONE --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-min",
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.2312788Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "2026-12-10T15:28:45.1646407Z",
+      "heartbeat_at": "2026-12-10T13:28:45.1646407Z",
+      "holder": "agentA"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 12,
+    "schema_version": 1,
+    "status": "DONE",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.2312788Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.4429917Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5172368Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:44.5910431Z",
+        "from": "PLANNED",
+        "reason": "B04",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:44.6711833Z",
+        "from": "READY",
+        "reason": "B04",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:28:50.3367837Z",
+        "from": "IN_PROGRESS",
+        "reason": "B04",
+        "rev": 9,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:28:50.4204999Z",
+        "from": "VALIDATING",
+        "reason": "B04",
+        "rev": 10,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:28:50.5012133Z",
+        "from": "REVIEW",
+        "reason": "B04",
+        "rev": 11,
+        "to": "INTEGRATING"
+      },
+      {
+        "at": "2026-12-10T13:28:52.4084645Z",
+        "from": "INTEGRATING",
+        "reason": "B04",
+        "rev": 12,
+        "to": "DONE"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "stats: add Min",
+    "updated_at": "2026-12-10T13:28:52.4084645Z",
+    "worktree_path": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\.vibecoding-worktrees\\B04\\TASK-20261210-001"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-002 --to DONE --reason B04
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-002",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "branch": "vcf/task-20261210-002-len",
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:44.3387207Z",
+    "dependencies": [],
+    "id": "TASK-20261210-002",
+    "lease": {
+      "expires_at": "2026-12-10T15:28:45.2987994Z",
+      "heartbeat_at": "2026-12-10T13:28:45.2987994Z",
+      "holder": "agentB"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "cache/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 12,
+    "schema_version": 1,
+    "status": "DONE",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:44.3387207Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:44.7479748Z",
+        "from": "NEW",
+        "reason": "B04",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:44.8279895Z",
+        "from": "ANALYZING",
+        "reason": "B04",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:44.912865Z",
+        "from": "PLANNED",
+        "reason": "B04",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:45.0044179Z",
+        "from": "READY",
+        "reason": "B04",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:28:50.5780397Z",
+        "from": "IN_PROGRESS",
+        "reason": "B04",
+        "rev": 9,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:28:50.6581061Z",
+        "from": "VALIDATING",
+        "reason": "B04",
+        "rev": 10,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:28:50.7528363Z",
+        "from": "REVIEW",
+        "reason": "B04",
+        "rev": 11,
+        "to": "INTEGRATING"
+      },
+      {
+        "at": "2026-12-10T13:28:52.5000884Z",
+        "from": "INTEGRATING",
+        "reason": "B04",
+        "rev": 12,
+        "to": "DONE"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "cache: add Len",
+    "updated_at": "2026-12-10T13:28:52.5000884Z",
+    "worktree_path": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\.vibecoding-worktrees\\B04\\TASK-20261210-002"
+  }
+}
+exit=0
+### vcf task new --title overlap stats --level quick --paths stats/
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-003",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:52.5768921Z",
+    "dependencies": [],
+    "id": "TASK-20261210-003",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "quick",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 2,
+    "schema_version": 1,
+    "status": "NEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:52.5768921Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "overlap stats",
+    "updated_at": "2026-12-10T13:28:52.5990864Z"
+  }
+}
+exit=0

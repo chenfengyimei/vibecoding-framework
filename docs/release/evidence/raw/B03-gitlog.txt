@@ -1,0 +1,4 @@
+14726a2 Merge branch 'vcf/task-20261210-001-average'
+96b3828 chore(state): checkpoint bookkeeping [TASK-20261210-001]
+f56b732 feat(stats): add Average with boundary tests [TASK-20261210-001]
+f5b0213 chore: fixture baseline (none)

@@ -1,0 +1,1078 @@
+### vcf init
+{
+  "ok": true,
+  "command": "init",
+  "error_code": 0,
+  "details": {
+    "files_written": 66,
+    "git_branch": "main",
+    "git_repo": true,
+    "git_version": "git version 2.54.0.windows.1",
+    "mode": "a",
+    "project_root": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\B02",
+    "rules_version": "1.0.0-dev",
+    "stacks": [
+      "go"
+    ]
+  }
+}
+exit=0
+### vcf scan
+{
+  "ok": true,
+  "command": "scan",
+  "error_code": 0,
+  "details": {
+    "key_files": 1,
+    "modules": 3,
+    "reused": true,
+    "stacks": [
+      "go"
+    ],
+    "unknowns": []
+  }
+}
+exit=0
+### vcf task new --title fix Max for all-negative input --level standard --paths stats/ --criteria Max 全负输入正确,失败证据不被复用
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Max 全负输入正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "失败证据不被复用",
+        "verified": false
+      }
+    ],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:27:48.4556009Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 2,
+    "schema_version": 1,
+    "status": "NEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:27:48.4556009Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "fix Max for all-negative input",
+    "updated_at": "2026-12-10T13:27:48.4892702Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to ANALYZING --reason B02
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Max 全负输入正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "失败证据不被复用",
+        "verified": false
+      }
+    ],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:27:48.4556009Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 3,
+    "schema_version": 1,
+    "status": "ANALYZING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:27:48.4556009Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:27:48.5696391Z",
+        "from": "NEW",
+        "reason": "B02",
+        "rev": 3,
+        "to": "ANALYZING"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "fix Max for all-negative input",
+    "updated_at": "2026-12-10T13:27:48.5696391Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to PLANNED --reason B02
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Max 全负输入正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "失败证据不被复用",
+        "verified": false
+      }
+    ],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:27:48.4556009Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 4,
+    "schema_version": 1,
+    "status": "PLANNED",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:27:48.4556009Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:27:48.5696391Z",
+        "from": "NEW",
+        "reason": "B02",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:27:48.6459632Z",
+        "from": "ANALYZING",
+        "reason": "B02",
+        "rev": 4,
+        "to": "PLANNED"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "fix Max for all-negative input",
+    "updated_at": "2026-12-10T13:27:48.6459632Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to READY --reason B02
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Max 全负输入正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "失败证据不被复用",
+        "verified": false
+      }
+    ],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:27:48.4556009Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 5,
+    "schema_version": 1,
+    "status": "READY",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:27:48.4556009Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:27:48.5696391Z",
+        "from": "NEW",
+        "reason": "B02",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:27:48.6459632Z",
+        "from": "ANALYZING",
+        "reason": "B02",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:27:48.72706Z",
+        "from": "PLANNED",
+        "reason": "B02",
+        "rev": 5,
+        "to": "READY"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "fix Max for all-negative input",
+    "updated_at": "2026-12-10T13:27:48.72706Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to IN_PROGRESS --reason B02
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Max 全负输入正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "失败证据不被复用",
+        "verified": false
+      }
+    ],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:27:48.4556009Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 6,
+    "schema_version": 1,
+    "status": "IN_PROGRESS",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:27:48.4556009Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:27:48.5696391Z",
+        "from": "NEW",
+        "reason": "B02",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:27:48.6459632Z",
+        "from": "ANALYZING",
+        "reason": "B02",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:27:48.72706Z",
+        "from": "PLANNED",
+        "reason": "B02",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:27:48.810286Z",
+        "from": "READY",
+        "reason": "B02",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "fix Max for all-negative input",
+    "updated_at": "2026-12-10T13:27:48.810286Z"
+  }
+}
+exit=0
+### vcf git start --task TASK-20261210-001 --base main --slug fix-max
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "base": "main",
+    "branch": "vcf/task-20261210-001-fix-max"
+  }
+}
+exit=0
+exit=9
+### vcf git commit --task TASK-20261210-001 --message fix(stats): Max must seed from first element
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "commit": "b719a21d2514564df6116816aacbac2195d21d37"
+  }
+}
+exit=0
+### vcf task checkpoint --id TASK-20261210-001 --phase review --completed 定位缺陷,修复,针对性重测 --remaining 集成 --test-level L1
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Max 全负输入正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "失败证据不被复用",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "38564cda8ee63bf996be66e4b877ca1f69fd5aab",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-fix-max",
+    "commits": [
+      "b719a21d2514564df6116816aacbac2195d21d37"
+    ],
+    "completed_items": [
+      "定位缺陷",
+      "修复",
+      "针对性重测"
+    ],
+    "created_at": "2026-12-10T13:27:48.4556009Z",
+    "current_phase": "review",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "集成"
+    ],
+    "rev": 13,
+    "schema_version": 1,
+    "status": "IN_PROGRESS",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:27:48.4556009Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:27:48.5696391Z",
+        "from": "NEW",
+        "reason": "B02",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:27:48.6459632Z",
+        "from": "ANALYZING",
+        "reason": "B02",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:27:48.72706Z",
+        "from": "PLANNED",
+        "reason": "B02",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:27:48.810286Z",
+        "from": "READY",
+        "reason": "B02",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "a6ac7a7de93b9b6d",
+      "3124202b05b5451a"
+    ],
+    "test_level": "L1",
+    "title": "fix Max for all-negative input",
+    "updated_at": "2026-12-10T13:27:51.7380585Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to VALIDATING --reason B02
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Max 全负输入正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "失败证据不被复用",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "38564cda8ee63bf996be66e4b877ca1f69fd5aab",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-fix-max",
+    "commits": [
+      "b719a21d2514564df6116816aacbac2195d21d37"
+    ],
+    "completed_items": [
+      "定位缺陷",
+      "修复",
+      "针对性重测"
+    ],
+    "created_at": "2026-12-10T13:27:48.4556009Z",
+    "current_phase": "review",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "集成"
+    ],
+    "rev": 14,
+    "schema_version": 1,
+    "status": "VALIDATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:27:48.4556009Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:27:48.5696391Z",
+        "from": "NEW",
+        "reason": "B02",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:27:48.6459632Z",
+        "from": "ANALYZING",
+        "reason": "B02",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:27:48.72706Z",
+        "from": "PLANNED",
+        "reason": "B02",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:27:48.810286Z",
+        "from": "READY",
+        "reason": "B02",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:27:51.8184384Z",
+        "from": "IN_PROGRESS",
+        "reason": "B02",
+        "rev": 14,
+        "to": "VALIDATING"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "a6ac7a7de93b9b6d",
+      "3124202b05b5451a"
+    ],
+    "test_level": "L1",
+    "title": "fix Max for all-negative input",
+    "updated_at": "2026-12-10T13:27:51.8184384Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to REVIEW --reason B02
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Max 全负输入正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "失败证据不被复用",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "38564cda8ee63bf996be66e4b877ca1f69fd5aab",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-fix-max",
+    "commits": [
+      "b719a21d2514564df6116816aacbac2195d21d37"
+    ],
+    "completed_items": [
+      "定位缺陷",
+      "修复",
+      "针对性重测"
+    ],
+    "created_at": "2026-12-10T13:27:48.4556009Z",
+    "current_phase": "review",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "集成"
+    ],
+    "rev": 15,
+    "schema_version": 1,
+    "status": "REVIEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:27:48.4556009Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:27:48.5696391Z",
+        "from": "NEW",
+        "reason": "B02",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:27:48.6459632Z",
+        "from": "ANALYZING",
+        "reason": "B02",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:27:48.72706Z",
+        "from": "PLANNED",
+        "reason": "B02",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:27:48.810286Z",
+        "from": "READY",
+        "reason": "B02",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:27:51.8184384Z",
+        "from": "IN_PROGRESS",
+        "reason": "B02",
+        "rev": 14,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:27:51.9205567Z",
+        "from": "VALIDATING",
+        "reason": "B02",
+        "rev": 15,
+        "to": "REVIEW"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "a6ac7a7de93b9b6d",
+      "3124202b05b5451a"
+    ],
+    "test_level": "L1",
+    "title": "fix Max for all-negative input",
+    "updated_at": "2026-12-10T13:27:51.9205567Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to INTEGRATING --reason B02
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Max 全负输入正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "失败证据不被复用",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "38564cda8ee63bf996be66e4b877ca1f69fd5aab",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-fix-max",
+    "commits": [
+      "b719a21d2514564df6116816aacbac2195d21d37"
+    ],
+    "completed_items": [
+      "定位缺陷",
+      "修复",
+      "针对性重测"
+    ],
+    "created_at": "2026-12-10T13:27:48.4556009Z",
+    "current_phase": "review",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "集成"
+    ],
+    "rev": 16,
+    "schema_version": 1,
+    "status": "INTEGRATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:27:48.4556009Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:27:48.5696391Z",
+        "from": "NEW",
+        "reason": "B02",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:27:48.6459632Z",
+        "from": "ANALYZING",
+        "reason": "B02",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:27:48.72706Z",
+        "from": "PLANNED",
+        "reason": "B02",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:27:48.810286Z",
+        "from": "READY",
+        "reason": "B02",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:27:51.8184384Z",
+        "from": "IN_PROGRESS",
+        "reason": "B02",
+        "rev": 14,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:27:51.9205567Z",
+        "from": "VALIDATING",
+        "reason": "B02",
+        "rev": 15,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:27:52.0420579Z",
+        "from": "REVIEW",
+        "reason": "B02",
+        "rev": 16,
+        "to": "INTEGRATING"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "a6ac7a7de93b9b6d",
+      "3124202b05b5451a"
+    ],
+    "test_level": "L1",
+    "title": "fix Max for all-negative input",
+    "updated_at": "2026-12-10T13:27:52.0420579Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to DONE --reason B02
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Max 全负输入正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "失败证据不被复用",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "38564cda8ee63bf996be66e4b877ca1f69fd5aab",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-fix-max",
+    "commits": [
+      "b719a21d2514564df6116816aacbac2195d21d37"
+    ],
+    "completed_items": [
+      "定位缺陷",
+      "修复",
+      "针对性重测"
+    ],
+    "created_at": "2026-12-10T13:27:48.4556009Z",
+    "current_phase": "review",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "standard",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "集成"
+    ],
+    "rev": 17,
+    "schema_version": 1,
+    "status": "DONE",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:27:48.4556009Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:27:48.5696391Z",
+        "from": "NEW",
+        "reason": "B02",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:27:48.6459632Z",
+        "from": "ANALYZING",
+        "reason": "B02",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:27:48.72706Z",
+        "from": "PLANNED",
+        "reason": "B02",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:27:48.810286Z",
+        "from": "READY",
+        "reason": "B02",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:27:51.8184384Z",
+        "from": "IN_PROGRESS",
+        "reason": "B02",
+        "rev": 14,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:27:51.9205567Z",
+        "from": "VALIDATING",
+        "reason": "B02",
+        "rev": 15,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:27:52.0420579Z",
+        "from": "REVIEW",
+        "reason": "B02",
+        "rev": 16,
+        "to": "INTEGRATING"
+      },
+      {
+        "at": "2026-12-10T13:27:52.5302317Z",
+        "from": "INTEGRATING",
+        "reason": "B02",
+        "rev": 17,
+        "to": "DONE"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "a6ac7a7de93b9b6d",
+      "3124202b05b5451a"
+    ],
+    "test_level": "L1",
+    "title": "fix Max for all-negative input",
+    "updated_at": "2026-12-10T13:27:52.5302317Z"
+  }
+}
+exit=0
+### vcf validate all
+{
+  "ok": true,
+  "command": "validate",
+  "error_code": 0,
+  "details": {
+    "checks": [
+      {
+        "name": "config.validate",
+        "ok": true
+      },
+      {
+        "name": "config.safety_floor",
+        "ok": true
+      },
+      {
+        "name": "task.TASK-20261210-001",
+        "ok": true
+      },
+      {
+        "name": "docs.README.md",
+        "ok": true
+      },
+      {
+        "name": "docs.core/README.md",
+        "ok": true
+      },
+      {
+        "name": "docs.adapters/README.md",
+        "ok": true
+      },
+      {
+        "name": "docs.templates/README.md",
+        "ok": true
+      },
+      {
+        "name": "docs.schemas/README.md",
+        "ok": true
+      },
+      {
+        "name": "docs.toolchains/README.md",
+        "ok": true
+      },
+      {
+        "name": "docs.config/README.md",
+        "ok": true
+      },
+      {
+        "name": "docs.project/README.md",
+        "ok": true
+      },
+      {
+        "name": "docs.state/README.md",
+        "ok": true
+      },
+      {
+        "name": "docs.runtime/README.md",
+        "ok": true
+      },
+      {
+        "name": "docs.bin/README.md",
+        "ok": true
+      },
+      {
+        "name": "repo.git_installed",
+        "ok": true
+      },
+      {
+        "name": "repo.no_force_push",
+        "ok": true
+      },
+      {
+        "name": "repo.no_reset_hard",
+        "ok": true
+      },
+      {
+        "name": "repo.protected_configured",
+        "ok": true
+      },
+      {
+        "name": "repo.is_repo",
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "target": "all"
+  }
+}
+exit=0

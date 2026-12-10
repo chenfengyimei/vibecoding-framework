@@ -1,0 +1,7 @@
+f4d737c Merge branch 'vcf/task-20261210-002-len'
+ca4263a Merge branch 'vcf/task-20261210-001-min'
+7f74936 chore(state): checkpoint bookkeeping [TASK-20261210-001]
+c36a134 feat(cache): add Len [TASK-20261210-002]
+1f66334 feat(stats): add Min [TASK-20261210-001]
+b6fcd2f chore(state): task baseline for parallel work
+b20c7e6 chore: fixture baseline (none)

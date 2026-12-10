@@ -1,0 +1,3 @@
+ M docs/NOTES.md
+?? .vibecoding/
+?? AGENTS.md

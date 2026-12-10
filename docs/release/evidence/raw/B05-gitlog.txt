@@ -1,0 +1,6 @@
+9bc00af Merge branch 'vcf/task-20261210-001-hardening'
+798f1f4 chore(state): checkpoint bookkeeping [TASK-20261210-001]
+424839f chore(state): handoff to agentB
+9c2cc8a chore(state): checkpoint before interruption
+4a823ac feat(stats): add Min [TASK-20261210-001]
+2357d8f chore: fixture baseline (none)

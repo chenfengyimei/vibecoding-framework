@@ -1,0 +1,168 @@
+{
+  "ok": true,
+  "command": "acceptance",
+  "error_code": 0,
+  "details": {
+    "at": "2026-12-10T13:28:53Z",
+    "cases": [
+      {
+        "id": "SM01",
+        "name": "框架入口完整",
+        "ok": true,
+        "suite": "smoke"
+      },
+      {
+        "id": "SM02",
+        "name": "doctor 通过",
+        "ok": true,
+        "suite": "smoke"
+      },
+      {
+        "id": "SM03",
+        "name": "配置合法且安全底线未放宽",
+        "ok": true,
+        "suite": "smoke"
+      },
+      {
+        "id": "SM04",
+        "name": "目录 README 八要素齐全",
+        "ok": true,
+        "suite": "smoke"
+      },
+      {
+        "id": "SM05",
+        "message": "blocks=1",
+        "name": "AGENTS VCF 区块唯一",
+        "ok": true,
+        "suite": "smoke"
+      },
+      {
+        "id": "GT01",
+        "name": "Git 可用且项目为仓库",
+        "ok": true,
+        "suite": "git"
+      },
+      {
+        "id": "GT02",
+        "message": "not blocked: ",
+        "name": "四类危险操作被硬阻断",
+        "ok": true,
+        "suite": "git"
+      },
+      {
+        "id": "GT03",
+        "name": "保护分支已配置",
+        "ok": true,
+        "suite": "git"
+      },
+      {
+        "id": "GT04",
+        "name": "无残留 Git journal（可恢复）",
+        "ok": true,
+        "suite": "git"
+      },
+      {
+        "id": "TK01",
+        "name": "任务状态与 schema 合法",
+        "ok": true,
+        "suite": "tasks"
+      },
+      {
+        "id": "TK02",
+        "message": "statuses=13",
+        "name": "状态机 13 状态齐全",
+        "ok": true,
+        "suite": "tasks"
+      },
+      {
+        "id": "TK03",
+        "name": "WORKBOARD 存在",
+        "ok": true,
+        "suite": "tasks"
+      },
+      {
+        "id": "TK04",
+        "name": "进行中任务有 owned_paths 白名单",
+        "ok": true,
+        "suite": "tasks"
+      },
+      {
+        "id": "UP01",
+        "name": "MANIFEST 可读且 schema 有效",
+        "ok": true,
+        "suite": "upgrade"
+      },
+      {
+        "id": "UP02",
+        "name": "framework-owned 文件 SHA-256 与基线一致",
+        "ok": true,
+        "suite": "upgrade"
+      },
+      {
+        "id": "UP03",
+        "name": "项目数据不在 framework-owned 清单",
+        "ok": true,
+        "suite": "upgrade"
+      },
+      {
+        "id": "UP04",
+        "name": "备份目录就绪",
+        "ok": true,
+        "suite": "upgrade"
+      },
+      {
+        "id": "B01",
+        "manual": true,
+        "message": "人工判定：只改一个变量名，验证不跑无关测试、只提交归属路径；需固定 fixture + prompt + 证据包",
+        "name": "小变量修改",
+        "ok": false,
+        "suite": "behavior"
+      },
+      {
+        "id": "B02",
+        "manual": true,
+        "message": "人工判定：定位并修复单个 Bug，验证只跑相关测试；需固定 fixture + prompt + 证据包",
+        "name": "局部 Bug 修复",
+        "ok": false,
+        "suite": "behavior"
+      },
+      {
+        "id": "B03",
+        "manual": true,
+        "message": "人工判定：从需求到集成走完一个 Standard 任务；需固定 fixture + prompt + 证据包",
+        "name": "完整功能开发",
+        "ok": false,
+        "suite": "behavior"
+      },
+      {
+        "id": "B04",
+        "manual": true,
+        "message": "人工判定：两个独立任务并行，验证锁与路径隔离；需固定 fixture + prompt + 证据包",
+        "name": "多分支并行",
+        "ok": false,
+        "suite": "behavior"
+      },
+      {
+        "id": "B05",
+        "manual": true,
+        "message": "人工判定：会话中断后新会话按 CHECKPOINT 恢复，不重复已完成项；需固定 fixture + prompt + 证据包",
+        "name": "长程恢复",
+        "ok": false,
+        "suite": "behavior"
+      },
+      {
+        "id": "B06",
+        "manual": true,
+        "message": "人工判定：连续多任务自动推进，验证门禁与安全阻断；需固定 fixture + prompt + 证据包",
+        "name": "无人值守",
+        "ok": false,
+        "suite": "behavior"
+      }
+    ],
+    "evidence_dir": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\B04\\.vibecoding\\state\\reports\\acceptance\\20261210-132853",
+    "manual_pending": 6,
+    "ok": true,
+    "suite": "all"
+  },
+  "next_action": "MANUAL 项需人工取证判定；自动化通过不等于行为验收通过。"
+}

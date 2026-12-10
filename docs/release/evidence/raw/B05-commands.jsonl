@@ -1,0 +1,1429 @@
+### vcf init
+{
+  "ok": true,
+  "command": "init",
+  "error_code": 0,
+  "details": {
+    "files_written": 66,
+    "git_branch": "main",
+    "git_repo": true,
+    "git_version": "git version 2.54.0.windows.1",
+    "mode": "a",
+    "project_root": "C:\\Users\\cy\\AppData\\Local\\Temp\\vcf-behavior\\B05",
+    "rules_version": "1.0.0-dev",
+    "stacks": [
+      "go"
+    ]
+  }
+}
+exit=0
+### vcf scan
+{
+  "ok": true,
+  "command": "scan",
+  "error_code": 0,
+  "details": {
+    "key_files": 1,
+    "modules": 3,
+    "reused": true,
+    "stacks": [
+      "go"
+    ],
+    "unknowns": []
+  }
+}
+exit=0
+### vcf task new --title deep: stats hardening --level deep --paths stats/ --criteria Min 正确,Max 全负边界正确,集成到 main
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 2,
+    "schema_version": 1,
+    "status": "NEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:28:55.831342Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to ANALYZING --reason B05
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 3,
+    "schema_version": 1,
+    "status": "ANALYZING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:55.9164942Z",
+        "from": "NEW",
+        "reason": "B05",
+        "rev": 3,
+        "to": "ANALYZING"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:28:55.9164942Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to PLANNED --reason B05
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 4,
+    "schema_version": 1,
+    "status": "PLANNED",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:55.9164942Z",
+        "from": "NEW",
+        "reason": "B05",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:55.998358Z",
+        "from": "ANALYZING",
+        "reason": "B05",
+        "rev": 4,
+        "to": "PLANNED"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:28:55.998358Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to READY --reason B05
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 5,
+    "schema_version": 1,
+    "status": "READY",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:55.9164942Z",
+        "from": "NEW",
+        "reason": "B05",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:55.998358Z",
+        "from": "ANALYZING",
+        "reason": "B05",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:56.0752325Z",
+        "from": "PLANNED",
+        "reason": "B05",
+        "rev": 5,
+        "to": "READY"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:28:56.0752325Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to IN_PROGRESS --reason B05
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "blockers": [],
+    "commits": [],
+    "completed_items": [],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [],
+    "rev": 6,
+    "schema_version": 1,
+    "status": "IN_PROGRESS",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:55.9164942Z",
+        "from": "NEW",
+        "reason": "B05",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:55.998358Z",
+        "from": "ANALYZING",
+        "reason": "B05",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:56.0752325Z",
+        "from": "PLANNED",
+        "reason": "B05",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:56.1556269Z",
+        "from": "READY",
+        "reason": "B05",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      }
+    ],
+    "test_evidence_refs": [],
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:28:56.1556269Z"
+  }
+}
+exit=0
+### vcf git start --task TASK-20261210-001 --base main --slug hardening
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "base": "main",
+    "branch": "vcf/task-20261210-001-hardening"
+  }
+}
+exit=0
+### vcf test run --task TASK-20261210-001 --command go test ./stats/... --level L2 --scope stats
+{
+  "ok": true,
+  "command": "test",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "at": "2026-12-10T13:28:57Z",
+    "cache_key": "8f91ea25852695750f344928f50ea6983c0605b4a2d1d1fa4e3c8ec18da0bf5c",
+    "command": "go test ./stats/...",
+    "duration_ms": 475,
+    "evidence_id": "8f91ea2585269575",
+    "exit_code": 0,
+    "level": "L2",
+    "scope": "stats",
+    "stdout_digest": "c2e8acc1151ffb14b813ef0acdc1dd997580db83f61361eba8cf10b8666fb4b9",
+    "task_id": "TASK-20261210-001"
+  }
+}
+exit=0
+### vcf task checkpoint --id TASK-20261210-001 --phase implementation --completed Min 实现,Min 测试 --remaining Max 边界复核,集成到 main --test-level L2
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "2357d8fb6adf3be6c4f37630704bffe940a2e3d9",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-hardening",
+    "commits": [],
+    "completed_items": [
+      "Min 实现",
+      "Min 测试"
+    ],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "current_phase": "implementation",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agent",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "Max 边界复核",
+      "集成到 main"
+    ],
+    "rev": 10,
+    "schema_version": 1,
+    "status": "IN_PROGRESS",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:55.9164942Z",
+        "from": "NEW",
+        "reason": "B05",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:55.998358Z",
+        "from": "ANALYZING",
+        "reason": "B05",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:56.0752325Z",
+        "from": "PLANNED",
+        "reason": "B05",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:56.1556269Z",
+        "from": "READY",
+        "reason": "B05",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "8f91ea2585269575"
+    ],
+    "test_level": "L2",
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:28:57.1770908Z"
+  }
+}
+exit=0
+### vcf git commit --task TASK-20261210-001 --message feat(stats): add Min --paths stats/
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "commit": "4a823aca07374fd998d8b4c691355b1e14655aff"
+  }
+}
+exit=0
+### vcf task handoff --id TASK-20261210-001 --from agentA --to agentB
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "2357d8fb6adf3be6c4f37630704bffe940a2e3d9",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-hardening",
+    "commits": [
+      "4a823aca07374fd998d8b4c691355b1e14655aff"
+    ],
+    "completed_items": [
+      "Min 实现",
+      "Min 测试"
+    ],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "current_phase": "implementation",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agentB",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "Max 边界复核",
+      "集成到 main"
+    ],
+    "rev": 12,
+    "schema_version": 1,
+    "status": "IN_PROGRESS",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:55.9164942Z",
+        "from": "NEW",
+        "reason": "B05",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:55.998358Z",
+        "from": "ANALYZING",
+        "reason": "B05",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:56.0752325Z",
+        "from": "PLANNED",
+        "reason": "B05",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:56.1556269Z",
+        "from": "READY",
+        "reason": "B05",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "8f91ea2585269575"
+    ],
+    "test_level": "L2",
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:28:59.3573481Z"
+  }
+}
+exit=0
+### vcf git push --task TASK-20261210-001
+{
+  "ok": true,
+  "command": "git",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "pushed": true
+  }
+}
+exit=0
+### vcf test run --task TASK-20261210-001 --command go test ./stats/ -run TestMaxAllNegative --level L2 --scope stats
+{
+  "ok": true,
+  "command": "test",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "at": "2026-12-10T13:29:02Z",
+    "cache_key": "03b2fe94fc7ef6a6af85f30fdee4a0323f4481faea4291c922b73b7e4fe76eee",
+    "command": "go test ./stats/ -run TestMaxAllNegative",
+    "duration_ms": 743,
+    "evidence_id": "03b2fe94fc7ef6a6",
+    "exit_code": 0,
+    "level": "L2",
+    "scope": "stats",
+    "stdout_digest": "669c8cbeab58c00d88ea8f1554baca76f372fb2f6ae8b289dcf63cf1e0097755",
+    "task_id": "TASK-20261210-001"
+  }
+}
+exit=0
+### vcf task checkpoint --id TASK-20261210-001 --phase verification --completed Min 实现,Min 测试,Max 边界复核 --remaining 集成到 main --test-level L2
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "2357d8fb6adf3be6c4f37630704bffe940a2e3d9",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-hardening",
+    "commits": [
+      "4a823aca07374fd998d8b4c691355b1e14655aff"
+    ],
+    "completed_items": [
+      "Min 实现",
+      "Min 测试",
+      "Max 边界复核"
+    ],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "current_phase": "verification",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agentB",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "集成到 main"
+    ],
+    "rev": 15,
+    "schema_version": 1,
+    "status": "IN_PROGRESS",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:55.9164942Z",
+        "from": "NEW",
+        "reason": "B05",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:55.998358Z",
+        "from": "ANALYZING",
+        "reason": "B05",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:56.0752325Z",
+        "from": "PLANNED",
+        "reason": "B05",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:56.1556269Z",
+        "from": "READY",
+        "reason": "B05",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "8f91ea2585269575",
+      "03b2fe94fc7ef6a6"
+    ],
+    "test_level": "L2",
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:29:02.2164914Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to VALIDATING --reason B05
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "2357d8fb6adf3be6c4f37630704bffe940a2e3d9",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-hardening",
+    "commits": [
+      "4a823aca07374fd998d8b4c691355b1e14655aff"
+    ],
+    "completed_items": [
+      "Min 实现",
+      "Min 测试",
+      "Max 边界复核"
+    ],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "current_phase": "verification",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agentB",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "集成到 main"
+    ],
+    "rev": 16,
+    "schema_version": 1,
+    "status": "VALIDATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:55.9164942Z",
+        "from": "NEW",
+        "reason": "B05",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:55.998358Z",
+        "from": "ANALYZING",
+        "reason": "B05",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:56.0752325Z",
+        "from": "PLANNED",
+        "reason": "B05",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:56.1556269Z",
+        "from": "READY",
+        "reason": "B05",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:02.289607Z",
+        "from": "IN_PROGRESS",
+        "reason": "B05",
+        "rev": 16,
+        "to": "VALIDATING"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "8f91ea2585269575",
+      "03b2fe94fc7ef6a6"
+    ],
+    "test_level": "L2",
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:29:02.289607Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to REVIEW --reason B05
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "2357d8fb6adf3be6c4f37630704bffe940a2e3d9",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-hardening",
+    "commits": [
+      "4a823aca07374fd998d8b4c691355b1e14655aff"
+    ],
+    "completed_items": [
+      "Min 实现",
+      "Min 测试",
+      "Max 边界复核"
+    ],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "current_phase": "verification",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agentB",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "集成到 main"
+    ],
+    "rev": 17,
+    "schema_version": 1,
+    "status": "REVIEW",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:55.9164942Z",
+        "from": "NEW",
+        "reason": "B05",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:55.998358Z",
+        "from": "ANALYZING",
+        "reason": "B05",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:56.0752325Z",
+        "from": "PLANNED",
+        "reason": "B05",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:56.1556269Z",
+        "from": "READY",
+        "reason": "B05",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:02.289607Z",
+        "from": "IN_PROGRESS",
+        "reason": "B05",
+        "rev": 16,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:29:02.368423Z",
+        "from": "VALIDATING",
+        "reason": "B05",
+        "rev": 17,
+        "to": "REVIEW"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "8f91ea2585269575",
+      "03b2fe94fc7ef6a6"
+    ],
+    "test_level": "L2",
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:29:02.368423Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to INTEGRATING --reason B05
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "2357d8fb6adf3be6c4f37630704bffe940a2e3d9",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-hardening",
+    "commits": [
+      "4a823aca07374fd998d8b4c691355b1e14655aff"
+    ],
+    "completed_items": [
+      "Min 实现",
+      "Min 测试",
+      "Max 边界复核"
+    ],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "current_phase": "verification",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agentB",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "集成到 main"
+    ],
+    "rev": 18,
+    "schema_version": 1,
+    "status": "INTEGRATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:55.9164942Z",
+        "from": "NEW",
+        "reason": "B05",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:55.998358Z",
+        "from": "ANALYZING",
+        "reason": "B05",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:56.0752325Z",
+        "from": "PLANNED",
+        "reason": "B05",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:56.1556269Z",
+        "from": "READY",
+        "reason": "B05",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:02.289607Z",
+        "from": "IN_PROGRESS",
+        "reason": "B05",
+        "rev": 16,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:29:02.368423Z",
+        "from": "VALIDATING",
+        "reason": "B05",
+        "rev": 17,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:29:02.4534352Z",
+        "from": "REVIEW",
+        "reason": "B05",
+        "rev": 18,
+        "to": "INTEGRATING"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "8f91ea2585269575",
+      "03b2fe94fc7ef6a6"
+    ],
+    "test_level": "L2",
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:29:02.4534352Z"
+  }
+}
+exit=0
+### vcf task checkpoint --id TASK-20261210-001 --phase delivered --completed Min 实现,Min 测试,Max 边界复核,集成到 main --remaining  --test-level L2
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "2357d8fb6adf3be6c4f37630704bffe940a2e3d9",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-hardening",
+    "commits": [
+      "4a823aca07374fd998d8b4c691355b1e14655aff"
+    ],
+    "completed_items": [
+      "Min 实现",
+      "Min 测试",
+      "Max 边界复核",
+      "集成到 main"
+    ],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "current_phase": "delivered",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agentB",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "集成到 main"
+    ],
+    "rev": 20,
+    "schema_version": 1,
+    "status": "INTEGRATING",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:55.9164942Z",
+        "from": "NEW",
+        "reason": "B05",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:55.998358Z",
+        "from": "ANALYZING",
+        "reason": "B05",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:56.0752325Z",
+        "from": "PLANNED",
+        "reason": "B05",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:56.1556269Z",
+        "from": "READY",
+        "reason": "B05",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:02.289607Z",
+        "from": "IN_PROGRESS",
+        "reason": "B05",
+        "rev": 16,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:29:02.368423Z",
+        "from": "VALIDATING",
+        "reason": "B05",
+        "rev": 17,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:29:02.4534352Z",
+        "from": "REVIEW",
+        "reason": "B05",
+        "rev": 18,
+        "to": "INTEGRATING"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "8f91ea2585269575",
+      "03b2fe94fc7ef6a6"
+    ],
+    "test_level": "L2",
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:29:04.009869Z"
+  }
+}
+exit=0
+### vcf task transition --id TASK-20261210-001 --to DONE --reason B05
+{
+  "ok": true,
+  "command": "task",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "Min 正确",
+        "verified": false
+      },
+      {
+        "id": "AC2",
+        "text": "Max 全负边界正确",
+        "verified": false
+      },
+      {
+        "id": "AC3",
+        "text": "集成到 main",
+        "verified": false
+      }
+    ],
+    "base_branch": "main",
+    "base_commit": "2357d8fb6adf3be6c4f37630704bffe940a2e3d9",
+    "blockers": [],
+    "branch": "vcf/task-20261210-001-hardening",
+    "commits": [
+      "4a823aca07374fd998d8b4c691355b1e14655aff"
+    ],
+    "completed_items": [
+      "Min 实现",
+      "Min 测试",
+      "Max 边界复核",
+      "集成到 main"
+    ],
+    "created_at": "2026-12-10T13:28:55.7656376Z",
+    "current_phase": "delivered",
+    "dependencies": [],
+    "id": "TASK-20261210-001",
+    "last_checkpoint": "CHECKPOINT.md",
+    "lease": {
+      "expires_at": "0001-01-01T00:00:00Z",
+      "heartbeat_at": "0001-01-01T00:00:00Z"
+    },
+    "level": "deep",
+    "owned_paths": [
+      "stats/"
+    ],
+    "owner": {
+      "agent": "agentB",
+      "machine": "local"
+    },
+    "priority": "medium",
+    "remaining_items": [
+      "集成到 main"
+    ],
+    "rev": 21,
+    "schema_version": 1,
+    "status": "DONE",
+    "status_history": [
+      {
+        "at": "2026-12-10T13:28:55.7656376Z",
+        "from": "",
+        "rev": 1,
+        "to": "NEW"
+      },
+      {
+        "at": "2026-12-10T13:28:55.9164942Z",
+        "from": "NEW",
+        "reason": "B05",
+        "rev": 3,
+        "to": "ANALYZING"
+      },
+      {
+        "at": "2026-12-10T13:28:55.998358Z",
+        "from": "ANALYZING",
+        "reason": "B05",
+        "rev": 4,
+        "to": "PLANNED"
+      },
+      {
+        "at": "2026-12-10T13:28:56.0752325Z",
+        "from": "PLANNED",
+        "reason": "B05",
+        "rev": 5,
+        "to": "READY"
+      },
+      {
+        "at": "2026-12-10T13:28:56.1556269Z",
+        "from": "READY",
+        "reason": "B05",
+        "rev": 6,
+        "to": "IN_PROGRESS"
+      },
+      {
+        "at": "2026-12-10T13:29:02.289607Z",
+        "from": "IN_PROGRESS",
+        "reason": "B05",
+        "rev": 16,
+        "to": "VALIDATING"
+      },
+      {
+        "at": "2026-12-10T13:29:02.368423Z",
+        "from": "VALIDATING",
+        "reason": "B05",
+        "rev": 17,
+        "to": "REVIEW"
+      },
+      {
+        "at": "2026-12-10T13:29:02.4534352Z",
+        "from": "REVIEW",
+        "reason": "B05",
+        "rev": 18,
+        "to": "INTEGRATING"
+      },
+      {
+        "at": "2026-12-10T13:29:04.0825403Z",
+        "from": "INTEGRATING",
+        "reason": "B05",
+        "rev": 21,
+        "to": "DONE"
+      }
+    ],
+    "target_branch": "main",
+    "test_evidence_refs": [
+      "8f91ea2585269575",
+      "03b2fe94fc7ef6a6"
+    ],
+    "test_level": "L2",
+    "title": "deep: stats hardening",
+    "updated_at": "2026-12-10T13:29:04.0825403Z"
+  }
+}
+exit=0

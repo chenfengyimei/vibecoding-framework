@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "command": "test",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "details": {
+    "commands": [
+      "go test ./...",
+      "go test -short ./...",
+      "go test -tags=integration ./..."
+    ],
+    "level": "L3",
+    "reason": "decided by impact",
+    "scope": [
+      "stats/stats.go",
+      "stats/stats_test.go",
+      "AGENTS.md"
+    ]
+  }
+}

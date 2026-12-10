@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "command": "git",
+  "task_id": "TASK-20261210-001",
+  "error_code": 5,
+  "message": "uncommitted project changes block integrate: docs/NOTES.md"
+}
