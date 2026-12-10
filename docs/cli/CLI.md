@@ -1,0 +1,87 @@
+# VCF CLI 参考
+
+`vcf` 是 VibeCoding Framework 的独立可执行引擎（Go 纯标准库）。本文是 CLI 契约的权威参考；实现语言可更换，契约不得破坏。
+
+## 全局参数
+
+| 参数 | 说明 |
+| --- | --- |
+| `--json` | 以统一 JSON 结构输出（Agent 推荐） |
+| `--project <path>` | 指定项目根目录，默认当前目录 |
+| `--timeout <sec>` | 命令超时秒数，默认 60；fetch 类操作内部上限 300 |
+| `--no-color` | 禁用彩色输出 |
+| `--yes` | 对可自动确认的操作免询问 |
+| `--help` / `-h` | 显示帮助 |
+
+## 统一输出结构
+
+```json
+{
+  "ok": true,
+  "command": "version",
+  "task_id": "TASK-20261210-001",
+  "error_code": 0,
+  "message": "",
+  "details": {},
+  "next_action": ""
+}
+```
+
+`task_id`、`message`、`details`、`next_action` 按需出现。`ok` 为 true 当且仅当退出码 0 且 error_code 0。
+
+## 退出码
+
+| 码 | 含义 |
+| --- | --- |
+| 0 | 成功 |
+| 1 | 内部错误（规格书未占用，本契约保留） |
+| 2 | 参数或配置错误 |
+| 3 | 前置条件不满足 |
+| 4 | Git 操作失败 |
+| 5 | 冲突或需要人工判断 |
+| 6 | 权限或认证失败 |
+| 7 | 非法任务状态转换 |
+| 8 | 任务锁占用 |
+| 9 | 验证失败 |
+
+## 命令面与实现状态
+
+状态：✅ 已实现（M0）；🚧 计划中（对应里程碑）。模式 B 列标注无 CLI 时是否可用。
+
+| 命令 | 关键参数 | 模式 B | 状态 |
+| --- | --- | --- | --- |
+| `vcf version` | — | 不可用 | ✅ M0 |
+| `vcf help` | — | 不可用 | ✅ M0 |
+| `vcf init` | `--mode a\|b --git-init --force` | 不可用 | 🚧 M1 |
+| `vcf doctor` / `vcf status` | `--json` | 不可用 | 🚧 M1 |
+| `vcf config get\|set\|validate` | `--key --value` | 仅手改文件 | 🚧 M1 |
+| `vcf scan` | `--full --incremental` | 不可用 | 🚧 M2 |
+| `vcf task new\|show\|list\|transition\|checkpoint\|handoff\|resume\|board\|archive` | `--id --level --to --reason` | 不可用 | 🚧 M3 |
+| `vcf lease acquire\|renew\|release` | `--id --minutes` | 不可用 | 🚧 M3/M6 |
+| `vcf git status\|start\|preflight\|commit\|push\|sync\|integrate\|recover\|cleanup\|worktree` | `--task --message --target` | 不可用 | 🚧 M4 |
+| `vcf guard check` | `--op force-push\|reset-hard\|clean\|delete-branch` | 不可用 | 🚧 M4 |
+| `vcf test plan\|run\|evidence\|invalidate` | `--task --level --scope` | 不可用 | 🚧 M5 |
+| `vcf validate` | `config\|task\|docs\|repo\|all` | 仅人工 | 🚧 M1/M7 |
+| `vcf update check\|apply\|rollback` | `--backup-id --source` | `--source` 手工比对 | 🚧 M7 |
+| `vcf acceptance` | `--suite smoke\|git\|tasks\|upgrade\|behavior\|all --record` | 不可用 | 🚧 M7/M8 |
+| `vcf self path\|install-local` | `--json` | 不可用 | 🚧 M1 |
+
+## 命令语义要点
+
+- `init`：幂等物化 `.vibecoding/`、合并 AGENTS.md VCF 区块、识别技术栈、初始扫描、生成配置、完整性检查。`--mode b` 生成规则目录供无 CLI 场景；`--git-init` 仅在明确授权下初始化 Git。
+- `task transition`：唯一合法状态变更入口，校验 §7.4 转换表，非法返回 7；写入带 rev 乐观并发。
+- `task checkpoint`：生成检查点并只提交 `owned_paths ∩ 已修改`，禁止 `-A`。
+- `git push`：失败保留本地 commit，返回 4；不 force push。
+- `git integrate`：冲突生成报告并返回 5，保留原分支，安全终止未完成 merge。
+- `guard check`：对危险操作做硬阻断裁决，安全底线不可被配置放宽。
+- `test plan`：按 toolchains 与 TEST_MAP 计算 L0–L4 与命令，不内置假设统一命令。
+- `test run`：执行项目声明的命令，落证据与缓存键；默认禁止 L4 全量。
+- `update apply`：下载 → SHA-256 校验 → 备份（三次）→ 原子替换 framework-owned → 重写 MANIFEST → validate；双方修改保留原文件并生成冲突报告与 `.new`。
+- `update rollback`：只恢复 framework-owned，不碰项目数据。
+- `validate docs`：检查目录 README 八要素与架构文档一致性。
+- `acceptance`：所有套件在临时仓库执行，不触碰用户真实项目；`--record` 采集行为验收证据包。
+- `self install-local`：复制当前平台二进制到 `.vibecoding/bin/` 并提示 gitignore；默认不写入、不提交。
+
+## 模式 B 降级声明
+
+无 CLI 时，Agent 按规则手工维护 task.json 与 Git，放弃：原子写、文件锁与租约、状态机强制、Git 权限阻断、测试缓存复用、MANIFEST 校验、升级冲突检测与回滚。安装 CLI 后 `vcf init --mode a` 可升级为混合运行，task.json 保持同一 schema，不迁移。

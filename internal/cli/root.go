@@ -1,0 +1,189 @@
+// Package cli 负责子命令分发、全局参数、统一 JSON 输出与退出码映射。
+package cli
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"runtime"
+	"strconv"
+	"strings"
+)
+
+const (
+	CLIVersion   = "0.1.0-dev"
+	RulesVersion = "1.0.0-dev"
+)
+
+const (
+	ExitOK       = 0
+	ExitInternal = 1
+	ExitUsage    = 2
+)
+
+// Result 是所有命令的统一输出结构，见 docs/cli/CLI.md。
+type Result struct {
+	OK         bool           `json:"ok"`
+	Command    string         `json:"command"`
+	TaskID     string         `json:"task_id,omitempty"`
+	ErrorCode  int            `json:"error_code"`
+	Message    string         `json:"message,omitempty"`
+	Details    map[string]any `json:"details,omitempty"`
+	NextAction string         `json:"next_action,omitempty"`
+}
+
+type options struct {
+	jsonOut bool
+	project string
+	timeout int
+	noColor bool
+	yes     bool
+	help    bool
+}
+
+// Run 解析参数并执行命令，返回进程退出码。
+func Run(args []string) int {
+	return run(args, os.Stdout, os.Stderr)
+}
+
+func run(args []string, stdout, stderr io.Writer) int {
+	opts, rest, err := parseGlobal(args)
+	if err != nil {
+		return emit(stdout, stderr, opts, Result{
+			Command:   "parse",
+			ErrorCode: ExitUsage,
+			Message:   err.Error(),
+		}, ExitUsage)
+	}
+
+	if opts.help || len(rest) == 0 {
+		printHelp(stdout, opts.jsonOut)
+		return ExitOK
+	}
+
+	cmd := rest[0]
+	switch cmd {
+	case "version":
+		return emit(stdout, stderr, opts, Result{
+			OK:      true,
+			Command: "version",
+			Details: map[string]any{
+				"cli":   CLIVersion,
+				"rules": RulesVersion,
+				"go":    runtime.Version(),
+				"os":    runtime.GOOS,
+				"arch":  runtime.GOARCH,
+			},
+		}, ExitOK)
+	case "help":
+		printHelp(stdout, opts.jsonOut)
+		return ExitOK
+	default:
+		return emit(stdout, stderr, opts, Result{
+			Command:    cmd,
+			ErrorCode:  ExitUsage,
+			Message:    fmt.Sprintf("unknown command: %s", cmd),
+			NextAction: "Run 'vcf help' to list available commands.",
+		}, ExitUsage)
+	}
+}
+
+func parseGlobal(args []string) (options, []string, error) {
+	opts := options{timeout: 60}
+	var rest []string
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		switch a {
+		case "--json":
+			opts.jsonOut = true
+		case "--no-color":
+			opts.noColor = true
+		case "--yes":
+			opts.yes = true
+		case "--help", "-h":
+			opts.help = true
+		case "--project", "--timeout":
+			if i+1 >= len(args) {
+				return opts, nil, fmt.Errorf("flag %s requires a value", a)
+			}
+			i++
+			if a == "--project" {
+				opts.project = args[i]
+			} else {
+				n, err := strconv.Atoi(args[i])
+				if err != nil || n <= 0 {
+					return opts, nil, fmt.Errorf("invalid --timeout value: %s", args[i])
+				}
+				opts.timeout = n
+			}
+		default:
+			if strings.HasPrefix(a, "-") {
+				return opts, nil, fmt.Errorf("unknown flag: %s", a)
+			}
+			rest = append(rest, a)
+		}
+	}
+	return opts, rest, nil
+}
+
+func emit(stdout, stderr io.Writer, opts options, r Result, code int) int {
+	r.OK = code == ExitOK && r.ErrorCode == 0
+	if opts.jsonOut {
+		enc := json.NewEncoder(stdout)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(r); err != nil {
+			fmt.Fprintln(stderr, err)
+			return ExitInternal
+		}
+		return code
+	}
+	if r.OK {
+		if r.Command == "version" {
+			fmt.Fprintf(stdout, "vcf %s (rules %s, %s, %s/%s)\n",
+				r.Details["cli"], r.Details["rules"], r.Details["go"], r.Details["os"], r.Details["arch"])
+		} else {
+			fmt.Fprintln(stdout, r.Message)
+		}
+	} else {
+		fmt.Fprintf(stderr, "error[%d]: %s\n", r.ErrorCode, r.Message)
+		if r.NextAction != "" {
+			fmt.Fprintf(stderr, "next: %s\n", r.NextAction)
+		}
+	}
+	return code
+}
+
+func printHelp(w io.Writer, jsonOut bool) {
+	if jsonOut {
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(Result{
+			OK:      true,
+			Command: "help",
+			Details: map[string]any{
+				"commands": []string{"version", "help"},
+				"flags":    []string{"--json", "--project", "--timeout", "--no-color", "--yes"},
+			},
+		})
+		return
+	}
+	fmt.Fprint(w, `VibeCoding Framework CLI (vcf)
+
+Usage:
+  vcf <command> [flags]
+
+Commands:
+  version   显示 CLI、规则、Go 运行时与平台版本
+  help      显示本帮助
+
+Global flags:
+  --json            以统一 JSON 结构输出
+  --project <path>  指定项目根目录（默认当前目录）
+  --timeout <sec>   命令超时秒数（默认 60）
+  --no-color        禁用彩色输出
+  --yes             对可自动确认的操作免询问
+
+更多命令将在后续里程碑交付，见 docs/cli/CLI.md。
+`)
+}
