@@ -25,6 +25,8 @@
 - M0：三平台 CI 工作流（windows / ubuntu / macos amd64+arm64）与六目标交叉编译校验。
 
 ### Fixed
+- CI 标签退役：`macos-13`（2025-12-08 停止支持）导致 job 永久排队、`macos-14`（2026-11-02 移除）直接报 configuration not supported；改用 `macos-15-intel`（最后一个 x86_64 镜像）+ `macos-15`（arm64），保住双架构覆盖。
+- CI action 主版本过旧触发 Node 20 弃用告警：checkout/setup-go/upload-artifact 升 v7、download-artifact 升 v8；纯标准库无 `go.sum` 却开启依赖缓存，改为关闭；CI 测试统一 `-count=1`，不依赖热缓存。
 - CI Windows 暴露：源码检出即被转成 CRLF，`embed.FS` 嵌入 CRLF，各平台构建产出的 MANIFEST 哈希不一致；新增仓库根 `.gitattributes`（`eol=lf`）并在物化时把 `.md/.json/.txt` 归一为 LF 后再写入与计算哈希。
 - CI ubuntu/windows 暴露：兼容性测试只给子进程设置 git 身份，而 gitgov 在进程内调用 git；改用 `t.Setenv`，全量在 `GIT_CONFIG_GLOBAL/SYSTEM=/dev/null` 下通过。
 - 集成前置条件失败时泄漏 journal，误报可恢复状态（acceptance GT04）；journal 改为前置检查之后写入，checkout 失败即清除。
@@ -45,4 +47,4 @@
 ### Notes
 - CLI 版本 `0.1.0-dev`，规则版本 `1.0.0-dev`；正式发布前不承诺接口稳定。
 - 退出码 `1` 保留为内部错误（规格书 §15.7 未占用），已在 CLI.md 声明。
-- 发布判定当前为 CONDITIONAL PASS：GATE-09 的 macOS/Linux CI 记录与 GATE-12 行为验收证据尚未取得，见 docs/release/GATE_MATRIX.md。
+- 发布判定当前为 CONDITIONAL PASS：GATE-01..11 均有证据（GATE-09 由 CI run 48566551257 四平台全绿佐证），仅余 GATE-12 待所有者人工裁定，见 docs/release/GATE_MATRIX.md。

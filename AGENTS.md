@@ -33,4 +33,4 @@
 
 ## 当前里程碑
 
-M0–M8 已实现并提交。发布判定为 CONDITIONAL PASS：待补 macOS/Linux CI 运行记录（GATE-09）与真实 Agent 行为验收证据（GATE-12）。进度见 CHANGELOG.md 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
+M0–M8 已实现并提交。CI 四平台全绿（GATE-09）。发布判定为 CONDITIONAL PASS：仅余 GATE-12 行为验收待所有者人工裁定。进度见 CHANGELOG.md 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。

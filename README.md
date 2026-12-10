@@ -22,7 +22,7 @@ VCF creates `.vibecoding/` and a managed block in `AGENTS.md`. Start your agent 
 
 ## Status
 
-V1.0 milestones M0–M8 are implemented. Release verdict is CONDITIONAL PASS: macOS/Linux CI evidence (GATE-09) and real-agent behavior acceptance (GATE-12) are still pending. See [CHANGELOG.md](CHANGELOG.md) and [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md).
+V1.0 milestones M0-M8 are implemented and CI is green on all four platforms. Release verdict is CONDITIONAL PASS: only the owner verdict on behavior acceptance (GATE-12) remains. See [CHANGELOG.md](CHANGELOG.md) and [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md).
 
 ## License
 
