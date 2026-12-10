@@ -38,7 +38,7 @@ VCF 会创建 `.vibecoding/` 并在 `AGENTS.md` 中维护专属区块。启动 A
 
 ## 状态
 
-V1.0 里程碑 M0–M8 已实现，CI 四平台全绿。发布判定为 CONDITIONAL PASS：仅余 GATE-12 行为验收待所有者人工裁定。详见 [CHANGELOG.md](CHANGELOG.md) 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
+V1.0 里程碑 M0–M8 已实现，CI 四平台全绿，GATE-01..12 全部通过。尚未发布：干净环境验证需 tag 触发，所有者选择暂不发布。详见 [CHANGELOG.md](CHANGELOG.md) 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
 
 ## 许可证
 

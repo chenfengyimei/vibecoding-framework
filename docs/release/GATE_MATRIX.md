@@ -20,7 +20,7 @@
 | 09 | Windows/macOS 验收 | PASS | CI run **48566551257** 四平台全绿：`ubuntu-latest` 25s、`windows-latest` 2m8s、`macos-15-intel`（amd64）2m10s、`macos-15`（arm64）50s，`cross-compile` 53s；本机另以 `GIT_CONFIG_GLOBAL/SYSTEM=/dev/null` + `-count=1` 复现 CI 条件全绿 | 声明未验证 |
 | 10 | 升级不覆盖项目数据 | PASS | `TestU01NormalUpgrade`…`TestU07RollbackKeepsProjectData`、`TestUpgradeBackupRetention` | 人工 diff，无冲突检测与回滚 |
 | 11 | 安全恢复机制 | PASS | `TestSafetyFloorNotLoosenable`、`TestG10DeleteUnmergedBlocked`、`TestG11ForcePushRefused`、`TestU06FailureRecovery`、`TestP04SensitiveInsideOwnedDir`、e2e 中 `guard check` 返回 6 | 仅规则禁止，无硬阻断 |
-| 12 | Agent 行为验收 | 已执行，待人工裁定 | B01–B06 按固定 fixture 与 prompt 执行完毕，六项判定要点均有证据；逐例十节报告见 [evidence/](evidence/README.md)。执行中暴露并修复 9 个真实缺陷 | 同样需人工判定，不因模式降级而免除 |
+| 12 | Agent 行为验收 | PASS | B01–B06 按固定 fixture 与 prompt 执行完毕，六项判定要点均有证据；逐例十节报告见 [evidence/](evidence/README.md)。执行中暴露并修复 9 个真实缺陷。**所有者裁定 PASS（2026-12-10，接受现有证据）** | 同样需人工判定，不因模式降级而免除 |
 
 ## 补充证据
 
@@ -34,13 +34,24 @@
 
 ## 最终判定
 
-**CONDITIONAL PASS**（仅剩所有者对 GATE-12 的人工裁定）
+**PASS**（所有者于 2026-12-10 裁定 GATE-12 通过，接受现有证据）
 
-- 已满足：GATE-01..11 全部有自动化证据；GATE-09 由 CI run 48566551257 四平台实跑全绿佐证。
-- GATE-12：B01–B06 已执行并取得证据，六项判定要点均支持 PASS，**最终裁定权在所有者**。
-- 阻塞发布的条件：所有者未裁定 GATE-12。
-- `release.yml` 的 `clean-env`（无 go/python/node 干净容器）需 tag 触发，**尚未运行**；未经明确授权不打 tag、不创建 Release。
-- 本轮推送 main 与取消被取代的 CI run 已获明确授权。
+- GATE-01..12 全部有证据：01..08、10、11 为自动化断言；09 由 CI run 48566551257 四平台实跑全绿佐证；12 由 B01–B06 取证报告佐证并经所有者裁定。
+- 裁定人：所有者（chenfeng）。执行与取证：本轮 Agent；Agent 不自证通过。
+
+### 明确未执行项（不得视为已验证）
+
+| 项 | 状态 | 原因 |
+| --- | --- | --- |
+| `release.yml` 的 `clean-env`（无 go/python/node 干净容器跑生命周期与规则包解压） | 未运行 | 需 tag 触发；所有者选择暂不发布 |
+| GitHub Release 与六平台产物发布 | 未执行 | 同上；未打 tag、未创建 Release |
+| 模式 B 在真实无 CLI 机器上的人工核对 | 未执行 | 规则包可用性已由 `TestPackRulesUsableWithoutCLI` 自动断言，真机人工核对未做 |
+| B05 真实会话崩溃 / B06 长时自主循环 | 模拟 | 分别以新进程 `resume`、脚本连续驱动代替，已在各报告写明 |
+| 跨网络真实远程的认证与延迟 | 未验证 | 交接与推送用本地 bare 仓库 |
+
+### 发布前置
+
+若后续决定发布：需把 `VERSION` 与 CLI/规则版本从 `-dev` 改为正式版、补 CHANGELOG release 段、打 tag 触发 `release.yml`，并确认 `clean-env` 通过。以上均需所有者明确授权。
 
 ## 行为验收暴露的缺陷（均已修复并加回归测试）
 

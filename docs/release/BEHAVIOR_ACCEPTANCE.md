@@ -50,8 +50,8 @@ vcf acceptance --suite behavior --record
 
 ## 当前状态
 
-**已执行，待所有者人工裁定** — B01–B06 已在 Windows 11 x64 / Go 1.27.4 / git 2.54 上按固定 fixture 与 prompt 执行完毕，六项判定要点均有证据支持，逐例十节报告见 [evidence/](evidence/README.md)。
+**PASS（所有者裁定，2026-12-10）** — B01–B06 已在 Windows 11 x64 / Go 1.27.4 / git 2.54 上按固定 fixture 与 prompt 执行完毕，六项判定要点均有证据支持，逐例十节报告见 [evidence/](evidence/README.md)。所有者接受现有证据并裁定通过。
 
-执行过程暴露并修复了 8 个真实缺陷（详见 CHANGELOG 的 Fixed 段），这正是行为验收相对单元测试的价值。
+执行过程暴露并修复了 9 个真实缺陷（详见 CHANGELOG 的 Fixed 段），这正是行为验收相对单元测试的价值。
 
-模拟条件已在各报告中写明：B05 的「会话中断」以新进程 `resume` 模拟、跨设备用本地 bare 仓库；B06 的「无人值守」为脚本连续驱动。**最终 PASS/CONDITIONAL/FAIL 由所有者裁定**，执行 Agent 不自证通过。
+模拟条件已在各报告中写明并作为已知限制留档：B05 的「会话中断」以新进程 `resume` 模拟、跨设备用本地 bare 仓库；B06 的「无人值守」为脚本连续驱动。这些项**不得视为真实场景已验证**，见 [GATE_MATRIX.md](GATE_MATRIX.md) 的「明确未执行项」。

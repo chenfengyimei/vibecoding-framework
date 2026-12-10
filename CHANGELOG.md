@@ -47,4 +47,4 @@
 ### Notes
 - CLI 版本 `0.1.0-dev`，规则版本 `1.0.0-dev`；正式发布前不承诺接口稳定。
 - 退出码 `1` 保留为内部错误（规格书 §15.7 未占用），已在 CLI.md 声明。
-- 发布判定当前为 CONDITIONAL PASS：GATE-01..11 均有证据（GATE-09 由 CI run 48566551257 四平台全绿佐证），仅余 GATE-12 待所有者人工裁定，见 docs/release/GATE_MATRIX.md。
+- 发布判定为 **PASS**：GATE-01..12 全部有证据（GATE-09 由 CI run 48566551257 四平台全绿佐证；GATE-12 由所有者于 2026-12-10 裁定接受 B01–B06 取证）。**尚未发布**：`clean-env` 需 tag 触发，所有者选择暂不发布；未执行项清单见 docs/release/GATE_MATRIX.md。

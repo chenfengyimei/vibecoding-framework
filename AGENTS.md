@@ -33,4 +33,4 @@
 
 ## 当前里程碑
 
-M0–M8 已实现并提交。CI 四平台全绿（GATE-09）。发布判定为 CONDITIONAL PASS：仅余 GATE-12 行为验收待所有者人工裁定。进度见 CHANGELOG.md 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
+M0–M8 已实现并提交。CI 四平台全绿。GATE-01..12 全部通过（GATE-12 由所有者于 2026-12-10 裁定）。尚未发布：clean-env 需 tag 触发，所有者选择暂不发布。进度见 CHANGELOG.md 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
