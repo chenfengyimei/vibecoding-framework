@@ -8,10 +8,10 @@
 | --- | --- |
 | `--json` | 以统一 JSON 结构输出（Agent 推荐） |
 | `--project <path>` | 指定项目根目录，默认当前目录 |
-| `--timeout <sec>` | 命令超时秒数，默认 60；fetch 类操作内部上限 300 |
-| `--no-color` | 禁用彩色输出 |
-| `--yes` | 对可自动确认的操作免询问 |
+| `--timeout <sec>` | Git 与测试命令超时秒数，默认 60；fetch 固定 300 |
 | `--help` / `-h` | 显示帮助 |
+
+输出无 ANSI 颜色、命令无交互确认，因此不提供 `--no-color` 与 `--yes`；传入按未知参数处理（退出码 2）。
 
 ## 统一输出结构
 
@@ -63,7 +63,7 @@
 | `vcf test plan\|run\|evidence\|invalidate` | `--task --level --scope` | 不可用 | ✅ M5 |
 | `vcf collab claim\|release\|check\|integrator` | `--task --holder --tasks --target` | 不可用 | ✅ M6 |
 | `vcf validate` | `config\|task\|docs\|repo\|all` | 仅人工 | ✅ M7 |
-| `vcf update check\|apply\|rollback` | `--backup-id --source` | `--source` 手工比对 | ✅ M7 |
+| `vcf update check\|apply\|rollback` | `--source \| --release --repo --backup-id` | `--source` 手工比对 | ✅ M7 |
 | `vcf acceptance` | `--suite smoke\|git\|tasks\|upgrade\|behavior\|all --record` | 不可用 | ✅ M7 |
 | `vcf self path\|install-local` | `--json` | 不可用 | ✅ M1 |
 
@@ -83,8 +83,9 @@
 - `git integrate`：冲突生成报告并返回 5，保留原分支，安全终止未完成 merge。
 - `guard check`：对危险操作做硬阻断裁决，安全底线不可被配置放宽。
 - `test plan`：按 toolchains 与 TEST_MAP 计算 L0–L4 与命令，不内置假设统一命令。
-- `update check`：比对当前 MANIFEST 基线与 `--source` 目录，分类 added/updated/kept/conflicts，不写入。
-- `update apply`：备份（保留三次）→ SHA-256 分类 → 原子替换 framework-owned → 重写 MANIFEST → validate；双方修改保留原文件并生成冲突报告与 `.new`，返回 5；中途失败返回备份 ID 供回滚。`--source` 为含 MANIFEST.json 的本地目录（规则包解压结果）；Release 下载在 M8 交付。
+- `update check`：比对当前 MANIFEST 基线与来源，分类 added/updated/kept/conflicts，不写入。
+- `update apply`：备份（保留三次）→ SHA-256 分类 → 原子替换 framework-owned → 重写 MANIFEST → validate；双方修改保留原文件并生成冲突报告与 `.new`，返回 5；中途失败返回备份 ID 供回滚。
+- 来源二选一：`--source <dir>` 为本地规则包解压目录（含 MANIFEST.json）；`--release <tag|latest>` 从 GitHub Release 下载规则包，按 `SHA256SUMS` 校验 SHA-256 后解压使用，`--repo` 可覆盖默认仓库。拒绝非 HTTPS 资产与越界解压路径。
 - `update rollback`：只恢复 framework-owned 与 MANIFEST，不碰项目数据；缺 `--backup-id` 时列出可用备份。
 - `validate docs`：检查 `.vibecoding/` 各目录 README 八要素齐全。
 - `acceptance`：对当前项目做只读就绪判定（smoke/git/tasks/upgrade），失败返回 9；behavior 套件输出 B01–B06 人工判定项，不计入自动化结论；`--record` 把 JSON 与 Markdown 证据写入 `.vibecoding/state/reports/acceptance/<时间戳>/`。里程碑用例 A/G/T/L/M/U 由 `go test` 断言。

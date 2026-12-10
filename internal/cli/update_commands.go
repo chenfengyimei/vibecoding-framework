@@ -3,6 +3,7 @@ package cli
 import (
 	"flag"
 	"io"
+	"time"
 
 	"github.com/chenfengyimei/vibecoding-framework/internal/update"
 	"github.com/chenfengyimei/vibecoding-framework/internal/validation"
@@ -34,26 +35,45 @@ func cmdUpdate(opts options, args []string, stdout, stderr io.Writer) int {
 	sub := args[0]
 	f := flag.NewFlagSet("update", flag.ContinueOnError)
 	source := f.String("source", "", "来源目录（含 MANIFEST.json 与框架文件）")
+	release := f.String("release", "", "从 GitHub Release 取规则包（tag 或 latest）")
+	repo := f.String("repo", update.DefaultRepo, "发布仓库 owner/name")
 	backupID := f.String("backup-id", "", "回滚目标备份 ID")
 	if err := f.Parse(args[1:]); err != nil {
 		return emit(stdout, stderr, opts, Result{Command: "update", ErrorCode: ExitUsage, Message: err.Error()}, ExitUsage)
 	}
 
+	// --release 与 --source 二选一；下载校验后作为本地来源使用。
+	src := *source
+	if *release != "" {
+		if *source != "" {
+			return emit(stdout, stderr, opts, Result{Command: "update", ErrorCode: ExitUsage, Message: "--source and --release are mutually exclusive"}, ExitUsage)
+		}
+		dir, cleanup, err := update.FetchRelease(*repo, *release, time.Duration(opts.timeout)*time.Second)
+		if err != nil {
+			if cleanup != nil {
+				cleanup()
+			}
+			return fail(stdout, stderr, opts, "update", err)
+		}
+		defer cleanup()
+		src = dir
+	}
+
 	switch sub {
 	case "check":
-		if *source == "" {
-			return emit(stdout, stderr, opts, Result{Command: "update", ErrorCode: ExitUsage, Message: "--source required"}, ExitUsage)
+		if src == "" {
+			return emit(stdout, stderr, opts, Result{Command: "update", ErrorCode: ExitUsage, Message: "--source or --release required"}, ExitUsage)
 		}
-		rep, err := update.Check(root, *source)
+		rep, err := update.Check(root, src)
 		if err != nil {
 			return fail(stdout, stderr, opts, "update", err)
 		}
 		return emit(stdout, stderr, opts, Result{OK: true, Command: "update", Details: toMap(rep)}, ExitOK)
 	case "apply":
-		if *source == "" {
-			return emit(stdout, stderr, opts, Result{Command: "update", ErrorCode: ExitUsage, Message: "--source required"}, ExitUsage)
+		if src == "" {
+			return emit(stdout, stderr, opts, Result{Command: "update", ErrorCode: ExitUsage, Message: "--source or --release required"}, ExitUsage)
 		}
-		rep, err := update.Apply(root, *source)
+		rep, err := update.Apply(root, src)
 		if err != nil {
 			code := classify(err)
 			r := Result{Command: "update", ErrorCode: code, Message: err.Error()}

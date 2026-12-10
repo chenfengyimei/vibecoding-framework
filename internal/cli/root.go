@@ -8,11 +8,14 @@ import (
 	"os"
 	"runtime"
 	"strconv"
+	"time"
+
+	"github.com/chenfengyimei/vibecoding-framework/internal/git"
 )
 
 const (
-	CLIVersion   = "0.1.0-dev"
-	RulesVersion = "1.0.0-dev"
+	CLIVersion   = "1.0.0"
+	RulesVersion = "1.0.0"
 )
 
 const (
@@ -36,8 +39,6 @@ type options struct {
 	jsonOut bool
 	project string
 	timeout int
-	noColor bool
-	yes     bool
 	help    bool
 }
 
@@ -60,6 +61,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		printHelp(stdout, opts.jsonOut)
 		return ExitOK
 	}
+
+	git.SetTimeout(time.Duration(opts.timeout) * time.Second)
 
 	cmd := rest[0]
 	switch cmd {
@@ -126,10 +129,6 @@ func parseGlobal(args []string) (options, []string, error) {
 		switch a {
 		case "--json":
 			opts.jsonOut = true
-		case "--no-color":
-			opts.noColor = true
-		case "--yes":
-			opts.yes = true
 		case "--help", "-h":
 			opts.help = true
 		case "--project", "--timeout":
@@ -190,7 +189,7 @@ func printHelp(w io.Writer, jsonOut bool) {
 			Command: "help",
 			Details: map[string]any{
 				"commands": []string{"version", "help", "init", "doctor", "status", "scan", "task", "lease", "git", "guard", "test", "collab", "config", "validate", "update", "acceptance", "self"},
-				"flags":    []string{"--json", "--project", "--timeout", "--no-color", "--yes"},
+				"flags":    []string{"--json", "--project", "--timeout"},
 			},
 		})
 		return
@@ -222,10 +221,8 @@ Commands:
 Global flags:
   --json            以统一 JSON 结构输出
   --project <path>  指定项目根目录（默认当前目录）
-  --timeout <sec>   命令超时秒数（默认 60）
-  --no-color        禁用彩色输出
-  --yes             对可自动确认的操作免询问
+  --timeout <sec>   Git 与测试命令超时秒数（默认 60；fetch 固定 300）
 
-更多命令将在后续里程碑交付，见 docs/cli/CLI.md。
+命令面与退出码见 docs/cli/CLI.md。
 `)
 }

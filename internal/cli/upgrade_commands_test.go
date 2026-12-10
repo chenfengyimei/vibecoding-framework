@@ -94,6 +94,28 @@ func TestUpdateApplyAndRollback(t *testing.T) {
 	}
 }
 
+// 已移除的全局 flag 不得再被宣称为可用；未实现的契约不保留。
+func TestRemovedGlobalFlagsRejected(t *testing.T) {
+	for _, flag := range []string{"--no-color", "--yes"} {
+		if _, code := runReal(t, flag, "version", "--json"); code != ExitUsage {
+			t.Errorf("%s should no longer be accepted, got %d", flag, code)
+		}
+	}
+}
+
+func TestUpdateReleaseUsage(t *testing.T) {
+	root := realProject(t)
+	if _, code := runReal(t, "update", "check", "--project", root, "--json"); code != ExitUsage {
+		t.Fatalf("check without source/release should be usage error, got %d", code)
+	}
+	if _, code := runReal(t, "update", "check", "--source", "x", "--release", "latest", "--project", root, "--json"); code != ExitUsage {
+		t.Fatalf("--source and --release must be mutually exclusive, got %d", code)
+	}
+	if _, code := runReal(t, "update", "check", "--release", "bad tag", "--project", root, "--json"); code == ExitOK {
+		t.Fatal("invalid tag must not succeed")
+	}
+}
+
 func TestAcceptanceSuites(t *testing.T) {
 	root := realProject(t)
 	r, code := runReal(t, "acceptance", "--suite", "all", "--record", "--project", root, "--json")

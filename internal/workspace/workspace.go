@@ -57,7 +57,7 @@ func Materialize(fsys fs.FS, projectRoot string, opts Options) (*Manifest, error
 		opts.Mode = "a"
 	}
 	if opts.RulesVersion == "" {
-		opts.RulesVersion = "1.0.0-dev"
+		opts.RulesVersion = "1.0.0"
 	}
 	root := Root(projectRoot)
 	if err := platform.EnsureDir(root, 0o755); err != nil {

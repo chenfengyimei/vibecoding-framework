@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/chenfengyimei/vibecoding-framework/internal/git"
 	"github.com/chenfengyimei/vibecoding-framework/internal/intelligence"
@@ -73,7 +74,7 @@ func cmdTest(opts options, args []string, stdout, stderr io.Writer) int {
 		if lvl == "" {
 			lvl = vtesting.L1
 		}
-		ev, err := vtesting.Run(root, *id, *command, *scope, lvl, changedPaths(root), nil, nil, 0)
+		ev, err := vtesting.Run(root, *id, *command, *scope, lvl, changedPaths(root), nil, nil, time.Duration(opts.timeout)*time.Second)
 		if err != nil {
 			return fail(stdout, stderr, opts, "test", err)
 		}

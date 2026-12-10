@@ -9,7 +9,15 @@ import (
 	"time"
 )
 
-const defaultTimeout = 60 * time.Second
+// defaultTimeout 是常规 Git 命令超时，可由 CLI 的 --timeout 覆盖。
+var defaultTimeout = 60 * time.Second
+
+// SetTimeout 设置常规 Git 命令超时；非正值忽略。fetch 另有更长的独立超时。
+func SetTimeout(d time.Duration) {
+	if d > 0 {
+		defaultTimeout = d
+	}
+}
 
 // run 在 dir 下执行 git，参数数组传递，净化环境，禁止交互提示。
 func run(dir string, timeout time.Duration, args ...string) (string, error) {

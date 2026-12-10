@@ -8,11 +8,12 @@ VCF 维护三条独立版本轴：
 | 规则版本 | `.vibecoding/VERSION` 与 MANIFEST.rules_version | 语义化版本；随 resources 发布 |
 | 状态 schema | task.json / config / manifest 等的 `schema_version` 整数 | 读者兼容旧版；写者只写最新；遇更高 schema 拒绝写入并返回 2 |
 
-## 当前矩阵（开发期）
+## 当前矩阵
 
 | CLI | 规则 | 状态 schema | 说明 |
 | --- | --- | --- | --- |
-| 0.1.0-dev | 1.0.0-dev | 1 | M0 骨架，仅 version/help；接口未稳定 |
+| 1.0.0 | 1.0.0 | 1 | V1.0 首个正式版：完整命令面、双模式、升级/回滚、验收套件 |
+| 0.1.0-dev | 1.0.0-dev | 1 | 开发期骨架，接口未稳定；不作为发布物 |
 
 ## 兼容原则
 

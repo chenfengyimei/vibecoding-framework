@@ -2,10 +2,24 @@
 
 本文件记录 VibeCoding Framework 的版本变化。格式遵循 Keep a Changelog，版本遵循语义化版本。
 
+## [1.0.0] - 2026-12-10
+
+V1.0 首个正式版。CLI 与规则版本均为 `1.0.0`，状态 schema 为 `1`。
+
+### Added
+- `vcf update check|apply --release <tag|latest> [--repo owner/name]`：从 GitHub Release 下载规则包，按 `SHA256SUMS` 校验 SHA-256 后解压使用；拒绝非 HTTPS 资产与越界解压路径。与 `--source` 互斥。
+- `--timeout` 真正生效：作用到常规 Git 命令与测试执行（fetch 固定 300s）。
+
+### Removed
+- 移除 `--no-color` 与 `--yes`：输出无 ANSI 颜色、命令无交互确认，二者只被解析而不产生任何效果。保留假契约比不提供更具误导性；传入按未知参数处理（退出码 2）。
+
+### Fixed
+- 规则包解压的绝对路径判定在 Windows 上失效（`filepath.IsAbs` 对根相对路径返回 false）；改为按规范化路径元素判定，并覆盖盘符前缀。
+
 ## [Unreleased]
 
 ### Added
-- 行为验收 B01–B06 已执行：固定 fixture `tests/fixtures/behavior-go`、固定 setup 变异、逐例十节取证报告 `docs/release/evidence/`；六项判定要点均有证据，最终裁定待所有者。
+- 行为验收 B01–B06 已执行：固定 fixture `tests/fixtures/behavior-go`、固定 setup 变异、逐例十节取证报告 `docs/release/evidence/`；六项判定要点均有证据，所有者已裁定 PASS。
 - M8：发布流水线 `release.yml`（tag 与 VERSION 一致性校验、六目标构建、规则包、SHA256SUMS、干净容器无运行时验证、GitHub Release）；`scripts/packrules` 生成模式 B 规则包（不含 bin/，附 AGENTS 区块模板）；`docs/release/` 安装说明、GATE-01..12 判定矩阵、B01–B06 行为取证套件；`tests/e2e` 真实二进制全生命周期自举验证；`tests/compatibility` P01–P05；L09 恢复不重复已完成项。
 - M8：`vcf task new|checkpoint --paths` 设置 owned_paths 白名单（此前无法通过 CLI 设置）。
 - M7：统一验证引擎（validation）config/task/docs/repo/all；升级与回滚（update）MANIFEST 基线 + SHA-256 分类 + 备份保留三次 + 冲突报告与 `.new` + 失败返回备份 ID；项目现场验收（acceptance）smoke/git/tasks/upgrade 自动判定与 behavior 人工项分离、`--record` 证据落盘；`vcf validate`/`vcf update`/`vcf acceptance`；模式 B 自检清单规则；U01–U07 通过。
@@ -45,6 +59,6 @@
 - 备份 ID 为秒级时间戳，同秒两次升级会覆盖同一恢复点；改为冲突时追加序号。
 
 ### Notes
-- CLI 版本 `0.1.0-dev`，规则版本 `1.0.0-dev`；正式发布前不承诺接口稳定。
+- CLI 与规则版本自 1.0.0 起为正式版；`-dev` 后缀仅用于开发期构建，不作为发布物。
 - 退出码 `1` 保留为内部错误（规格书 §15.7 未占用），已在 CLI.md 声明。
 - 发布判定为 **PASS**：GATE-01..12 全部有证据（GATE-09 由 CI run 48566551257 四平台全绿佐证；GATE-12 由所有者于 2026-12-10 裁定接受 B01–B06 取证）。**尚未发布**：`clean-env` 需 tag 触发，所有者选择暂不发布；未执行项清单见 docs/release/GATE_MATRIX.md。
