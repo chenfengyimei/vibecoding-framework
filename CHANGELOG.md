@@ -59,5 +59,5 @@ V1.0 首个正式版。CLI 与规则版本均为 `1.0.0`，状态 schema 为 `1`
 ### Notes
 - CLI 与规则版本自 1.0.0 起为正式版；`-dev` 后缀仅用于开发期构建，不作为发布物。
 - 退出码 `1` 保留为内部错误（规格书 §15.7 未占用），已在 CLI.md 声明。
-- 发布判定为 **PASS**：GATE-01..12 全部有证据（GATE-09 由 CI run 48566551257 四平台全绿佐证；GATE-12 由所有者于 2026-12-10 裁定接受 B01–B06 取证）。
+- 发布判定为 **PASS**：GATE-01..12 全部有证据（GATE-09 由发布 commit 的 CI run 48591792937 四平台全绿佐证；GATE-12 由所有者于 2026-12-10 裁定接受 B01–B06 取证）。
 - **已发布**：tag `v1.0.0` 触发 Release run 48594016438，`build`/`clean-env`/`publish` 三 job 全绿；干净容器（仅 git/unzip，无 go/python/node）跑通生命周期与模式 B 规则包解压。产物 8 个资产见 <https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.0>。剩余未执行项（真机模式 B 人工核对、真实会话崩溃与长时循环、跨网络远程认证）清单见 docs/release/GATE_MATRIX.md。

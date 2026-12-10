@@ -17,7 +17,7 @@
 | 06 | 结果复用 | PASS | `TestT09T10T12CacheReuseAndInvalidate`、`TestT11FailureNotReused`、`TestP05CacheEnvironmentIsolation` | 放弃缓存，每任务重跑 |
 | 07 | 长程恢复 | PASS | `TestL01ToL04DeepCheckpointResume`、`TestL05Handoff`、`TestL06CrossDeviceViaGit`、`TestL07L08BlockUnblock`、`TestL09NoRepeatCompleted`、`TestL10CheckpointMismatch`、`TestTransitionMatrix`（13×13） | 依赖 `CHECKPOINT.md` 自述 |
 | 08 | 多 Agent 隔离 | PASS | `TestM01Disjoint`…`TestM07DuplicateClaim`、`TestG02ParallelWorktree`、`TestP02WorktreeState` | 分支约定，无锁 |
-| 09 | Windows/macOS 验收 | PASS | CI run **48566551257** 四平台全绿：`ubuntu-latest` 25s、`windows-latest` 2m8s、`macos-15-intel`（amd64）2m10s、`macos-15`（arm64）50s，`cross-compile` 53s；本机另以 `GIT_CONFIG_GLOBAL/SYSTEM=/dev/null` + `-count=1` 复现 CI 条件全绿 | 声明未验证 |
+| 09 | Windows/macOS 验收 | PASS | **发布 commit `41efe63` 由 CI run 48591792937 四平台全绿**：`ubuntu-latest` 34s、`windows-latest` 2m33s、`macos-15-intel`（amd64）1m55s、`macos-15`（arm64）1m4s，`cross-compile` 1m14s。此前 run 48566551257 亦四平台全绿。本机另以 `GIT_CONFIG_GLOBAL/SYSTEM=/dev/null` + `-count=1` 复现 CI 条件全绿 | 声明未验证 |
 | 10 | 升级不覆盖项目数据 | PASS | `TestU01NormalUpgrade`…`TestU07RollbackKeepsProjectData`、`TestUpgradeBackupRetention` | 人工 diff，无冲突检测与回滚 |
 | 11 | 安全恢复机制 | PASS | `TestSafetyFloorNotLoosenable`、`TestG10DeleteUnmergedBlocked`、`TestG11ForcePushRefused`、`TestU06FailureRecovery`、`TestP04SensitiveInsideOwnedDir`、e2e 中 `guard check` 返回 6 | 仅规则禁止，无硬阻断 |
 | 12 | Agent 行为验收 | PASS | B01–B06 按固定 fixture 与 prompt 执行完毕，六项判定要点均有证据；逐例十节报告见 [evidence/](evidence/README.md)。执行中暴露并修复 9 个真实缺陷。**所有者裁定 PASS（2026-12-10，接受现有证据）** | 同样需人工判定，不因模式降级而免除 |
@@ -37,9 +37,13 @@
 
 **PASS，且已发布 v1.0.0**（所有者于 2026-12-10 裁定 GATE-12 通过并授权发布）
 
-- GATE-01..12 全部有证据：01..08、10、11 为自动化断言；09 由 CI run 48566551257 四平台实跑全绿佐证；12 由 B01–B06 取证报告佐证并经所有者裁定。
+- GATE-01..12 全部有证据：01..08、10、11 为自动化断言；09 由发布 commit 的 CI run 48591792937 四平台实跑全绿佐证；12 由 B01–B06 取证报告佐证并经所有者裁定。
 - 干净环境无运行时依赖由 Release run 48594016438 的 `clean-env` job 实跑佐证，不再是未执行项。
 - 裁定人：所有者（chenfeng）。执行与取证：本轮 Agent；Agent 不自证通过。
+
+### CI 运行器容量说明（非代码问题）
+
+`macos-15`（arm64）曾两次排队 15 分钟未分配到运行器而被取消，GitHub 注解原文：`The job was not acquired by Runner of type hosted even after multiple attempts` 与 `Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times`。该 job 步骤数为 0，即从未执行，**不是测试失败**。重跑后正常分配并在 64s 内全绿。判定以实际执行的 run 为准；遇到同类取消应重跑而非改代码或放宽断言。
 
 ### 明确未执行项（不得视为已验证）
 
