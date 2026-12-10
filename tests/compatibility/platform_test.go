@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/chenfengyimei/vibecoding-framework/internal/acceptance"
 	"github.com/chenfengyimei/vibecoding-framework/internal/bootstrap"
 	"github.com/chenfengyimei/vibecoding-framework/internal/git"
 	"github.com/chenfengyimei/vibecoding-framework/internal/gitgov"
@@ -96,6 +97,35 @@ func TestP01NormalizedOutput(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+// P01b：框架目录关闭 EOL 转换，检出后 MANIFEST 校验和仍成立（Windows autocrlf）。
+func TestP01EOLStableAcrossCheckout(t *testing.T) {
+	root := repo(t)
+	gitCmd(t, root, "config", "core.autocrlf", "true")
+	gitCmd(t, root, "add", ".vibecoding")
+	gitCmd(t, root, "commit", "-m", "chore: track framework")
+	gitCmd(t, root, "checkout", "-q", "-b", "eol-probe")
+	gitCmd(t, root, "checkout", "-q", "main")
+
+	data, err := os.ReadFile(filepath.Join(workspace.Root(root), "core", "PRINCIPLES.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), "\r\n") {
+		t.Fatal("P01 checkout converted framework file to CRLF")
+	}
+	rep, err := acceptance.Run(root, "upgrade", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rep.OK {
+		for _, c := range rep.Cases {
+			if !c.OK {
+				t.Errorf("P01 %s failed after checkout: %s", c.ID, c.Message)
+			}
+		}
 	}
 }
 

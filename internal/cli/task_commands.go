@@ -42,6 +42,11 @@ func cmdTask(opts options, args []string, stdout, stderr io.Writer) int {
 	machine := f.String("machine", "local", "设备名")
 	from := f.String("from", "", "原 Agent")
 	paths := f.String("paths", "", "归属路径白名单（逗号分隔）")
+	criteria := f.String("criteria", "", "验收标准（逗号分隔）")
+	completed := f.String("completed", "", "已完成项（逗号分隔）")
+	remaining := f.String("remaining", "", "未完成项（逗号分隔）")
+	phase := f.String("phase", "", "当前阶段")
+	testLevel := f.String("test-level", "", "测试等级 L0–L4")
 	if err := f.Parse(args[1:]); err != nil {
 		return emit(stdout, stderr, opts, Result{Command: "task", ErrorCode: ExitUsage, Message: err.Error()}, ExitUsage)
 	}
@@ -52,8 +57,15 @@ func cmdTask(opts options, args []string, stdout, stderr io.Writer) int {
 		if err != nil {
 			return failTask(stdout, stderr, opts, "task", err)
 		}
-		if *paths != "" {
-			t, err = task.SetOwnedPaths(root, t.ID, strings.Split(*paths, ","))
+		if *paths != "" || *criteria != "" {
+			t, err = task.Update(root, t.ID, func(tk *task.Task) {
+				if *paths != "" {
+					tk.OwnedPaths = strings.Split(*paths, ",")
+				}
+				if *criteria != "" {
+					tk.AcceptanceCriteria = task.CriteriaFromTexts(strings.Split(*criteria, ","))
+				}
+			})
 			if err != nil {
 				return failTask(stdout, stderr, opts, "task", err)
 			}
@@ -86,8 +98,27 @@ func cmdTask(opts options, args []string, stdout, stderr io.Writer) int {
 		_ = task.Board(root)
 		return emit(stdout, stderr, opts, Result{OK: true, Command: "task", TaskID: t.ID, Details: toMap(t)}, ExitOK)
 	case "checkpoint":
-		if *paths != "" {
-			if _, err := task.SetOwnedPaths(root, *id, strings.Split(*paths, ",")); err != nil {
+		if *paths != "" || *criteria != "" || *completed != "" || *remaining != "" || *phase != "" || *testLevel != "" {
+			if _, err := task.Update(root, *id, func(tk *task.Task) {
+				if *paths != "" {
+					tk.OwnedPaths = strings.Split(*paths, ",")
+				}
+				if *criteria != "" {
+					tk.AcceptanceCriteria = task.CriteriaFromTexts(strings.Split(*criteria, ","))
+				}
+				if *completed != "" {
+					tk.CompletedItems = strings.Split(*completed, ",")
+				}
+				if *remaining != "" {
+					tk.RemainingItems = strings.Split(*remaining, ",")
+				}
+				if *phase != "" {
+					tk.CurrentPhase = *phase
+				}
+				if *testLevel != "" {
+					tk.TestLevel = *testLevel
+				}
+			}); err != nil {
 				return failTask(stdout, stderr, opts, "task", err)
 			}
 		}

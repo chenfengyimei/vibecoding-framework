@@ -56,7 +56,7 @@
 | `vcf doctor` / `vcf status` | `--json` | 不可用 | ✅ M1 |
 | `vcf config get\|set\|validate` | `--key --value` | 仅手改文件 | ✅ M1 |
 | `vcf scan` | `--full --incremental` | 不可用 | ✅ M2 |
-| `vcf task new\|show\|list\|transition\|checkpoint\|handoff\|resume\|board\|archive` | `--id --level --to --reason --paths` | 不可用 | ✅ M3 |
+| `vcf task new\|show\|list\|transition\|checkpoint\|handoff\|resume\|board\|archive` | `--id --level --to --reason --paths --criteria --completed --remaining --phase --test-level` | 不可用 | ✅ M3 |
 | `vcf lease acquire\|renew\|release` | `--id --minutes` | 不可用 | ✅ M3 |
 | `vcf git status\|start\|preflight\|commit\|push\|sync\|integrate\|recover\|cleanup\|worktree` | `--task --message --target` | 不可用 | ✅ M4 |
 | `vcf guard check` | `--op force-push\|reset-hard\|clean\|delete-branch` | 不可用 | ✅ M4 |
@@ -73,11 +73,15 @@
 - `task transition`：唯一合法状态变更入口，校验 §7.4 转换表，非法返回 7；写入带 rev 乐观并发。
 - `task checkpoint`：生成检查点并只提交 `owned_paths ∩ 已修改`，禁止 `-A`。
 - `task new|checkpoint --paths`：设置 `owned_paths` 白名单（逗号分隔，支持目录前缀）；提交按逐文件判定，目录内敏感文件不会被整目录 add 带入。
+- `task new --criteria`：写入验收标准（逗号分隔 → AC1..ACn）。
+- `task checkpoint --completed --remaining --phase --test-level`：记录长程进度；提供即覆盖对应字段，随后生成 CHECKPOINT.md。
+- `test run`：执行项目声明的命令，落证据与缓存键，并把证据 ID 回写 `test_evidence_refs`；默认禁止 L4 全量。
+- `collab integrator`：`dirty` 只判定**项目源码**未提交改动；引擎写回的 `.vibecoding/` 状态不计入（检查点提交会把 SHA 写回 task.json）。
+- `git integrate`：切换分支前只提交 `.vibecoding/` 引擎状态；存在未提交项目源码改动时原样报错并保留当前分支，绝不裹带用户工作。
 - `git push`：失败保留本地 commit，返回 4；不 force push。
 - `git integrate`：冲突生成报告并返回 5，保留原分支，安全终止未完成 merge。
 - `guard check`：对危险操作做硬阻断裁决，安全底线不可被配置放宽。
 - `test plan`：按 toolchains 与 TEST_MAP 计算 L0–L4 与命令，不内置假设统一命令。
-- `test run`：执行项目声明的命令，落证据与缓存键；默认禁止 L4 全量。
 - `update check`：比对当前 MANIFEST 基线与 `--source` 目录，分类 added/updated/kept/conflicts，不写入。
 - `update apply`：备份（保留三次）→ SHA-256 分类 → 原子替换 framework-owned → 重写 MANIFEST → validate；双方修改保留原文件并生成冲突报告与 `.new`，返回 5；中途失败返回备份 ID 供回滚。`--source` 为含 MANIFEST.json 的本地目录（规则包解压结果）；Release 下载在 M8 交付。
 - `update rollback`：只恢复 framework-owned 与 MANIFEST，不碰项目数据；缺 `--backup-id` 时列出可用备份。

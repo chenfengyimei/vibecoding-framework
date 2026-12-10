@@ -15,6 +15,9 @@ type Toolchain struct {
 	Detect struct {
 		Markers []string `json:"markers"`
 		Globs   []string `json:"globs"`
+		// MinMatches 是仅靠 glob 命中所需的最少文件数（默认 1）。
+		// monorepo 需 ≥2 个清单，否则单模块项目会被误判。
+		MinMatches int `json:"min_matches"`
 	} `json:"detect"`
 	Dirs struct {
 		Source []string `json:"source"`
@@ -89,11 +92,23 @@ func DetectStacks(files []string, tcs []Toolchain) []Stack {
 			}
 		}
 		globHit := false
+		matched := map[string]bool{}
 		for _, g := range tc.Detect.Globs {
-			if matchGlob(files, g) {
-				globHit = true
-				evidence = append(evidence, g)
-				break
+			for _, f := range globMatches(files, g) {
+				matched[f] = true
+			}
+		}
+		need := tc.Detect.MinMatches
+		if need < 1 {
+			need = 1
+		}
+		if len(matched) >= need {
+			globHit = true
+			for _, g := range tc.Detect.Globs {
+				if matchGlob(files, g) {
+					evidence = append(evidence, g)
+					break
+				}
 			}
 		}
 		if markerHit || globHit {
@@ -110,24 +125,30 @@ func DetectStacks(files []string, tcs []Toolchain) []Stack {
 	return stacks
 }
 
-// matchGlob 支持 **/*.ext 与 *.ext 形式的简单后缀匹配。
-func matchGlob(files []string, glob string) bool {
+// globMatches 返回命中 glob 的文件（支持 **/*.ext 与 *.ext 形式的简单后缀匹配）。
+func globMatches(files []string, glob string) []string {
 	g := strings.TrimPrefix(glob, "**/")
+	var hits []string
 	if strings.HasPrefix(g, "*.") {
 		ext := g[1:]
 		for _, f := range files {
 			if strings.HasSuffix(f, ext) {
-				return true
+				hits = append(hits, f)
 			}
 		}
-		return false
+		return hits
 	}
 	for _, f := range files {
 		if ok, _ := path.Match(g, path.Base(f)); ok {
-			return true
+			hits = append(hits, f)
 		}
 	}
-	return false
+	return hits
+}
+
+// matchGlob 判断 glob 是否命中任一文件。
+func matchGlob(files []string, glob string) bool {
+	return len(globMatches(files, glob)) > 0
 }
 
 // ToolchainByName 返回指定名称的描述。

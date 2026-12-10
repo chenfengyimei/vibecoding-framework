@@ -13,17 +13,15 @@ import (
 	"github.com/chenfengyimei/vibecoding-framework/internal/workspace"
 )
 
+// changedPaths 返回影响测试的项目变更文件；框架自身目录不参与定级。
 func changedPaths(root string) []string {
-	lines, _ := git.StatusLines(root)
+	files, _ := git.ChangedFiles(root)
 	var paths []string
-	for _, l := range lines {
-		if len(l) > 3 {
-			p := strings.TrimSpace(l[3:])
-			if i := strings.Index(p, " -> "); i >= 0 {
-				p = p[i+4:]
-			}
-			paths = append(paths, p)
+	for _, f := range files {
+		if f == workspace.DirName || strings.HasPrefix(f, workspace.DirName+"/") {
+			continue
 		}
+		paths = append(paths, f)
 	}
 	return paths
 }

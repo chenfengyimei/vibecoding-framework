@@ -229,6 +229,9 @@ func Integrate(root, id, target string) (*ConflictReport, error) {
 		target = t.TargetBranch
 	}
 	writeJournal(root, id, "integrate")
+	if err := commitEngineState(root, id); err != nil {
+		return nil, err
+	}
 	if err := git.Checkout(root, target); err != nil {
 		return nil, err
 	}
@@ -246,6 +249,34 @@ func Integrate(root, id, target string) (*ConflictReport, error) {
 	}
 	clearJournal(root, id)
 	return nil, nil
+}
+
+// commitEngineState 在切换分支前提交引擎写回的框架状态。
+// 检查点提交会把 SHA 写回 task.json，留着它会阻止 checkout；只提交 .vibecoding/，
+// 存在项目源码改动时原样报错，绝不裹带用户工作。
+func commitEngineState(root, id string) error {
+	files, err := git.ChangedFiles(root)
+	if err != nil {
+		return err
+	}
+	var state []string
+	for _, f := range files {
+		if f != workspace.DirName && !strings.HasPrefix(f, workspace.DirName+"/") {
+			return fmt.Errorf("uncommitted project changes block integrate: %s", f)
+		}
+		if !security.IsSensitivePath(f) {
+			state = append(state, f)
+		}
+	}
+	if len(state) == 0 {
+		return nil
+	}
+	sort.Strings(state)
+	if err := git.Add(root, state); err != nil {
+		return err
+	}
+	_, err = git.Commit(root, "chore(state): checkpoint bookkeeping ["+id+"]")
+	return err
 }
 
 func writeConflictReport(root string, r *ConflictReport) {

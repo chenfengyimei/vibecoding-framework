@@ -105,19 +105,37 @@ func Dir(root string) string { return filepath.Join(workspace.Root(root), "state
 // Path 返回某任务 task.json 路径。
 func Path(root, id string) string { return filepath.Join(Dir(root), id, "task.json") }
 
-// SetOwnedPaths 设置检查点提交白名单（SPEC §7.3 owned_paths）。
-func SetOwnedPaths(root, id string, paths []string) (*Task, error) {
+// Update 在 rev 乐观并发下修改任务字段；fn 只负责赋值。
+func Update(root, id string, fn func(*Task)) (*Task, error) {
 	t, err := Load(root, id)
 	if err != nil {
 		return nil, err
 	}
-	t.OwnedPaths = paths
+	fn(t)
 	t.Rev++
 	t.UpdatedAt = time.Now().UTC()
 	if err := Save(root, t, t.Rev-1); err != nil {
 		return nil, err
 	}
 	return t, nil
+}
+
+// SetOwnedPaths 设置检查点提交白名单（SPEC §7.3 owned_paths）。
+func SetOwnedPaths(root, id string, paths []string) (*Task, error) {
+	return Update(root, id, func(t *Task) { t.OwnedPaths = paths })
+}
+
+// CriteriaFromTexts 把逗号分隔文本转为验收标准（AC1..ACn）。
+func CriteriaFromTexts(texts []string) []AcceptanceCriterion {
+	out := make([]AcceptanceCriterion, 0, len(texts))
+	for i, s := range texts {
+		s = strings.TrimSpace(s)
+		if s == "" {
+			continue
+		}
+		out = append(out, AcceptanceCriterion{ID: fmt.Sprintf("AC%d", i+1), Text: s})
+	}
+	return out
 }
 
 // New 创建任务并持久化，状态 NEW。

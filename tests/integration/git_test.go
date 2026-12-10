@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/chenfengyimei/vibecoding-framework/internal/collaboration"
 	"github.com/chenfengyimei/vibecoding-framework/internal/config"
 	"github.com/chenfengyimei/vibecoding-framework/internal/git"
 	"github.com/chenfengyimei/vibecoding-framework/internal/gitgov"
@@ -50,6 +51,92 @@ func writeFile(t *testing.T, root, rel, content string) {
 	}
 	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// M05 回归：检查点提交会把 SHA 回写 task.json，门禁不得因此永远判脏。
+func TestM05IntegratorAfterCheckpointCommit(t *testing.T) {
+	root := setupRepo(t)
+	tk := newTask(t, root)
+	if _, err := gitgov.Start(root, tk.ID, "main", "gate"); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, root, "src/a.txt", "a\n")
+	if _, err := gitgov.Commit(root, tk.ID, "feat: a", []string{"src/"}); err != nil {
+		t.Fatal(err)
+	}
+	loaded, _ := task.Load(root, tk.ID)
+	loaded.Status = task.StatusReview
+	loaded.Rev++
+	if err := task.Save(root, loaded, loaded.Rev-1); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := collaboration.IntegratorCheck(root, tk.ID, "main")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Dirty || !rep.Allowed {
+		t.Fatalf("M05 gate blocked by engine-written state: %+v", rep)
+	}
+	// 真正的项目源码未提交仍必须阻断。
+	writeFile(t, root, "src/b.txt", "b\n")
+	rep2, err := collaboration.IntegratorCheck(root, tk.ID, "main")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rep2.Dirty || rep2.Allowed {
+		t.Fatalf("M05 uncommitted source must block: %+v", rep2)
+	}
+}
+
+// 集成回归：框架状态已被跟踪时，检查点写回的 task.json 不得阻止切换分支。
+func TestIntegrateWithTrackedFrameworkState(t *testing.T) {
+	root := setupRepo(t)
+	tk := newTask(t, root)
+	gitCmd(t, root, "add", ".vibecoding")
+	gitCmd(t, root, "commit", "-m", "chore: track framework state")
+	if _, err := gitgov.Start(root, tk.ID, "main", "tracked"); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, root, "src/a.txt", "a\n")
+	if _, err := gitgov.Commit(root, tk.ID, "feat: a", []string{"src/"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := gitgov.Integrate(root, tk.ID, "main"); err != nil {
+		t.Fatalf("integrate blocked by engine state: %v", err)
+	}
+	branch, _ := git.CurrentBranch(root)
+	if branch != "main" {
+		t.Fatalf("integrate did not land on main: %s", branch)
+	}
+	if _, err := os.Stat(filepath.Join(root, "src", "a.txt")); err != nil {
+		t.Fatal("merged content missing on main")
+	}
+}
+
+// 集成保护：存在未提交的项目源码改动时不得裹带用户工作。
+func TestIntegrateRefusesUncommittedSource(t *testing.T) {
+	root := setupRepo(t)
+	tk := newTask(t, root)
+	gitCmd(t, root, "add", ".vibecoding")
+	gitCmd(t, root, "commit", "-m", "chore: track framework state")
+	if _, err := gitgov.Start(root, tk.ID, "main", "guarded"); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, root, "src/a.txt", "a\n")
+	if _, err := gitgov.Commit(root, tk.ID, "feat: a", []string{"src/"}); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, root, "user-work.txt", "do not sweep\n")
+	if _, err := gitgov.Integrate(root, tk.ID, "main"); err == nil {
+		t.Fatal("integrate must refuse with uncommitted user work")
+	}
+	branch, _ := git.CurrentBranch(root)
+	if branch == "main" {
+		t.Fatal("integrate switched branch despite uncommitted user work")
+	}
+	if _, err := os.Stat(filepath.Join(root, "user-work.txt")); err != nil {
+		t.Fatal("user work lost")
 	}
 }
 

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/chenfengyimei/vibecoding-framework/internal/git"
@@ -123,7 +124,26 @@ func IntegratorCheck(root, id, target string) (*IntegratorReport, error) {
 			rep.Behind, _ = git.Behind(root, target, "origin")
 		}
 	}
-	rep.Dirty, _ = git.IsDirty(root)
+	rep.Dirty = projectDirty(root)
 	rep.Allowed = rep.DependenciesDone && rep.Reviewed && !rep.Dirty
 	return rep, nil
+}
+
+// projectDirty 只判定项目源码未提交改动。框架状态由引擎写入（提交会把 SHA 回写
+// task.json），若计入则任何检查点提交后门禁都永远为脏。
+func projectDirty(root string) bool {
+	if !git.IsRepo(root) {
+		return false
+	}
+	files, err := git.ChangedFiles(root)
+	if err != nil {
+		return true
+	}
+	for _, f := range files {
+		if f == workspace.DirName || strings.HasPrefix(f, workspace.DirName+"/") {
+			continue
+		}
+		return true
+	}
+	return false
 }

@@ -1,28 +1,113 @@
 {
   "name": "monorepo",
   "detect": {
-    "markers": ["pnpm-workspace.yaml", "lerna.json", "nx.json", "turbo.json", "rush.json", "go.work"],
-    "globs": ["**/package.json", "**/go.mod", "**/Cargo.toml", "**/pyproject.toml", "**/pom.xml"]
+    "markers": [
+      "pnpm-workspace.yaml",
+      "lerna.json",
+      "nx.json",
+      "turbo.json",
+      "rush.json",
+      "go.work"
+    ],
+    "globs": [
+      "**/package.json",
+      "**/go.mod",
+      "**/Cargo.toml",
+      "**/pyproject.toml",
+      "**/pom.xml"
+    ],
+    "min_matches": 2
   },
   "dirs": {
-    "source": ["packages", "apps", "libs", "modules", "services", "projects"],
-    "test": ["packages", "apps", "libs"],
-    "build": ["dist", "build", "node_modules/.cache", ".turbo", ".nx"]
+    "source": [
+      "packages",
+      "apps",
+      "libs",
+      "modules",
+      "services",
+      "projects"
+    ],
+    "test": [
+      "packages",
+      "apps",
+      "libs"
+    ],
+    "build": [
+      "dist",
+      "build",
+      "node_modules/.cache",
+      ".turbo",
+      ".nx"
+    ]
   },
-  "dependency_managers": ["npm workspaces", "yarn workspaces", "pnpm", "lerna", "nx", "turbo", "rush", "go work", "cargo workspace"],
-  "build_commands": ["pnpm -r build", "npm run build --workspaces", "turbo run build", "nx run-many -t build", "lerna run build", "go build ./...", "cargo build --workspace"],
+  "dependency_managers": [
+    "npm workspaces",
+    "yarn workspaces",
+    "pnpm",
+    "lerna",
+    "nx",
+    "turbo",
+    "rush",
+    "go work",
+    "cargo workspace"
+  ],
+  "build_commands": [
+    "pnpm -r build",
+    "npm run build --workspaces",
+    "turbo run build",
+    "nx run-many -t build",
+    "lerna run build",
+    "go build ./...",
+    "cargo build --workspace"
+  ],
   "test": {
-    "frameworks": ["per-package"],
+    "frameworks": [
+      "per-package"
+    ],
     "commands": {
-      "unit": ["pnpm -r test", "turbo run test", "nx run-many -t test", "npm test --workspaces", "go test ./...", "cargo test --workspace"],
-      "integration": ["turbo run test:integration", "nx run-many -t integration"],
-      "e2e": ["turbo run test:e2e", "nx run-many -t e2e"]
+      "unit": [
+        "pnpm -r test",
+        "turbo run test",
+        "nx run-many -t test",
+        "npm test --workspaces",
+        "go test ./...",
+        "cargo test --workspace"
+      ],
+      "integration": [
+        "turbo run test:integration",
+        "nx run-many -t integration"
+      ],
+      "e2e": [
+        "turbo run test:e2e",
+        "nx run-many -t e2e"
+      ]
     },
-    "dirs": ["packages", "apps", "libs"],
-    "globs": ["**/*.test.*", "**/*_test.go", "**/tests/**"]
+    "dirs": [
+      "packages",
+      "apps",
+      "libs"
+    ],
+    "globs": [
+      "**/*.test.*",
+      "**/*_test.go",
+      "**/tests/**"
+    ]
   },
-  "static_analysis": ["turbo run lint", "nx run-many -t lint", "pnpm -r lint"],
-  "exclude": [".git", "node_modules", "dist", "build", ".turbo", ".nx", "target", ".gradle"],
+  "static_analysis": [
+    "turbo run lint",
+    "nx run-many -t lint",
+    "pnpm -r lint"
+  ],
+  "exclude": [
+    ".git",
+    "node_modules",
+    "dist",
+    "build",
+    ".turbo",
+    ".nx",
+    "target",
+    ".gradle"
+  ],
   "impact_hints": [
     "按受影响 workspace/包定向测试，禁止默认全仓全量；利用任务图（nx/turbo）确定影响范围。",
     "共享包/公共接口变化触发下游跨模块 L3 回归。",

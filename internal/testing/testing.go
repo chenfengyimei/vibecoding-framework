@@ -17,6 +17,7 @@ import (
 
 	"github.com/chenfengyimei/vibecoding-framework/internal/intelligence"
 	"github.com/chenfengyimei/vibecoding-framework/internal/persistence"
+	"github.com/chenfengyimei/vibecoding-framework/internal/task"
 	"github.com/chenfengyimei/vibecoding-framework/internal/workspace"
 )
 
@@ -175,7 +176,21 @@ func Record(root, taskID string, ev *Evidence) error {
 		return err
 	}
 	defer f.Close()
-	_, err = f.WriteString(line)
+	if _, err := f.WriteString(line); err != nil {
+		return err
+	}
+	// 证据必须回写任务，否则 Integrator 无法校验测试证据。
+	if _, err := task.Load(root, taskID); err != nil {
+		return nil
+	}
+	_, err = task.Update(root, taskID, func(t *task.Task) {
+		for _, ref := range t.TestEvidenceRefs {
+			if ref == ev.EvidenceID {
+				return
+			}
+		}
+		t.TestEvidenceRefs = append(t.TestEvidenceRefs, ev.EvidenceID)
+	})
 	return err
 }
 

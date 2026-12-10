@@ -121,6 +121,9 @@ func Materialize(fsys fs.FS, projectRoot string, opts Options) (*Manifest, error
 	if err := platform.AtomicWrite(filepath.Join(root, ".gitignore"), []byte(vcfGitignore), 0o644); err != nil {
 		return nil, err
 	}
+	if err := platform.AtomicWrite(filepath.Join(root, ".gitattributes"), []byte(vcfGitattributes), 0o644); err != nil {
+		return nil, err
+	}
 
 	// 项目配置：仅在不存在时创建，绝不覆盖。
 	projectCfg := filepath.Join(root, "config", "project.json")
@@ -247,6 +250,10 @@ func eight(dir, purpose, resp, owner, related string) string {
 }
 
 const vcfGitignore = "runtime/\nbin/\nconfig/local.json\n"
+
+// vcfGitattributes 关闭 EOL 转换：core.autocrlf 会把检出内容改成 CRLF，
+// 使 MANIFEST 的 SHA-256 全部失配，升级时被误判为用户修改。
+const vcfGitattributes = "* -text\n"
 
 const defaultVCFReadme = `# .vibecoding
 

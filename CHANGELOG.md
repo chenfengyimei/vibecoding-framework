@@ -24,6 +24,12 @@
 - M0：三平台 CI 工作流（windows / ubuntu / macos amd64+arm64）与六目标交叉编译校验。
 
 ### Fixed
+- 行为验收 B01–B03 暴露：`monorepo` 仅凭单个 `go.mod` 即命中，单模块项目被误判并混入 pnpm/turbo/nx/cargo 测试命令；toolchain detect 新增 `min_matches`，monorepo 设为 2。
+- 行为验收 B01 暴露：CLI 变更清单沿用被 TrimSpace 破坏的 porcelain 首行，路径首字符被截断（`docs/` → `ocs/`）；改用逐文件清单，并排除 `.vibecoding/` 以免框架自身文件抬高测试等级。
+- 行为验收 B03 暴露：`acceptance_criteria`、`completed_items`、`remaining_items`、`current_phase`、`test_level` 只读不写，长程进度无法记录；新增 `task.Update` 与 `--criteria/--completed/--remaining/--phase/--test-level`。
+- 行为验收 B03 暴露：测试证据从不回写 `test_evidence_refs`，Integrator 证据校验永远失败；`testing.Record` 现回写并去重。
+- 行为验收 B03 暴露：检查点提交把 SHA 写回 task.json，导致 Integrator 永远判脏、`git integrate` 无法切分支；门禁只判定项目源码，集成前只提交引擎状态，遇未提交用户改动仍拒绝。
+- 行为验收 B03 暴露：Windows `core.autocrlf=true` 检出时把框架文件转为 CRLF，MANIFEST 全部 SHA-256 失配；物化 `.vibecoding/.gitattributes`（`* -text`）固定 LF。
 - 归属白名单只做精确文件匹配，目录归属在增量修改下失效；改为逐文件判定 + 目录前缀匹配，分隔符归一，大小写按平台放宽。
 - 未跟踪目录被整体 `git add` 会绕过敏感文件过滤；改用 `status --porcelain -z --untracked-files=all` 展开到文件后逐个过滤。
 - `git.run` 的 TrimSpace 会破坏 porcelain 首字段前导空格；新增不裁剪的原始输出通道。
