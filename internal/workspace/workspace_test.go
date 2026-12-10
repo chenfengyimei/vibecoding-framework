@@ -46,6 +46,34 @@ func TestMaterializeCreatesLayout(t *testing.T) {
 	}
 }
 
+// 源码以 CRLF 检出时，物化产物与 MANIFEST 哈希仍必须是 LF，保证跨平台一致。
+func TestMaterializeNormalizesCRLF(t *testing.T) {
+	crlf := fstest.MapFS{}
+	for name, f := range fakeFS() {
+		crlf[name] = &fstest.MapFile{Data: []byte(strings.ReplaceAll(string(f.Data), "\n", "\r\n"))}
+	}
+	root := t.TempDir()
+	m, err := Materialize(crlf, root, Options{Mode: "a", RulesVersion: "1.0.0-dev"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(root, ".vibecoding", "core", "PRINCIPLES.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), "\r\n") {
+		t.Fatal("materialized file kept CRLF")
+	}
+	for _, e := range m.Files {
+		if e.Path != "core/PRINCIPLES.md" {
+			continue
+		}
+		if e.SHA256 != sum([]byte("# Principles\n")) {
+			t.Fatalf("MANIFEST hash not LF-normalized: %s", e.SHA256)
+		}
+	}
+}
+
 func TestMaterializeIdempotentAgents(t *testing.T) {
 	root := t.TempDir()
 	if _, err := Materialize(fakeFS(), root, Options{}); err != nil {

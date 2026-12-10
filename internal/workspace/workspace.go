@@ -66,6 +66,7 @@ func Materialize(fsys fs.FS, projectRoot string, opts Options) (*Manifest, error
 
 	var entries []FileEntry
 	copyFile := func(rel, dest string, data []byte) error {
+		data = normalizeEOL(rel, data)
 		if err := platform.AtomicWrite(dest, data, 0o644); err != nil {
 			return err
 		}
@@ -254,6 +255,17 @@ const vcfGitignore = "runtime/\nbin/\nconfig/local.json\n"
 // vcfGitattributes 关闭 EOL 转换：core.autocrlf 会把检出内容改成 CRLF，
 // 使 MANIFEST 的 SHA-256 全部失配，升级时被误判为用户修改。
 const vcfGitattributes = "* -text\n"
+
+// normalizeEOL 把文本资源统一为 LF。源码若在 Windows 上以 CRLF 检出，
+// embed.FS 会嵌入 CRLF，导致各平台构建产出的 MANIFEST 哈希不同。
+func normalizeEOL(rel string, data []byte) []byte {
+	switch path.Ext(rel) {
+	case ".md", ".json", ".txt":
+		return []byte(strings.ReplaceAll(string(data), "\r\n", "\n"))
+	default:
+		return data
+	}
+}
 
 const defaultVCFReadme = `# .vibecoding
 

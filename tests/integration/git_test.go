@@ -176,6 +176,29 @@ func TestIntegrateKeepsUntrackedUnrelated(t *testing.T) {
 	}
 }
 
+// 集成前置条件失败不得留下 journal，否则会误报可恢复状态。
+func TestIntegrateFailureLeavesNoJournal(t *testing.T) {
+	root := setupRepo(t)
+	tk := newTask(t, root)
+	gitCmd(t, root, "add", ".vibecoding")
+	gitCmd(t, root, "commit", "-m", "chore: track framework state")
+	if _, err := gitgov.Start(root, tk.ID, "main", "journal"); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, root, "src/a.txt", "a\n")
+	if _, err := gitgov.Commit(root, tk.ID, "feat: a", []string{"src/"}); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, root, "README.md", "# demo\n\ntracked user edit\n")
+	if _, err := gitgov.Integrate(root, tk.ID, "main"); err == nil {
+		t.Fatal("expected refusal")
+	}
+	journal := filepath.Join(root, ".vibecoding", "runtime", "temporary", tk.ID+".journal.json")
+	if _, err := os.Stat(journal); !os.IsNotExist(err) {
+		t.Fatalf("journal leaked after refused integrate: %v", err)
+	}
+}
+
 // G01：创建任务自动创建任务分支。
 func TestG01TaskBranch(t *testing.T) {
 	root := setupRepo(t)

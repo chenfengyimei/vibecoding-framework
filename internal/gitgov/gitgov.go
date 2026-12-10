@@ -228,11 +228,12 @@ func Integrate(root, id, target string) (*ConflictReport, error) {
 	if target == "" {
 		target = t.TargetBranch
 	}
-	writeJournal(root, id, "integrate")
 	if err := commitEngineState(root, id); err != nil {
 		return nil, err
 	}
+	writeJournal(root, id, "integrate")
 	if err := git.Checkout(root, target); err != nil {
+		clearJournal(root, id)
 		return nil, err
 	}
 	if err := git.Merge(root, t.Branch); err != nil {
