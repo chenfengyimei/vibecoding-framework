@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://vibecoding-framework/schemas/test-result.schema.json",
+  "title": "VCF Test Result / Evidence",
+  "description": "测试证据记录，对应 SPEC 第九章 9.3/9.4。缓存键 = sha256(规范化 JSON[Test Command + Scope + 源指纹 + 测试文件指纹 + 依赖锁哈希 + 运行时版本 + OS/arch + 测试配置 + 数据指纹])；完全匹配才复用成功结果。缓存放 runtime，不作跨机器唯一证据；正式结果记入 VALIDATION.md，reused_from 可审计。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task_id", "level", "command", "status", "cache_key", "started_at"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "task_id": { "type": "string", "pattern": "^TASK-[0-9]{8}-[0-9]{3,}$" },
+    "level": { "type": "string", "enum": ["L0", "L1", "L2", "L3", "L4"] },
+    "command": { "type": "string", "minLength": 1, "description": "实际执行的项目命令，由 toolchains 与 TEST_MAP 驱动。" },
+    "scope": { "type": "array", "items": { "type": "string" }, "description": "本次测试覆盖的路径/模块/包。" },
+    "status": { "type": "string", "enum": ["passed", "failed", "skipped", "error"] },
+    "exit_code": { "type": "integer" },
+    "started_at": { "type": "string", "format": "date-time" },
+    "finished_at": { "type": "string", "format": "date-time" },
+    "duration_ms": { "type": "integer", "minimum": 0 },
+    "cache_key": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "cache_inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "参与缓存键计算的规范化输入；任一变化必须重测。",
+      "properties": {
+        "test_command": { "type": "string" },
+        "scope": { "type": "array", "items": { "type": "string" } },
+        "source_fingerprint": { "type": "string" },
+        "test_fingerprint": { "type": "string" },
+        "dependency_lock_hash": { "type": "string" },
+        "runtime_version": { "type": "string" },
+        "os": { "type": "string" },
+        "arch": { "type": "string" },
+        "test_config_fingerprint": { "type": "string" },
+        "data_fingerprint": { "type": "string" }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "os": { "type": "string" },
+        "arch": { "type": "string" },
+        "runtime_version": { "type": "string" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "reused_from": { "type": ["string", "null"], "description": "复用来源的缓存键或证据引用；非空表示本结果复用而非重新执行，必须可审计。" },
+    "output_ref": { "type": "string", "description": "完整输出日志路径（runtime/cache/testing 或 logs）。" },
+    "evidence_ref": { "type": "string", "description": "指向 VALIDATION.md 中正式记录的引用。" },
+    "failure_class": { "type": ["string", "null"], "enum": ["code", "environment", "test_itself", "undetermined", null], "description": "失败分类，用于针对性修复或一次重试；无法确定则记录阻塞。" }
+  }
+}

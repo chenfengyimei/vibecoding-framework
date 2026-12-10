@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://vibecoding-framework/schemas/handoff.schema.json",
+  "title": "VCF Handoff",
+  "description": "任务交接结构化记录，对应 SPEC 第十章。交接先保存检查点再 Commit 与必要 Push。Markdown 详情见 templates/HANDOFF.md。接管者须先做 heartbeat + 分支 tip 双重校验，租约过期不意味可直接抢占。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task_id", "created_at", "from_agent", "goal", "branch", "last_commit", "next_steps"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "task_id": { "type": "string", "pattern": "^TASK-[0-9]{8}-[0-9]{3,}$" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "from_agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent"],
+      "properties": {
+        "agent": { "type": "string" },
+        "machine": { "type": "string" },
+        "worktree": { "type": "string" },
+        "branch": { "type": "string" }
+      }
+    },
+    "to_agent": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "agent": { "type": "string" },
+        "machine": { "type": "string" },
+        "worktree": { "type": "string" }
+      },
+      "description": "接管者；未指定时为 null。"
+    },
+    "goal": { "type": "string", "minLength": 1 },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": { "type": "string", "enum": ["NEW", "ANALYZING", "PLANNED", "READY", "IN_PROGRESS", "BLOCKED", "VALIDATING", "REVIEW", "INTEGRATING", "DONE", "FAILED", "CANCELLED", "ARCHIVED"] },
+        "phase": { "type": "string" },
+        "completed_items": { "type": "array", "items": { "type": "string" } },
+        "remaining_items": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "branch": { "type": "string" },
+    "base_commit": { "type": "string" },
+    "last_commit": { "type": "string" },
+    "modified_files": { "type": "array", "items": { "type": "string" } },
+    "completed_tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["level", "command", "result"],
+        "properties": {
+          "level": { "type": "string", "enum": ["L0", "L1", "L2", "L3", "L4"] },
+          "command": { "type": "string" },
+          "result": { "type": "string", "enum": ["passed", "failed", "skipped", "error"] },
+          "evidence_ref": { "type": "string" }
+        }
+      }
+    },
+    "unresolved_issues": { "type": "array", "items": { "type": "string" } },
+    "next_steps": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "checkpoint_ref": { "type": "string", "description": "交接前保存的检查点引用。" },
+    "lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "holder": { "type": "string" },
+        "expires_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

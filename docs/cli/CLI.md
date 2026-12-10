@@ -52,19 +52,19 @@
 | --- | --- | --- | --- |
 | `vcf version` | — | 不可用 | ✅ M0 |
 | `vcf help` | — | 不可用 | ✅ M0 |
-| `vcf init` | `--mode a\|b --git-init --force` | 不可用 | 🚧 M1 |
-| `vcf doctor` / `vcf status` | `--json` | 不可用 | 🚧 M1 |
-| `vcf config get\|set\|validate` | `--key --value` | 仅手改文件 | 🚧 M1 |
+| `vcf init` | `--mode a\|b --git-init --force` | 不可用 | ✅ M1 |
+| `vcf doctor` / `vcf status` | `--json` | 不可用 | ✅ M1 |
+| `vcf config get\|set\|validate` | `--key --value` | 仅手改文件 | ✅ M1 |
 | `vcf scan` | `--full --incremental` | 不可用 | 🚧 M2 |
 | `vcf task new\|show\|list\|transition\|checkpoint\|handoff\|resume\|board\|archive` | `--id --level --to --reason` | 不可用 | 🚧 M3 |
 | `vcf lease acquire\|renew\|release` | `--id --minutes` | 不可用 | 🚧 M3/M6 |
 | `vcf git status\|start\|preflight\|commit\|push\|sync\|integrate\|recover\|cleanup\|worktree` | `--task --message --target` | 不可用 | 🚧 M4 |
 | `vcf guard check` | `--op force-push\|reset-hard\|clean\|delete-branch` | 不可用 | 🚧 M4 |
 | `vcf test plan\|run\|evidence\|invalidate` | `--task --level --scope` | 不可用 | 🚧 M5 |
-| `vcf validate` | `config\|task\|docs\|repo\|all` | 仅人工 | 🚧 M1/M7 |
+| `vcf validate` | `config\|task\|docs\|repo\|all` | 仅人工 | ✅ M1(config) / 🚧 M7 |
 | `vcf update check\|apply\|rollback` | `--backup-id --source` | `--source` 手工比对 | 🚧 M7 |
 | `vcf acceptance` | `--suite smoke\|git\|tasks\|upgrade\|behavior\|all --record` | 不可用 | 🚧 M7/M8 |
-| `vcf self path\|install-local` | `--json` | 不可用 | 🚧 M1 |
+| `vcf self path\|install-local` | `--json` | 不可用 | ✅ M1 |
 
 ## 命令语义要点
 

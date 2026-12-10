@@ -1,0 +1,33 @@
+{
+  "name": "javascript",
+  "detect": {
+    "markers": ["package.json"],
+    "globs": ["**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs"]
+  },
+  "dirs": {
+    "source": ["src", "lib", "app"],
+    "test": ["test", "tests", "__tests__", "spec"],
+    "build": ["dist", "build", "out", ".next", "coverage"]
+  },
+  "dependency_managers": ["npm", "yarn", "pnpm", "bun"],
+  "build_commands": ["npm run build", "yarn build", "pnpm build", "vite build", "webpack"],
+  "test": {
+    "frameworks": ["jest", "vitest", "mocha", "ava", "node:test"],
+    "commands": {
+      "unit": ["npm test", "jest", "vitest run", "mocha"],
+      "integration": ["npm run test:integration", "jest --testPathPattern=integration"],
+      "e2e": ["npm run test:e2e", "playwright test", "cypress run"]
+    },
+    "dirs": ["test", "tests", "__tests__"],
+    "globs": ["**/*.test.js", "**/*.spec.js", "**/__tests__/**"]
+  },
+  "static_analysis": ["eslint", "standard", "jshint"],
+  "exclude": [".git", "node_modules", "dist", "build", "coverage", ".next", ".cache", ".parcel-cache"],
+  "impact_hints": [
+    "当存在 tsconfig.json 或大量 .ts/.tsx 时优先选用 typescript 描述，本描述用于纯 JS 项目。",
+    "公共导出/模块接口变化触发 L3；局部函数变化按直接影响面判 L1/L2。",
+    "package.json 依赖或锁文件（package-lock.json/yarn.lock/pnpm-lock.yaml）变化使缓存失效。",
+    "E2E（playwright/cypress）不得作为普通任务默认等级，仅在 L4 验收或明确要求时运行。",
+    "命令为候选，按 package.json scripts 与 TEST_MAP 选择实际命令。"
+  ]
+}

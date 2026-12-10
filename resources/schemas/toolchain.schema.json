@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://vibecoding-framework/schemas/toolchain.schema.json",
+  "title": "VCF Toolchain Descriptor",
+  "description": "技术栈描述文件（resources/toolchains/*.json）的结构，对应 SPEC 第四章 4.5 与第十二章。纯声明式：只描述识别依据/目录/命令候选，不要求安装对应语言；实际命令由 intelligence 结合项目清单确定，禁止内置假设所有项目使用同一命令。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "detect", "dirs", "dependency_managers", "build_commands", "test", "static_analysis", "exclude", "impact_hints"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "detect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["markers", "globs"],
+      "properties": {
+        "markers": { "type": "array", "items": { "type": "string" }, "description": "识别标志文件（精确名或相对路径）。" },
+        "globs": { "type": "array", "items": { "type": "string" }, "description": "识别用 glob 模式。" }
+      }
+    },
+    "dirs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "test", "build"],
+      "properties": {
+        "source": { "type": "array", "items": { "type": "string" } },
+        "test": { "type": "array", "items": { "type": "string" } },
+        "build": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "dependency_managers": { "type": "array", "items": { "type": "string" } },
+    "build_commands": { "type": "array", "items": { "type": "string" }, "description": "候选构建命令；按项目实际选择，不强制全部执行。" },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frameworks", "commands", "dirs", "globs"],
+      "properties": {
+        "frameworks": { "type": "array", "items": { "type": "string" } },
+        "commands": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["unit", "integration", "e2e"],
+          "properties": {
+            "unit": { "type": "array", "items": { "type": "string" } },
+            "integration": { "type": "array", "items": { "type": "string" } },
+            "e2e": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "dirs": { "type": "array", "items": { "type": "string" } },
+        "globs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "static_analysis": { "type": "array", "items": { "type": "string" } },
+    "exclude": { "type": "array", "items": { "type": "string" }, "description": "扫描/影响分析排除目录与产物。" },
+    "impact_hints": { "type": "array", "items": { "type": "string" }, "description": "测试影响分析与定级提示（声明式启发，非硬编码命令）。" }
+  }
+}

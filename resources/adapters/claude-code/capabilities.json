@@ -1,0 +1,38 @@
+{
+  "agent": "claude-code",
+  "entry_file": "AGENTS.md",
+  "shell": {
+    "posix": "bash/sh",
+    "windows": "Git Bash 或 PowerShell，按实际配置",
+    "invocation": "Bash 工具运行命令，Read/Edit/Write 改文件，Grep/Glob 搜索",
+    "rules": [
+      "禁止用 shell 拼接不可信输入",
+      "路径规范化并明确超时",
+      "不要求安装额外运行时，只用项目工具链与系统 Git",
+      "失败按退出码处理，不无限重试"
+    ]
+  },
+  "git": {
+    "required": true,
+    "mode_a": "vcf git start/commit/push/integrate（唯一 Git 出口）",
+    "mode_b": "手工 git，显式声明放弃权限阻断与原子写",
+    "rules": [
+      "分支 vcf/<task-id>-<slug>，一任务一分支",
+      "提交只暂存 owned_paths，Conventional Commits 带 [TASK-ID]",
+      "禁止 force push/reset --hard/clean/删除未合并分支",
+      "push 失败保留本地 Commit，不 force push"
+    ]
+  },
+  "state_maintenance": {
+    "task_json": "vcf task new/transition/checkpoint/resume（唯一写入口，rev 乐观并发）",
+    "checkpoint": "vcf task checkpoint，只提交 owned_paths ∩ 已修改",
+    "mode_a": "CLI 持久化 task.json 与检查点到 state/tasks/",
+    "mode_b": "手工维护 task.json 与 CHECKPOINT.md，声明无锁/无状态机强制/无缓存"
+  },
+  "notes": [
+    "不假设特定 MCP 或自动加载方式；按 Claude Code 实际能力适配",
+    "原生可能读取 CLAUDE.md；若存在应引用 AGENTS.md 的 VCF 区块，不复制全部规范",
+    "不整体覆盖用户 CLAUDE.md/AGENTS.md 内容",
+    "不关闭审批与沙箱；新增能力只增适配器，不改框架"
+  ]
+}

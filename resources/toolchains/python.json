@@ -1,0 +1,34 @@
+{
+  "name": "python",
+  "detect": {
+    "markers": ["pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", "poetry.lock", "tox.ini", "uv.lock"],
+    "globs": ["**/*.py"]
+  },
+  "dirs": {
+    "source": ["src", "app", "lib"],
+    "test": ["tests", "test"],
+    "build": ["build", "dist", ".eggs"]
+  },
+  "dependency_managers": ["pip", "poetry", "pipenv", "uv", "pdm", "conda"],
+  "build_commands": ["python -m build", "poetry build", "uv build", "pip install -e ."],
+  "test": {
+    "frameworks": ["pytest", "unittest", "nose2", "tox"],
+    "commands": {
+      "unit": ["pytest -q", "python -m pytest", "python -m unittest discover"],
+      "integration": ["pytest -q tests/integration", "pytest -m integration"],
+      "e2e": ["pytest -q tests/e2e", "behave"]
+    },
+    "dirs": ["tests", "test"],
+    "globs": ["**/test_*.py", "**/*_test.py"]
+  },
+  "static_analysis": ["ruff check", "flake8", "mypy", "pylint", "bandit"],
+  "exclude": [".git", "__pycache__", ".venv", "venv", "env", ".pytest_cache", ".mypy_cache", ".ruff_cache", "build", "dist", ".eggs", ".tox", "node_modules"],
+  "impact_hints": [
+    "公共接口/__init__.py 导出或函数签名变化触发 L3 跨模块回归。",
+    "数据库模型/迁移（ORM models、migrations）变化触发 L3。",
+    "并发/asyncio/线程相关变化需风险回归。",
+    "仅注释/docstring/纯格式变化判为 L0，不运行项目测试。",
+    "依赖锁（poetry.lock/uv.lock/requirements.txt）变化使测试缓存键失效，必须重测。",
+    "命令为候选，按项目实际清单与 TEST_MAP 选择；不得假设所有 Python 项目都用 pytest。"
+  ]
+}

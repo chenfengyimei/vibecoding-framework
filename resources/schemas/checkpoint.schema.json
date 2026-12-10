@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://vibecoding-framework/schemas/checkpoint.schema.json",
+  "title": "VCF Checkpoint",
+  "description": "检查点结构化记录，对应 SPEC 第七章 7.5。触发：阶段完成/进入下一阶段/结束会话/上下文压缩/交接/阻塞/重要 Git 集成前。检查点提交只暂存 owned_paths ∩ 已修改，禁止 -A。Markdown 详情见 templates/CHECKPOINT.md。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task_id", "created_at", "status", "phase", "branch", "last_commit", "committed_paths"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "task_id": { "type": "string", "pattern": "^TASK-[0-9]{8}-[0-9]{3,}$" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "status": { "type": "string", "enum": ["NEW", "ANALYZING", "PLANNED", "READY", "IN_PROGRESS", "BLOCKED", "VALIDATING", "REVIEW", "INTEGRATING", "DONE", "FAILED", "CANCELLED", "ARCHIVED"] },
+    "phase": { "type": "string", "description": "当前阶段标识。" },
+    "branch": { "type": "string" },
+    "base_commit": { "type": "string" },
+    "last_commit": { "type": "string", "description": "最新 commit SHA。" },
+    "worktree_path": { "type": "string" },
+    "completed_items": { "type": "array", "items": { "type": "string" } },
+    "remaining_items": { "type": "array", "items": { "type": "string" } },
+    "code_state": { "type": "string", "description": "工作区代码状态：是否有未提交修改、与检查点是否一致。" },
+    "test_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "level": { "type": "string", "enum": ["L0", "L1", "L2", "L3", "L4"] },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "reused": { "type": "integer", "minimum": 0 },
+        "evidence_refs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "decisions": { "type": "array", "items": { "type": "string" }, "description": "本阶段技术决策摘要。" },
+    "known_issues": { "type": "array", "items": { "type": "string" } },
+    "next_steps": { "type": "array", "items": { "type": "string" } },
+    "committed_paths": { "type": "array", "items": { "type": "string" }, "description": "本次检查点实际暂存并提交的路径，必须是 owned_paths 的子集。" },
+    "rev": { "type": "integer", "minimum": 0 }
+  }
+}

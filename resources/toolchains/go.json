@@ -1,0 +1,33 @@
+{
+  "name": "go",
+  "detect": {
+    "markers": ["go.mod", "go.sum", "go.work"],
+    "globs": ["**/*.go"]
+  },
+  "dirs": {
+    "source": ["cmd", "internal", "pkg", "."],
+    "test": ["."],
+    "build": ["bin", "dist", "build"]
+  },
+  "dependency_managers": ["go modules"],
+  "build_commands": ["go build ./...", "go build ./cmd/..."],
+  "test": {
+    "frameworks": ["go test", "testify", "ginkgo"],
+    "commands": {
+      "unit": ["go test ./...", "go test -short ./..."],
+      "integration": ["go test -tags=integration ./..."],
+      "e2e": ["go test -tags=e2e ./..."]
+    },
+    "dirs": ["."],
+    "globs": ["**/*_test.go"]
+  },
+  "static_analysis": ["go vet ./...", "staticcheck", "golangci-lint run", "gofmt -l"],
+  "exclude": [".git", "bin", "dist", "vendor"],
+  "impact_hints": [
+    "导出标识符/公共接口（大写函数、类型、接口）变化触发 L3 跨包回归。",
+    "go.mod/go.sum 变化使测试缓存键失效，必须重测。",
+    "并发（goroutine/channel/mutex）变化需风险回归；诊断并发问题用 -n 0 等串行方式。",
+    "Go 测试与源码同目录（_test.go），按受影响包定向 go test ./<pkg>/...，避免默认全量。",
+    "go vet 可作门禁，但不替代 go test 行为验证。"
+  ]
+}

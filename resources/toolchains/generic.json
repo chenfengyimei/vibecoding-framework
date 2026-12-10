@@ -1,0 +1,33 @@
+{
+  "name": "generic",
+  "detect": {
+    "markers": [],
+    "globs": []
+  },
+  "dirs": {
+    "source": ["src", "lib", "app", "source", "pkg"],
+    "test": ["test", "tests", "spec", "__tests__"],
+    "build": ["build", "dist", "out", "target", "bin"]
+  },
+  "dependency_managers": [],
+  "build_commands": [],
+  "test": {
+    "frameworks": [],
+    "commands": {
+      "unit": [],
+      "integration": [],
+      "e2e": []
+    },
+    "dirs": ["test", "tests", "spec"],
+    "globs": ["**/*test*", "**/*spec*", "**/test/**", "**/tests/**"]
+  },
+  "static_analysis": [],
+  "exclude": [".git", "node_modules", "venv", ".venv", "env", "build", "dist", "out", "target", "bin", "__pycache__", ".idea", ".vscode", ".DS_Store"],
+  "impact_hints": [
+    "未知技术栈回退：当没有任何专属 toolchain 命中时使用本描述，不假设语言或命令。",
+    "必须从项目清单、README、构建脚本、Makefile 与 CI 配置中发现实际构建/测试命令，禁止内置假设所有项目使用同一命令。",
+    "优先读取清单与入口文件确定模块边界与依赖方向；不确定的关系登记到 PROJECT_INDEX.unknowns。",
+    "无法确定测试命令或影响范围时标记为 unknown 并进入阻塞，不得仅凭旧缓存跳过必要验证。",
+    "仅注释/文档/纯格式变化判为 L0；局部逻辑变化按直接影响面判 L1/L2；公共接口/数据/权限/并发变化判 L3。"
+  ]
+}

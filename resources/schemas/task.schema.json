@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://vibecoding-framework/schemas/task.schema.json",
+  "title": "VCF Task State",
+  "description": "state/tasks/TASK-YYYYMMDD-NNN/task.json 的唯一权威机器可读状态。对应 SPEC 第七章 7.2/7.3/7.4。status 只能经 vcf task transition 校验变更，非法转换返回退出码 7；写入带 rev 乐观并发。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "title", "level", "status", "priority", "created_at", "updated_at", "rev", "owned_paths"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "id": { "type": "string", "pattern": "^TASK-[0-9]{8}-[0-9]{3,}$", "description": "TASK-YYYYMMDD-NNN。" },
+    "title": { "type": "string", "minLength": 1 },
+    "level": { "type": "string", "enum": ["quick", "standard", "deep"] },
+    "status": {
+      "type": "string",
+      "enum": ["NEW", "ANALYZING", "PLANNED", "READY", "IN_PROGRESS", "BLOCKED", "VALIDATING", "REVIEW", "INTEGRATING", "DONE", "FAILED", "CANCELLED", "ARCHIVED"],
+      "description": "13 状态机；转换条件见 SPEC 7.4，唯一合法入口 vcf task transition。"
+    },
+    "priority": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+    "created_at": { "type": "string", "format": "date-time", "description": "RFC3339 UTC。" },
+    "updated_at": { "type": "string", "format": "date-time", "description": "RFC3339 UTC。" },
+    "rev": { "type": "integer", "minimum": 0, "description": "乐观并发修订号；每次写入递增，冲突时拒绝覆盖。" },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent", "machine", "worktree"],
+      "properties": {
+        "agent": { "type": "string" },
+        "machine": { "type": "string" },
+        "worktree": { "type": "string" }
+      }
+    },
+    "lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["holder", "heartbeat_at", "expires_at"],
+      "properties": {
+        "holder": { "type": "string" },
+        "heartbeat_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" }
+      },
+      "description": "租约过期不意味可直接抢占；接管者须先做 heartbeat + 分支 tip 双重校验。"
+    },
+    "branch": { "type": "string", "description": "vcf/<task-id>-<slug>。" },
+    "base_branch": { "type": "string" },
+    "base_commit": { "type": "string" },
+    "target_branch": { "type": "string" },
+    "worktree_path": { "type": "string" },
+    "dependencies": { "type": "array", "items": { "type": "string", "pattern": "^TASK-[0-9]{8}-[0-9]{3,}$" } },
+    "acceptance_criteria": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "completed_items": { "type": "array", "items": { "type": "string" } },
+    "remaining_items": { "type": "array", "items": { "type": "string" } },
+    "blockers": { "type": "array", "items": { "type": "string" } },
+    "current_phase": { "type": "string" },
+    "test_level": { "type": "string", "enum": ["L0", "L1", "L2", "L3", "L4"], "description": "L4 不得成为普通任务默认等级。" },
+    "owned_paths": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "检查点提交白名单；只暂存 owned_paths ∩ 已修改，禁止 git add -A。" },
+    "commits": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "本任务产生的 commit SHA 列表。" },
+    "test_evidence_refs": { "type": "array", "items": { "type": "string" }, "description": "指向 VALIDATION.md 与 runtime/cache/testing 证据的引用。" },
+    "status_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["to", "at"],
+        "properties": {
+          "from": { "type": ["string", "null"] },
+          "to": { "type": "string" },
+          "at": { "type": "string", "format": "date-time" },
+          "reason": { "type": "string" },
+          "rev": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "last_checkpoint": { "type": ["string", "null"], "description": "最近检查点引用（CHECKPOINT.md 路径或检查点 id）。" }
+  }
+}

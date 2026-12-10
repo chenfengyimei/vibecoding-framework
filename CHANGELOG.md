@@ -5,6 +5,11 @@
 ## [Unreleased]
 
 ### Added
+- M1：resources 全套（core 15 规则、adapters 4、templates 10、schemas 8、toolchains 14、config、entrypoints）。
+- M1：`vcf init` 物化 .vibecoding、AGENTS 幂等合并、MANIFEST、doctor/status。
+- M1：config 四级合并与安全底线收紧、`vcf config get|set|validate`、`vcf validate config`、`vcf self path|install-local`。
+- M1：platform 原子写与跨平台锁、persistence JSON/schema 校验、security 敏感路径与危险操作分级。
+- M1：集成验收 A01–A04 与安全底线测试通过；端到端冒烟通过。
 - M0：仓库骨架、Go 模块、`vcf version` / `vcf help` 最小 CLI。
 - M0：修订版技术规格书（语言无关 CLI 契约、双模式、两套目录、版本轴、工具链适配）。
 - M0：CLI 参考、版本兼容矩阵、架构文档全套、目录导航机制。

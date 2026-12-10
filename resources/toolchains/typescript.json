@@ -1,0 +1,33 @@
+{
+  "name": "typescript",
+  "detect": {
+    "markers": ["tsconfig.json", "package.json"],
+    "globs": ["**/*.ts", "**/*.tsx"]
+  },
+  "dirs": {
+    "source": ["src", "lib", "app"],
+    "test": ["test", "tests", "__tests__", "spec"],
+    "build": ["dist", "build", "out", ".next", "coverage"]
+  },
+  "dependency_managers": ["npm", "yarn", "pnpm", "bun"],
+  "build_commands": ["npm run build", "tsc", "tsc -b", "vite build", "nest build"],
+  "test": {
+    "frameworks": ["jest", "vitest", "mocha", "node:test", "ts-node"],
+    "commands": {
+      "unit": ["npm test", "vitest run", "jest"],
+      "integration": ["npm run test:integration", "vitest run --dir tests/integration"],
+      "e2e": ["playwright test", "cypress run", "npm run test:e2e"]
+    },
+    "dirs": ["test", "tests", "__tests__"],
+    "globs": ["**/*.test.ts", "**/*.spec.ts", "**/*.test.tsx", "**/__tests__/**"]
+  },
+  "static_analysis": ["eslint", "tsc --noEmit", "biome check"],
+  "exclude": [".git", "node_modules", "dist", "build", "coverage", ".next", ".cache", ".turbo"],
+  "impact_hints": [
+    "类型/公共接口（导出类型、.d.ts、API 签名）变化触发 L3 跨模块回归。",
+    "tsconfig.json 变化（paths/strict/target）使测试缓存键失效，必须重测。",
+    "tsc --noEmit 可作为类型门禁，但不替代行为测试。",
+    "依赖锁文件变化使缓存失效；E2E 不作默认等级。",
+    "命令为候选，按 package.json scripts 与 TEST_MAP 选择实际命令。"
+  ]
+}

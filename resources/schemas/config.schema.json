@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://vibecoding-framework/schemas/config.schema.json",
+  "title": "VCF Config",
+  "description": "四级配置合并后的结构（default.json / project.json / local.json / CLI 显式参数）。安全底线字段只能为 false，配置只能收紧不能放宽。对应 SPEC 第十六章与 resources/config/default.json。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "git", "testing", "tasks", "agents", "efficiency", "security"],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "状态 schema 整数轴；当前为 1。遇更高 schema 拒绝写入并返回退出码 2。"
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "branch_prefix", "worktree_policy", "auto_push_task_branches", "auto_integrate", "allow_force_push", "allow_reset_hard", "delete_merged_branches", "protected_branches"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "branch_prefix": { "type": "string", "minLength": 1 },
+        "worktree_policy": { "type": "string", "enum": ["auto", "reuse", "isolated"] },
+        "auto_push_task_branches": { "type": "boolean" },
+        "auto_integrate": { "type": "boolean" },
+        "allow_force_push": { "type": "boolean", "const": false, "description": "安全底线：编译进二进制，禁止放宽为 true。" },
+        "allow_reset_hard": { "type": "boolean", "const": false, "description": "安全底线：禁止放宽为 true。" },
+        "delete_merged_branches": { "type": "boolean", "const": false, "description": "安全底线：已合并分支默认保留，禁止自动删除。" },
+        "protected_branches": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "testing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allow_result_reuse", "max_retries_same_command", "max_parallel_tests", "run_after_change_batch"],
+      "properties": {
+        "allow_result_reuse": { "type": "boolean" },
+        "max_retries_same_command": { "type": "integer", "minimum": 0, "maximum": 1, "description": "禁止无限重试；相同命令最多重试一次。" },
+        "max_parallel_tests": { "type": "integer", "minimum": 1 },
+        "run_after_change_batch": { "type": "boolean", "description": "按任务/变更批次测试，不按每次文件修改测试。" }
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default_level", "checkpoint_on_phase_end", "lease_minutes"],
+      "properties": {
+        "default_level": { "type": "string", "enum": ["quick", "standard", "deep"] },
+        "checkpoint_on_phase_end": { "type": "boolean" },
+        "lease_minutes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_parallel", "require_disjoint_paths"],
+      "properties": {
+        "max_parallel": { "type": "integer", "minimum": 1, "maximum": 2, "description": "默认并行 Agent ≤ 2。" },
+        "require_disjoint_paths": { "type": "boolean" }
+      }
+    },
+    "efficiency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_parallel_builds", "incremental_project_scan"],
+      "properties": {
+        "max_parallel_builds": { "type": "integer", "minimum": 1 },
+        "incremental_project_scan": { "type": "boolean" }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allow_dependency_additions", "allow_production_commands", "allow_external_publish"],
+      "properties": {
+        "allow_dependency_additions": { "type": "boolean", "description": "默认 false；新增依赖须按项目策略审批，project.json 只能收紧。" },
+        "allow_production_commands": { "type": "boolean", "const": false, "description": "安全底线：禁止擅自执行生产命令。" },
+        "allow_external_publish": { "type": "boolean", "const": false, "description": "安全底线：禁止未授权外部发布。" }
+      }
+    }
+  }
+}

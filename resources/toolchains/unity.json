@@ -1,0 +1,33 @@
+{
+  "name": "unity",
+  "detect": {
+    "markers": ["ProjectSettings/ProjectVersion.txt", "Packages/manifest.json"],
+    "globs": ["**/*.unity", "**/*.asmdef", "**/*.asmref"]
+  },
+  "dirs": {
+    "source": ["Assets", "Assets/Scripts", "Packages"],
+    "test": ["Assets/Tests", "Assets/EditModeTests", "Assets/PlayModeTests", "Assets/Editor/Tests"],
+    "build": ["Build", "Builds", "Library", "Temp", "Logs", "obj"]
+  },
+  "dependency_managers": ["unity package manager", "upm"],
+  "build_commands": ["Unity -batchmode -quit -projectPath . -executeMethod BuildScript.Build"],
+  "test": {
+    "frameworks": ["unity test framework", "nunit"],
+    "commands": {
+      "unit": ["Unity -batchmode -runTests -projectPath . -testPlatform EditMode"],
+      "integration": ["Unity -batchmode -runTests -projectPath . -testPlatform PlayMode"],
+      "e2e": []
+    },
+    "dirs": ["Assets/Tests", "Assets/EditModeTests", "Assets/PlayModeTests"],
+    "globs": ["**/*Tests.cs", "**/Tests/**/*.cs"]
+  },
+  "static_analysis": ["roslyn analyzers", "unity code analysis"],
+  "exclude": [".git", "Library", "Temp", "Logs", "Build", "Builds", "obj", "MemoryCaptures", "UserSettings"],
+  "impact_hints": [
+    "Unity 测试需 Editor 运行时（-batchmode），仅在实际开发/测试时调用，不要求框架安装 Unity。",
+    "EditMode 测试近似单元测试；PlayMode 测试需运行环境，不作普通任务默认等级。",
+    "场景/预制体（.unity/.prefab）与序列化字段变化影响 PlayMode 测试，触发 L3。",
+    "asmdef/asmref 程序集边界变化触发跨模块回归；Packages/manifest.json 变化使缓存失效。",
+    "Library/Temp/Logs 为生成目录，必须排除，不计入源指纹。"
+  ]
+}

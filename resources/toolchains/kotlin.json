@@ -1,0 +1,33 @@
+{
+  "name": "kotlin",
+  "detect": {
+    "markers": ["build.gradle.kts", "settings.gradle.kts", "pom.xml"],
+    "globs": ["**/*.kt", "**/*.kts"]
+  },
+  "dirs": {
+    "source": ["src/main/kotlin"],
+    "test": ["src/test/kotlin"],
+    "build": ["build", "target", "out"]
+  },
+  "dependency_managers": ["gradle", "maven"],
+  "build_commands": ["./gradlew build -x test", "mvn -q -DskipTests package"],
+  "test": {
+    "frameworks": ["junit5", "kotest", "spek"],
+    "commands": {
+      "unit": ["./gradlew test", "mvn test"],
+      "integration": ["./gradlew integrationTest"],
+      "e2e": ["./gradlew e2eTest"]
+    },
+    "dirs": ["src/test/kotlin"],
+    "globs": ["**/*Test.kt", "**/*Tests.kt", "**/*Spec.kt"]
+  },
+  "static_analysis": ["detekt", "ktlint"],
+  "exclude": [".git", "build", "target", "out", ".gradle"],
+  "impact_hints": [
+    "公共 API/数据类/接口变化触发 L3 跨模块回归。",
+    "build.gradle.kts 依赖或版本 catalog 变化使测试缓存键失效。",
+    "协程/并发（coroutine、Flow、Dispatchers）变化需风险回归。",
+    "Kotlin/Java 混合项目按受影响源集定向测试；命令按 Gradle/Maven 实际任务选择。",
+    "Android 项目需区分 unit test 与 instrumented test，后者不作默认等级。"
+  ]
+}

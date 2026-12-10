@@ -1,0 +1,33 @@
+{
+  "name": "java",
+  "detect": {
+    "markers": ["pom.xml", "build.gradle", "settings.gradle", "gradlew", "mvnw"],
+    "globs": ["**/*.java"]
+  },
+  "dirs": {
+    "source": ["src/main/java"],
+    "test": ["src/test/java"],
+    "build": ["target", "build", "out"]
+  },
+  "dependency_managers": ["maven", "gradle"],
+  "build_commands": ["mvn -q -DskipTests package", "./gradlew build -x test", "mvn compile"],
+  "test": {
+    "frameworks": ["junit", "testng", "spock"],
+    "commands": {
+      "unit": ["mvn test", "./gradlew test"],
+      "integration": ["mvn verify -DskipUnitTests", "./gradlew integrationTest"],
+      "e2e": ["./gradlew e2eTest"]
+    },
+    "dirs": ["src/test/java"],
+    "globs": ["**/*Test.java", "**/*Tests.java", "**/Test*.java"]
+  },
+  "static_analysis": ["checkstyle", "pmd", "spotbugs", "errorprone"],
+  "exclude": [".git", "target", "build", "out", ".gradle", ".mvn"],
+  "impact_hints": [
+    "public 接口/方法签名变化触发 L3 跨模块回归。",
+    "pom.xml/build.gradle 依赖变化使测试缓存键失效，必须重测。",
+    "数据库/迁移（JPA 实体、Flyway/Liquibase）变化触发 L3。",
+    "并发（线程、synchronized、并发容器）变化需风险回归。",
+    "当存在大量 .kt 时优先选用 kotlin 描述；命令按 Maven/Gradle 实际任务选择。"
+  ]
+}

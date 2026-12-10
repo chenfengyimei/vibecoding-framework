@@ -1,0 +1,33 @@
+{
+  "name": "swift",
+  "detect": {
+    "markers": ["Package.swift", "Package.resolved", "Podfile", "Cartfile"],
+    "globs": ["**/*.swift", "**/*.xcodeproj/**", "**/*.xcworkspace/**"]
+  },
+  "dirs": {
+    "source": ["Sources", "Source", "src"],
+    "test": ["Tests", "Test"],
+    "build": [".build", "build", "DerivedData"]
+  },
+  "dependency_managers": ["swift package manager", "cocoapods", "carthage"],
+  "build_commands": ["swift build", "swift build -c release", "xcodebuild -scheme <Scheme> build"],
+  "test": {
+    "frameworks": ["xctest", "swift-testing", "quick", "nimble"],
+    "commands": {
+      "unit": ["swift test", "xcodebuild test -scheme <Scheme>"],
+      "integration": ["swift test --filter Integration"],
+      "e2e": []
+    },
+    "dirs": ["Tests"],
+    "globs": ["**/*Tests.swift", "**/*Test.swift", "**/Test*.swift"]
+  },
+  "static_analysis": ["swiftlint", "swift-format"],
+  "exclude": [".git", ".build", "build", "DerivedData", "Pods", "Carthage"],
+  "impact_hints": [
+    "public/open 接口与协议变化触发 L3 跨 target 回归。",
+    "Package.resolved/Podfile.lock 变化使测试缓存键失效。",
+    "并发（async/await、actor、Sendable）变化需风险回归。",
+    "xcodebuild 需指定实际 Scheme/destination；命令中的 <Scheme> 为占位，按项目替换。",
+    "UI 测试（XCUITest）不作普通任务默认等级。"
+  ]
+}

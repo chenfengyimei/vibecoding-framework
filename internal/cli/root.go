@@ -8,7 +8,6 @@ import (
 	"os"
 	"runtime"
 	"strconv"
-	"strings"
 )
 
 const (
@@ -79,6 +78,18 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "help":
 		printHelp(stdout, opts.jsonOut)
 		return ExitOK
+	case "init":
+		return cmdInit(opts, rest[1:], stdout, stderr)
+	case "doctor":
+		return cmdDoctor(opts, stdout, stderr)
+	case "status":
+		return cmdStatus(opts, stdout, stderr)
+	case "config":
+		return cmdConfig(opts, rest[1:], stdout, stderr)
+	case "validate":
+		return cmdValidate(opts, rest[1:], stdout, stderr)
+	case "self":
+		return cmdSelf(opts, rest[1:], stdout, stderr)
 	default:
 		return emit(stdout, stderr, opts, Result{
 			Command:    cmd,
@@ -118,9 +129,7 @@ func parseGlobal(args []string) (options, []string, error) {
 				opts.timeout = n
 			}
 		default:
-			if strings.HasPrefix(a, "-") {
-				return opts, nil, fmt.Errorf("unknown flag: %s", a)
-			}
+			// 非全局参数（含子命令专属 flag）透传给子命令解析器。
 			rest = append(rest, a)
 		}
 	}
@@ -162,7 +171,7 @@ func printHelp(w io.Writer, jsonOut bool) {
 			OK:      true,
 			Command: "help",
 			Details: map[string]any{
-				"commands": []string{"version", "help"},
+				"commands": []string{"version", "help", "init", "doctor", "status", "config", "validate", "self"},
 				"flags":    []string{"--json", "--project", "--timeout", "--no-color", "--yes"},
 			},
 		})
@@ -176,6 +185,12 @@ Usage:
 Commands:
   version   显示 CLI、规则、Go 运行时与平台版本
   help      显示本帮助
+  init      初始化 .vibecoding 与 AGENTS 区块（--mode a|b --git-init）
+  doctor    检查框架完整性与运行环境
+  status    显示项目接入状态摘要
+  config    get|set|validate 配置（--key --value）
+  validate  config|docs|repo|task|all（M1 仅 config）
+  self      path|install-local 本地二进制管理
 
 Global flags:
   --json            以统一 JSON 结构输出

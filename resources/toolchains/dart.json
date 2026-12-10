@@ -1,0 +1,33 @@
+{
+  "name": "dart",
+  "detect": {
+    "markers": ["pubspec.yaml", "pubspec.lock", "analysis_options.yaml"],
+    "globs": ["**/*.dart"]
+  },
+  "dirs": {
+    "source": ["lib", "bin"],
+    "test": ["test"],
+    "build": ["build", ".dart_tool"]
+  },
+  "dependency_managers": ["pub", "dart pub", "flutter pub"],
+  "build_commands": ["dart compile exe bin/main.dart", "flutter build", "dart build"],
+  "test": {
+    "frameworks": ["test", "flutter_test", "mockito"],
+    "commands": {
+      "unit": ["dart test", "flutter test"],
+      "integration": ["dart test test/integration", "flutter test integration_test"],
+      "e2e": ["flutter test integration_test", "dart test test/e2e"]
+    },
+    "dirs": ["test"],
+    "globs": ["**/*_test.dart"]
+  },
+  "static_analysis": ["dart analyze", "dart format --output=none --set-exit-if-changed .", "flutter analyze"],
+  "exclude": [".git", "build", ".dart_tool", ".pub-cache"],
+  "impact_hints": [
+    "公共 API/导出库（lib 下 export）变化触发 L3 跨包回归。",
+    "pubspec.lock 变化使测试缓存键失效，必须重测。",
+    "Flutter widget/状态管理变化需 widget 测试；并发（Isolate/async）变化需风险回归。",
+    "区分纯 Dart 与 Flutter 项目：Flutter 用 flutter test，纯 Dart 用 dart test。",
+    "integration_test 需要设备/模拟器，不作普通任务默认等级。"
+  ]
+}

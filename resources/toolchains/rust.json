@@ -1,0 +1,33 @@
+{
+  "name": "rust",
+  "detect": {
+    "markers": ["Cargo.toml", "Cargo.lock"],
+    "globs": ["**/*.rs"]
+  },
+  "dirs": {
+    "source": ["src"],
+    "test": ["tests", "benches"],
+    "build": ["target"]
+  },
+  "dependency_managers": ["cargo"],
+  "build_commands": ["cargo build", "cargo build --release", "cargo check"],
+  "test": {
+    "frameworks": ["cargo test", "built-in test harness"],
+    "commands": {
+      "unit": ["cargo test --lib", "cargo test"],
+      "integration": ["cargo test --test '*'"],
+      "e2e": ["cargo test --test e2e"]
+    },
+    "dirs": ["tests"],
+    "globs": ["**/tests/**/*.rs", "**/*_test.rs"]
+  },
+  "static_analysis": ["cargo clippy", "cargo fmt --check", "cargo audit"],
+  "exclude": [".git", "target"],
+  "impact_hints": [
+    "pub 公共 API/traits/导出类型变化触发 L3 跨 crate 回归。",
+    "Cargo.lock 变化使测试缓存键失效，必须重测。",
+    "unsafe/并发（线程、async、Send/Sync）变化需风险回归。",
+    "cargo check 可作快速类型门禁，但不替代 cargo test 行为验证。",
+    "workspace 多 crate 时按受影响 crate 定向测试，避免默认全量。"
+  ]
+}

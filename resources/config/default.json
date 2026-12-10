@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "git": {
+    "enabled": true,
+    "branch_prefix": "vcf",
+    "worktree_policy": "auto",
+    "auto_push_task_branches": true,
+    "auto_integrate": false,
+    "allow_force_push": false,
+    "allow_reset_hard": false,
+    "delete_merged_branches": false,
+    "protected_branches": ["main", "master", "release/*"]
+  },
+  "testing": {
+    "allow_result_reuse": true,
+    "max_retries_same_command": 1,
+    "max_parallel_tests": 1,
+    "run_after_change_batch": true
+  },
+  "tasks": {
+    "default_level": "standard",
+    "checkpoint_on_phase_end": true,
+    "lease_minutes": 120
+  },
+  "agents": {
+    "max_parallel": 2,
+    "require_disjoint_paths": true
+  },
+  "efficiency": {
+    "max_parallel_builds": 1,
+    "incremental_project_scan": true
+  },
+  "security": {
+    "allow_dependency_additions": false,
+    "allow_production_commands": false,
+    "allow_external_publish": false
+  }
+}

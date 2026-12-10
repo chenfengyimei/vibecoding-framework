@@ -1,0 +1,33 @@
+{
+  "name": "csharp",
+  "detect": {
+    "markers": ["global.json", "Directory.Build.props", "nuget.config"],
+    "globs": ["**/*.cs", "**/*.csproj", "**/*.sln"]
+  },
+  "dirs": {
+    "source": ["src"],
+    "test": ["tests", "test"],
+    "build": ["bin", "obj", "artifacts"]
+  },
+  "dependency_managers": ["nuget", "dotnet"],
+  "build_commands": ["dotnet build", "dotnet build -c Release", "msbuild"],
+  "test": {
+    "frameworks": ["xunit", "nunit", "mstest"],
+    "commands": {
+      "unit": ["dotnet test", "dotnet test --filter Category=Unit"],
+      "integration": ["dotnet test --filter Category=Integration"],
+      "e2e": ["dotnet test --filter Category=E2E"]
+    },
+    "dirs": ["tests", "test"],
+    "globs": ["**/*Tests.cs", "**/*Test.cs", "**/Test*.cs"]
+  },
+  "static_analysis": ["dotnet format --verify-no-changes", "roslyn analyzers"],
+  "exclude": [".git", "bin", "obj", "artifacts", ".vs", "packages"],
+  "impact_hints": [
+    "public 接口/方法签名变化触发 L3 跨项目回归。",
+    "*.csproj/Directory.Packages.props/nuget 锁变化使测试缓存键失效。",
+    "数据库/EF 迁移变化触发 L3；async/并发变化需风险回归。",
+    "Unity 项目优先选用 unity 描述（含 Editor/PlayMode 区分）。",
+    "命令为候选，按解决方案实际测试框架与 filter 约定选择。"
+  ]
+}

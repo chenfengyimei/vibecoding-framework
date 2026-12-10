@@ -1,0 +1,160 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://vibecoding-framework/schemas/project-index.schema.json",
+  "title": "VCF Project Index",
+  "description": "project/PROJECT_INDEX.json：S01 项目理解的机器可读索引，对应 SPEC 第五章。不确定关系只能进 unknowns（标记为推测），不得写成事实。自动生成内容置于 VCF:AUTO 区块，增量更新，不每次启动重扫。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "project", "tech_stack", "unknowns"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "purpose": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "tech_stack": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["toolchain"],
+        "properties": {
+          "toolchain": { "type": "string", "description": "对应 toolchains/<name>.json。" },
+          "language": { "type": "string" },
+          "confidence": { "type": "string", "enum": ["confirmed", "inferred"] },
+          "markers_found": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "entrypoints": { "type": "array", "items": { "type": "string" } },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "path"],
+        "properties": {
+          "name": { "type": "string" },
+          "path": { "type": "string" },
+          "responsibility": { "type": "string" },
+          "layer": { "type": "string", "enum": ["frontend", "backend", "shared", "infra", "unknown"] }
+        }
+      }
+    },
+    "frontend": { "type": ["object", "null"], "additionalProperties": true },
+    "backend": { "type": ["object", "null"], "additionalProperties": true },
+    "databases": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "models": { "type": "array", "items": { "type": "string" } },
+    "public_interfaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "path": { "type": "string" },
+          "kind": { "type": "string", "enum": ["api", "cli", "library", "event", "other"] }
+        }
+      }
+    },
+    "tests": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dirs": { "type": "array", "items": { "type": "string" } },
+        "frameworks": { "type": "array", "items": { "type": "string" } },
+        "commands": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "unit": { "type": "array", "items": { "type": "string" } },
+            "integration": { "type": "array", "items": { "type": "string" } },
+            "e2e": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "commands": { "type": "array", "items": { "type": "string" } },
+        "run": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files": { "type": "array", "items": { "type": "string" } },
+        "dependencies": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "is_repo": { "type": "boolean" },
+        "base_branch": { "type": "string" },
+        "current_branch": { "type": "string" },
+        "remote": { "type": ["string", "null"] },
+        "dirty": { "type": "boolean" }
+      }
+    },
+    "docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "conventions": { "type": "string" },
+        "files": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "maps": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "指向 project/ 下各地图文件的引用。",
+      "properties": {
+        "project_profile": { "type": "string" },
+        "project_map": { "type": "string" },
+        "directory_map": { "type": "string" },
+        "architecture_map": { "type": "string" },
+        "development_guide": { "type": "string" },
+        "test_map": { "type": "string" },
+        "dependency_map": { "type": "string" },
+        "interface_map": { "type": "string" }
+      }
+    },
+    "scan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "last_full_scan": { "type": ["string", "null"], "format": "date-time" },
+        "last_incremental": { "type": ["string", "null"], "format": "date-time" },
+        "excluded": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "description": "推测项：不确定的关系/事实只在此登记，不得写入上方确定字段。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["topic", "guess"],
+        "properties": {
+          "topic": { "type": "string" },
+          "guess": { "type": "string" },
+          "reason": { "type": "string" },
+          "resolve_hint": { "type": "string" }
+        }
+      }
+    }
+  }
+}

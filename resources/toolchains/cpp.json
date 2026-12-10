@@ -1,0 +1,33 @@
+{
+  "name": "cpp",
+  "detect": {
+    "markers": ["CMakeLists.txt", "Makefile", "meson.build", "conanfile.txt", "conanfile.py", "vcpkg.json", "configure.ac"],
+    "globs": ["**/*.cpp", "**/*.cc", "**/*.cxx", "**/*.hpp", "**/*.h", "**/*.c"]
+  },
+  "dirs": {
+    "source": ["src", "include", "lib"],
+    "test": ["test", "tests", "unittest"],
+    "build": ["build", "cmake-build-debug", "cmake-build-release", "out", "bin"]
+  },
+  "dependency_managers": ["conan", "vcpkg", "cmake fetchcontent", "pkg-config"],
+  "build_commands": ["cmake -S . -B build", "cmake --build build", "make", "meson setup build", "ninja -C build"],
+  "test": {
+    "frameworks": ["googletest", "catch2", "ctest", "boost.test"],
+    "commands": {
+      "unit": ["ctest --test-dir build", "make test", "./build/tests"],
+      "integration": ["ctest --test-dir build -R integration"],
+      "e2e": []
+    },
+    "dirs": ["test", "tests"],
+    "globs": ["**/*_test.cpp", "**/test_*.cpp", "**/*_test.cc"]
+  },
+  "static_analysis": ["clang-tidy", "cppcheck", "clang-format --dry-run", "include-what-you-use"],
+  "exclude": [".git", "build", "cmake-build-debug", "cmake-build-release", "out", "bin", ".cache"],
+  "impact_hints": [
+    "头文件公共接口/ABI 变化触发 L3 跨编译单元回归。",
+    "CMakeLists.txt/conanfile/vcpkg.json 依赖变化使测试缓存键失效。",
+    "并发/内存/UB 相关变化需风险回归；模板实例化变化影响面广。",
+    "构建目录产物（build/cmake-build-*）必须排除，不计入源指纹。",
+    "命令为候选，按实际构建系统（CMake/Make/Meson）与测试框架选择。"
+  ]
+}
