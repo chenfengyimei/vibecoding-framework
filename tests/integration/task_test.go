@@ -49,6 +49,39 @@ func TestL01ToL04DeepCheckpointResume(t *testing.T) {
 	}
 }
 
+// L09：恢复后已完成项不重复，剩余项保持待办。
+func TestL09NoRepeatCompleted(t *testing.T) {
+	root := t.TempDir()
+	initRepo(t, root)
+	tk, err := task.New(root, "resume-items", task.LevelDeep, "high", "codex", "win")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tk.CompletedItems = []string{"step-1", "step-2"}
+	tk.RemainingItems = []string{"step-3"}
+	tk.Rev++
+	if err := task.Save(root, tk, tk.Rev-1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := task.Checkpoint(root, tk.ID, "codex"); err != nil {
+		t.Fatal(err)
+	}
+	info, err := task.Resume(root, tk.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(info.Task.CompletedItems) != 2 || len(info.Task.RemainingItems) != 1 {
+		t.Fatalf("L09 items lost on resume: %+v", info.Task)
+	}
+	for _, item := range info.Task.RemainingItems {
+		for _, done := range info.Task.CompletedItems {
+			if item == done {
+				t.Fatalf("L09 completed item still pending: %s", item)
+			}
+		}
+	}
+}
+
 // L05：更换 Agent 成功读取交接记录。
 func TestL05Handoff(t *testing.T) {
 	root := t.TempDir()

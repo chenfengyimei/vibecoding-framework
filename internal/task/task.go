@@ -105,6 +105,21 @@ func Dir(root string) string { return filepath.Join(workspace.Root(root), "state
 // Path 返回某任务 task.json 路径。
 func Path(root, id string) string { return filepath.Join(Dir(root), id, "task.json") }
 
+// SetOwnedPaths 设置检查点提交白名单（SPEC §7.3 owned_paths）。
+func SetOwnedPaths(root, id string, paths []string) (*Task, error) {
+	t, err := Load(root, id)
+	if err != nil {
+		return nil, err
+	}
+	t.OwnedPaths = paths
+	t.Rev++
+	t.UpdatedAt = time.Now().UTC()
+	if err := Save(root, t, t.Rev-1); err != nil {
+		return nil, err
+	}
+	return t, nil
+}
+
 // New 创建任务并持久化，状态 NEW。
 func New(root, title, level, priority, agent, machine string) (*Task, error) {
 	if !validLevel(level) {

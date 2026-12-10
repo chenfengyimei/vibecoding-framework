@@ -1,0 +1,24 @@
+# docs/release/
+
+- **Purpose**：发布与验收文档中心，覆盖分发产物、安装方式、发布门禁与行为取证。
+- **Responsibilities**：安装说明、GATE 判定矩阵、行为验收固定 prompt 与证据要求、发布流水线说明。
+- **Structure**：README.md（本导航）、INSTALL.md、GATE_MATRIX.md、BEHAVIOR_ACCEPTANCE.md。
+- **Entry Points**：[GATE_MATRIX.md](GATE_MATRIX.md) 判定当前是否可发布；[INSTALL.md](INSTALL.md) 供用户接入。
+- **Dependencies**：`.github/workflows/release.yml`、`scripts/packrules`、`tests/`、[../specification/SPEC.md](../specification/SPEC.md) 第十八/十九章。
+- **Ownership**：框架。
+- **Rules**：每个主要目录含 README 八要素；门禁判定必须引用可复现证据；未执行项标注 UNVERIFIED，禁止用文档完成度代替功能完成度；未经所有者授权不推送、不打 tag、不发布 Release。
+- **Related**：[../cli/CLI.md](../cli/CLI.md)、[../architecture/DISTRIBUTION_ARCHITECTURE.md](../architecture/DISTRIBUTION_ARCHITECTURE.md)、[../../CHANGELOG.md](../../CHANGELOG.md)。
+
+## 产物
+
+| 产物 | 生成方式 | 说明 |
+| --- | --- | --- |
+| `vcf-<os>-<arch>[.exe]` | `go build`（六目标） | windows/darwin/linux × amd64/arm64 |
+| `vcf-rules-v<X.Y.Z>.zip` | `go run ./scripts/packrules` | 模式 B 规则包，含 `.vibecoding/`（不含 `bin/`）与 `AGENTS.vcf-block.md` |
+| `SHA256SUMS` | `sha256sum vcf-*` | 覆盖二进制与规则包 |
+
+## 流水线
+
+- `ci.yml`：四平台（ubuntu / windows / macos-13 / macos-14）build + vet + test，另加六目标交叉编译与校验和。
+- `release.yml`：`v*` tag 触发；校验 tag 与 `VERSION` 一致 → vet/test → 六目标构建 → 规则包 → SHA256SUMS → 干净容器（仅 git/unzip，无 go/python/node）跑生命周期与规则包解压 → 创建 GitHub Release。
+- 未使用 GoReleaser：交叉编译与校验和已由纯 `go build` + `sha256sum` 覆盖，避免引入额外构建期工具链。

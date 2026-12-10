@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
+	"sort"
 	"strings"
 	"time"
 
@@ -15,6 +17,9 @@ import (
 	"github.com/chenfengyimei/vibecoding-framework/internal/task"
 	"github.com/chenfengyimei/vibecoding-framework/internal/workspace"
 )
+
+// caseInsensitiveFS 标记默认不区分路径大小写的平台。
+var caseInsensitiveFS = runtime.GOOS == "windows" || runtime.GOOS == "darwin"
 
 // ConflictReport 是集成冲突报告。
 type ConflictReport struct {
@@ -103,19 +108,24 @@ func Preflight(root, id string) (map[string]any, error) {
 	}, nil
 }
 
-func changedFiles(root string) map[string]bool {
-	lines, _ := git.StatusLines(root)
-	m := map[string]bool{}
-	for _, l := range lines {
-		if len(l) > 3 {
-			p := strings.TrimSpace(l[3:])
-			if i := strings.Index(p, " -> "); i >= 0 {
-				p = p[i+4:]
-			}
-			m[p] = true
+// owns 判断变更文件是否落在归属白名单内：支持文件精确匹配与目录前缀。
+// 分隔符统一为 slash；大小写只在默认不区分大小写的平台上放宽。
+func owns(owned []string, changed string) bool {
+	c := filepath.ToSlash(changed)
+	for _, o := range owned {
+		o = filepath.ToSlash(strings.TrimSpace(o))
+		if o == "" {
+			continue
+		}
+		o = strings.TrimSuffix(o, "/")
+		if o == c || strings.HasPrefix(c, o+"/") {
+			return true
+		}
+		if caseInsensitiveFS && (strings.EqualFold(o, c) || strings.HasPrefix(strings.ToLower(c), strings.ToLower(o)+"/")) {
+			return true
 		}
 	}
-	return m
+	return false
 }
 
 // Commit 只提交任务归属且已修改的文件，排除敏感文件。
@@ -127,13 +137,17 @@ func Commit(root, id, message string, ownedPaths []string) (string, error) {
 	if len(ownedPaths) == 0 {
 		ownedPaths = t.OwnedPaths
 	}
-	changed := changedFiles(root)
+	changed, err := git.ChangedFiles(root)
+	if err != nil {
+		return "", err
+	}
 	var stage []string
-	for _, p := range ownedPaths {
-		if changed[p] && !security.IsSensitivePath(p) {
+	for _, p := range changed {
+		if owns(ownedPaths, p) && !security.IsSensitivePath(p) {
 			stage = append(stage, p)
 		}
 	}
+	sort.Strings(stage)
 	if len(stage) == 0 {
 		return "", fmt.Errorf("nothing to commit within owned paths")
 	}
@@ -302,7 +316,11 @@ func Worktree(root, id, slug string) (string, error) {
 	if branch == "" {
 		branch = branchName(cfg, id, slug)
 	}
-	if err := git.WorktreeAdd(root, path, branch); err != nil {
+	if git.BranchExists(root, branch) {
+		if err := git.WorktreeAddExisting(root, path, branch); err != nil {
+			return "", err
+		}
+	} else if err := git.WorktreeAdd(root, path, branch); err != nil {
 		return "", err
 	}
 	t.WorktreePath = path

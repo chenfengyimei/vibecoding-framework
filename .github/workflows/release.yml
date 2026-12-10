@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: true
+      - name: Tag matches VERSION
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [ "$tag" != "$version" ]; then
+            echo "tag $tag does not match VERSION $version" >&2
+            exit 1
+          fi
+      - name: Vet and test
+        run: |
+          go vet ./...
+          go test ./...
+      - name: Build six targets
+        run: |
+          mkdir -p dist
+          for target in windows/amd64 windows/arm64 darwin/amd64 darwin/arm64 linux/amd64 linux/arm64; do
+            os="${target%/*}"; arch="${target#*/}"
+            ext=""; [ "$os" = "windows" ] && ext=".exe"
+            GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "dist/vcf-${os}-${arch}${ext}" ./cmd/vcf
+          done
+      - name: Rules package
+        run: go run ./scripts/packrules -version "${GITHUB_REF_NAME#v}"
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum vcf-* > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vcf-release
+          path: dist/
+          retention-days: 7
+
+  clean-env:
+    needs: build
+    runs-on: ubuntu-latest
+    container: debian:bookworm-slim
+    steps:
+      - name: Install git and unzip only
+        run: apt-get update && apt-get install -y --no-install-recommends git unzip ca-certificates
+      - uses: actions/download-artifact@v4
+        with:
+          name: vcf-release
+          path: dist/
+      - name: No language runtimes present
+        run: |
+          for bin in go python python3 node; do
+            if command -v "$bin" >/dev/null 2>&1; then
+              echo "unexpected runtime in clean environment: $bin" >&2
+              exit 1
+            fi
+          done
+      - name: Lifecycle with binary only
+        run: |
+          chmod +x dist/vcf-linux-amd64
+          vcf="$PWD/dist/vcf-linux-amd64"
+          proj="$(mktemp -d)"
+          git config --global user.email ci@example.com
+          git config --global user.name ci
+          git config --global init.defaultBranch main
+          "$vcf" --project "$proj" init --git-init --json
+          "$vcf" --project "$proj" scan --json
+          "$vcf" --project "$proj" task new --title "clean env smoke" --level quick --json
+          "$vcf" --project "$proj" validate all --json
+          "$vcf" --project "$proj" acceptance --suite all --record --json
+      - name: Mode B rules package needs no runtime
+        run: |
+          rules="$(mktemp -d)"
+          unzip -q "dist/vcf-rules-${GITHUB_REF_NAME}.zip" -d "$rules"
+          test -f "$rules/.vibecoding/core/PRINCIPLES.md"
+          test -f "$rules/.vibecoding/core/MODE_B_CHECKLIST.md"
+          test -f "$rules/.vibecoding/MANIFEST.json"
+          test -f "$rules/AGENTS.vcf-block.md"
+          if [ -d "$rules/.vibecoding/bin" ]; then
+            echo "mode B package must not contain bin/" >&2
+            exit 1
+          fi
+
+  publish:
+    needs: [build, clean-env]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: vcf-release
+          path: dist/
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes

@@ -36,6 +36,30 @@ func run(dir string, timeout time.Duration, args ...string) (string, error) {
 	return text, nil
 }
 
+// runRaw 返回未裁剪的 stdout；porcelain -z 的首字段前导空格有语义，不能 TrimSpace。
+func runRaw(dir string, timeout time.Duration, args ...string) (string, error) {
+	if timeout <= 0 {
+		timeout = defaultTimeout
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "git", args...)
+	cmd.Dir = dir
+	cmd.Env = append(osEnviron(),
+		"GIT_TERMINAL_PROMPT=0",
+		"GIT_OPTIONAL_LOCKS=0",
+		"LC_ALL=C",
+	)
+	out, err := cmd.Output()
+	if ctx.Err() == context.DeadlineExceeded {
+		return string(out), fmt.Errorf("git %s timed out", strings.Join(args, " "))
+	}
+	if err != nil {
+		return string(out), fmt.Errorf("git %s: %w", strings.Join(args, " "), err)
+	}
+	return string(out), nil
+}
+
 // Version 返回 git 版本字符串；未安装时返回错误。
 func Version() (string, error) {
 	return run("", defaultTimeout, "--version")

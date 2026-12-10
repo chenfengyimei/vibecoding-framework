@@ -9,13 +9,13 @@ vibecoding-framework/
 ├─ cmd/vcf/            入口
 ├─ internal/           九大系统 + 支撑包
 ├─ resources/          embed.FS 可分发内容
-├─ tests/              integration/e2e/acceptance/behavior/compatibility/security/benchmark/fixtures
+├─ tests/              integration/ e2e/ compatibility/（已建）；acceptance/behavior/security/benchmark/fixtures（未建）
 ├─ examples/           各语言接入示例
-├─ scripts/            build/release/packaging
-├─ docs/               getting-started/architecture/specification/systems/cli/configuration/adapters/development/decisions/release
-├─ packaging/          windows/macos/linux
+├─ scripts/            packrules/（构建期规则包生成）
+├─ docs/               getting-started/architecture/specification/cli/configuration/decisions/release（已建）；systems/adapters/development（未建）
+├─ packaging/          windows/macos/linux（未建）
 ├─ dist/               产物（不提交）
-└─ .github/            workflows/ISSUE_TEMPLATE/PULL_REQUEST_TEMPLATE.md
+└─ .github/            workflows/ci.yml、workflows/release.yml
 ```
 
 ## 用户接入

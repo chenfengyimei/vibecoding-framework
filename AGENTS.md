@@ -33,4 +33,4 @@
 
 ## 当前里程碑
 
-M0：规格修订与仓库骨架。进度见 CHANGELOG.md 与开发计划。
+M0–M8 已实现并提交。发布判定为 CONDITIONAL PASS：待补 macOS/Linux CI 运行记录（GATE-09）与真实 Agent 行为验收证据（GATE-12）。进度见 CHANGELOG.md 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。

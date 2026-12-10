@@ -5,6 +5,8 @@
 ## [Unreleased]
 
 ### Added
+- M8：发布流水线 `release.yml`（tag 与 VERSION 一致性校验、六目标构建、规则包、SHA256SUMS、干净容器无运行时验证、GitHub Release）；`scripts/packrules` 生成模式 B 规则包（不含 bin/，附 AGENTS 区块模板）；`docs/release/` 安装说明、GATE-01..12 判定矩阵、B01–B06 行为取证套件；`tests/e2e` 真实二进制全生命周期自举验证；`tests/compatibility` P01–P05；L09 恢复不重复已完成项。
+- M8：`vcf task new|checkpoint --paths` 设置 owned_paths 白名单（此前无法通过 CLI 设置）。
 - M7：统一验证引擎（validation）config/task/docs/repo/all；升级与回滚（update）MANIFEST 基线 + SHA-256 分类 + 备份保留三次 + 冲突报告与 `.new` + 失败返回备份 ID；项目现场验收（acceptance）smoke/git/tasks/upgrade 自动判定与 behavior 人工项分离、`--record` 证据落盘；`vcf validate`/`vcf update`/`vcf acceptance`；模式 B 自检清单规则；U01–U07 通过。
 - M6：多 Agent 协作（collaboration）Git common dir 共享锁、claim/release、路径不相交检查、同文件冲突检测、Integrator 门禁（依赖/审核/落后/未提交）；`vcf collab`；M01–M07 通过。
 - M5：智能测试治理 L0–L4 决策、影响分析、候选命令选择（toolchain 驱动）、sha256 缓存键复用与失效、证据落盘、失败不重复用；`vcf test plan|run|evidence|invalidate`；T01–T12 通过。
@@ -21,6 +23,15 @@
 - M0：CLI 参考、版本兼容矩阵、架构文档全套、目录导航机制。
 - M0：三平台 CI 工作流（windows / ubuntu / macos amd64+arm64）与六目标交叉编译校验。
 
+### Fixed
+- 归属白名单只做精确文件匹配，目录归属在增量修改下失效；改为逐文件判定 + 目录前缀匹配，分隔符归一，大小写按平台放宽。
+- 未跟踪目录被整体 `git add` 会绕过敏感文件过滤；改用 `status --porcelain -z --untracked-files=all` 展开到文件后逐个过滤。
+- `git.run` 的 TrimSpace 会破坏 porcelain 首字段前导空格；新增不裁剪的原始输出通道。
+- `git worktree` 无法复用 `git start` 已创建的分支；分支已存在时改为检出而非新建。
+- `validate docs` 强制要求可选目录 `bin/README.md`，导致模式 B 规则包永远校验失败；改为按目录存在性检查。
+- 备份 ID 为秒级时间戳，同秒两次升级会覆盖同一恢复点；改为冲突时追加序号。
+
 ### Notes
 - CLI 版本 `0.1.0-dev`，规则版本 `1.0.0-dev`；正式发布前不承诺接口稳定。
 - 退出码 `1` 保留为内部错误（规格书 §15.7 未占用），已在 CLI.md 声明。
+- 发布判定当前为 CONDITIONAL PASS：GATE-09 的 macOS/Linux CI 记录与 GATE-12 行为验收证据尚未取得，见 docs/release/GATE_MATRIX.md。

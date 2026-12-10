@@ -2,6 +2,7 @@ package git
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -97,6 +98,12 @@ func WorktreeAdd(dir, path, branch string) error {
 	return err
 }
 
+// WorktreeAddExisting 在已存在的分支上创建 Worktree（git start 已建分支时复用）。
+func WorktreeAddExisting(dir, path, branch string) error {
+	_, err := run(dir, defaultTimeout, "worktree", "add", path, branch)
+	return err
+}
+
 // StatusLines 返回 porcelain 状态行。
 func StatusLines(dir string) ([]string, error) {
 	out, err := run(dir, defaultTimeout, "status", "--porcelain")
@@ -110,6 +117,31 @@ func StatusLines(dir string) ([]string, error) {
 		}
 	}
 	return lines, nil
+}
+
+// ChangedFiles 返回逐文件变更清单（未跟踪目录展开为文件），相对 slash 路径。
+// 提交白名单必须按文件判定，否则整目录 add 会绕过敏感文件过滤。
+func ChangedFiles(dir string) ([]string, error) {
+	out, err := runRaw(dir, defaultTimeout, "status", "--porcelain", "-z", "--untracked-files=all")
+	if err != nil {
+		return nil, err
+	}
+	fields := strings.Split(out, "\x00")
+	var files []string
+	for i := 0; i < len(fields); i++ {
+		f := fields[i]
+		if len(f) < 4 {
+			continue
+		}
+		xy, p := f[:2], f[3:]
+		if strings.ContainsAny(xy, "RC") {
+			i++ // 重命名/复制的第二个字段是原路径。
+		}
+		if p != "" {
+			files = append(files, filepath.ToSlash(p))
+		}
+	}
+	return files, nil
 }
 
 // Behind 返回 HEAD 落后 remote/branch 的提交数。

@@ -41,6 +41,7 @@ func cmdTask(opts options, args []string, stdout, stderr io.Writer) int {
 	agent := f.String("agent", "agent", "Agent 名")
 	machine := f.String("machine", "local", "设备名")
 	from := f.String("from", "", "原 Agent")
+	paths := f.String("paths", "", "归属路径白名单（逗号分隔）")
 	if err := f.Parse(args[1:]); err != nil {
 		return emit(stdout, stderr, opts, Result{Command: "task", ErrorCode: ExitUsage, Message: err.Error()}, ExitUsage)
 	}
@@ -50,6 +51,12 @@ func cmdTask(opts options, args []string, stdout, stderr io.Writer) int {
 		t, err := task.New(root, *title, *level, *priority, *agent, *machine)
 		if err != nil {
 			return failTask(stdout, stderr, opts, "task", err)
+		}
+		if *paths != "" {
+			t, err = task.SetOwnedPaths(root, t.ID, strings.Split(*paths, ","))
+			if err != nil {
+				return failTask(stdout, stderr, opts, "task", err)
+			}
 		}
 		_ = task.Board(root)
 		return emit(stdout, stderr, opts, Result{OK: true, Command: "task", TaskID: t.ID, Details: toMap(t)}, ExitOK)
@@ -79,6 +86,11 @@ func cmdTask(opts options, args []string, stdout, stderr io.Writer) int {
 		_ = task.Board(root)
 		return emit(stdout, stderr, opts, Result{OK: true, Command: "task", TaskID: t.ID, Details: toMap(t)}, ExitOK)
 	case "checkpoint":
+		if *paths != "" {
+			if _, err := task.SetOwnedPaths(root, *id, strings.Split(*paths, ",")); err != nil {
+				return failTask(stdout, stderr, opts, "task", err)
+			}
+		}
 		t, err := task.Checkpoint(root, *id, *agent)
 		if err != nil {
 			return failTask(stdout, stderr, opts, "task", err)

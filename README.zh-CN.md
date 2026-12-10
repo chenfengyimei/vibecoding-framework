@@ -38,7 +38,7 @@ VCF 会创建 `.vibecoding/` 并在 `AGENTS.md` 中维护专属区块。启动 A
 
 ## 状态
 
-V1.0 正在开发中（里程碑 M0）。详见 [CHANGELOG.md](CHANGELOG.md)。
+V1.0 里程碑 M0–M8 已实现。发布判定为 CONDITIONAL PASS：macOS/Linux CI 运行记录（GATE-09）与真实 Agent 行为验收证据（GATE-12）尚待补齐。详见 [CHANGELOG.md](CHANGELOG.md) 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
 
 ## 许可证
 

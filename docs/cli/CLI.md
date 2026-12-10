@@ -56,7 +56,7 @@
 | `vcf doctor` / `vcf status` | `--json` | 不可用 | ✅ M1 |
 | `vcf config get\|set\|validate` | `--key --value` | 仅手改文件 | ✅ M1 |
 | `vcf scan` | `--full --incremental` | 不可用 | ✅ M2 |
-| `vcf task new\|show\|list\|transition\|checkpoint\|handoff\|resume\|board\|archive` | `--id --level --to --reason` | 不可用 | ✅ M3 |
+| `vcf task new\|show\|list\|transition\|checkpoint\|handoff\|resume\|board\|archive` | `--id --level --to --reason --paths` | 不可用 | ✅ M3 |
 | `vcf lease acquire\|renew\|release` | `--id --minutes` | 不可用 | ✅ M3 |
 | `vcf git status\|start\|preflight\|commit\|push\|sync\|integrate\|recover\|cleanup\|worktree` | `--task --message --target` | 不可用 | ✅ M4 |
 | `vcf guard check` | `--op force-push\|reset-hard\|clean\|delete-branch` | 不可用 | ✅ M4 |
@@ -72,6 +72,7 @@
 - `init`：幂等物化 `.vibecoding/`、合并 AGENTS.md VCF 区块、识别技术栈、初始扫描、生成配置、完整性检查。`--mode b` 生成规则目录供无 CLI 场景；`--git-init` 仅在明确授权下初始化 Git。
 - `task transition`：唯一合法状态变更入口，校验 §7.4 转换表，非法返回 7；写入带 rev 乐观并发。
 - `task checkpoint`：生成检查点并只提交 `owned_paths ∩ 已修改`，禁止 `-A`。
+- `task new|checkpoint --paths`：设置 `owned_paths` 白名单（逗号分隔，支持目录前缀）；提交按逐文件判定，目录内敏感文件不会被整目录 add 带入。
 - `git push`：失败保留本地 commit，返回 4；不 force push。
 - `git integrate`：冲突生成报告并返回 5，保留原分支，安全终止未完成 merge。
 - `guard check`：对危险操作做硬阻断裁决，安全底线不可被配置放宽。

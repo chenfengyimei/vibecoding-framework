@@ -86,6 +86,12 @@ func Docs(root string) Report {
 	vcf := workspace.Root(root)
 	dirs := []string{"", "core", "adapters", "templates", "schemas", "toolchains", "config", "project", "state", "runtime", "bin"}
 	for _, d := range dirs {
+		// bin/ 是可选本地 CLI 目录，模式 B 规则包不含它。
+		if d == "bin" {
+			if _, err := os.Stat(filepath.Join(vcf, d)); err != nil {
+				continue
+			}
+		}
 		p := filepath.Join(vcf, d, "README.md")
 		name := "docs." + path.Join(d, "README.md")
 		data, err := os.ReadFile(p)
