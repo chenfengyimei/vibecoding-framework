@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- M7：统一验证引擎（validation）config/task/docs/repo/all；升级与回滚（update）MANIFEST 基线 + SHA-256 分类 + 备份保留三次 + 冲突报告与 `.new` + 失败返回备份 ID；项目现场验收（acceptance）smoke/git/tasks/upgrade 自动判定与 behavior 人工项分离、`--record` 证据落盘；`vcf validate`/`vcf update`/`vcf acceptance`；模式 B 自检清单规则；U01–U07 通过。
 - M6：多 Agent 协作（collaboration）Git common dir 共享锁、claim/release、路径不相交检查、同文件冲突检测、Integrator 门禁（依赖/审核/落后/未提交）；`vcf collab`；M01–M07 通过。
 - M5：智能测试治理 L0–L4 决策、影响分析、候选命令选择（toolchain 驱动）、sha256 缓存键复用与失效、证据落盘、失败不重复用；`vcf test plan|run|evidence|invalidate`；T01–T12 通过。
 - M4：Git 治理（gitgov）start/preflight/commit/push/sync/integrate/recover/cleanup/worktree；权限矩阵 guard、journal、冲突报告；只提交归属路径、排除敏感文件、push 失败保留本地；`vcf git`/`vcf guard`；集成验收 G01–G12 通过。

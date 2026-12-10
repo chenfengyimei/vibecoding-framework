@@ -86,9 +86,9 @@ func TestSelfPath(t *testing.T) {
 	}
 }
 
-func TestValidateDocsDeferred(t *testing.T) {
-	_, code := runJSON(t, "validate", "docs", "--json")
-	if code != 3 {
-		t.Fatalf("validate docs should be deferred (3), got %d", code)
+func TestValidateUnknownTarget(t *testing.T) {
+	_, code := runJSON(t, "validate", "nope", "--json")
+	if code != ExitUsage {
+		t.Fatalf("unknown validate target should be usage error (2), got %d", code)
 	}
 }

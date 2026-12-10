@@ -62,9 +62,9 @@
 | `vcf guard check` | `--op force-push\|reset-hard\|clean\|delete-branch` | 不可用 | ✅ M4 |
 | `vcf test plan\|run\|evidence\|invalidate` | `--task --level --scope` | 不可用 | ✅ M5 |
 | `vcf collab claim\|release\|check\|integrator` | `--task --holder --tasks --target` | 不可用 | ✅ M6 |
-| `vcf validate` | `config\|task\|docs\|repo\|all` | 仅人工 | ✅ M1(config) / 🚧 M7 |
-| `vcf update check\|apply\|rollback` | `--backup-id --source` | `--source` 手工比对 | 🚧 M7 |
-| `vcf acceptance` | `--suite smoke\|git\|tasks\|upgrade\|behavior\|all --record` | 不可用 | 🚧 M7/M8 |
+| `vcf validate` | `config\|task\|docs\|repo\|all` | 仅人工 | ✅ M7 |
+| `vcf update check\|apply\|rollback` | `--backup-id --source` | `--source` 手工比对 | ✅ M7 |
+| `vcf acceptance` | `--suite smoke\|git\|tasks\|upgrade\|behavior\|all --record` | 不可用 | ✅ M7 |
 | `vcf self path\|install-local` | `--json` | 不可用 | ✅ M1 |
 
 ## 命令语义要点
@@ -77,12 +77,13 @@
 - `guard check`：对危险操作做硬阻断裁决，安全底线不可被配置放宽。
 - `test plan`：按 toolchains 与 TEST_MAP 计算 L0–L4 与命令，不内置假设统一命令。
 - `test run`：执行项目声明的命令，落证据与缓存键；默认禁止 L4 全量。
-- `update apply`：下载 → SHA-256 校验 → 备份（三次）→ 原子替换 framework-owned → 重写 MANIFEST → validate；双方修改保留原文件并生成冲突报告与 `.new`。
-- `update rollback`：只恢复 framework-owned，不碰项目数据。
-- `validate docs`：检查目录 README 八要素与架构文档一致性。
-- `acceptance`：所有套件在临时仓库执行，不触碰用户真实项目；`--record` 采集行为验收证据包。
+- `update check`：比对当前 MANIFEST 基线与 `--source` 目录，分类 added/updated/kept/conflicts，不写入。
+- `update apply`：备份（保留三次）→ SHA-256 分类 → 原子替换 framework-owned → 重写 MANIFEST → validate；双方修改保留原文件并生成冲突报告与 `.new`，返回 5；中途失败返回备份 ID 供回滚。`--source` 为含 MANIFEST.json 的本地目录（规则包解压结果）；Release 下载在 M8 交付。
+- `update rollback`：只恢复 framework-owned 与 MANIFEST，不碰项目数据；缺 `--backup-id` 时列出可用备份。
+- `validate docs`：检查 `.vibecoding/` 各目录 README 八要素齐全。
+- `acceptance`：对当前项目做只读就绪判定（smoke/git/tasks/upgrade），失败返回 9；behavior 套件输出 B01–B06 人工判定项，不计入自动化结论；`--record` 把 JSON 与 Markdown 证据写入 `.vibecoding/state/reports/acceptance/<时间戳>/`。里程碑用例 A/G/T/L/M/U 由 `go test` 断言。
 - `self install-local`：复制当前平台二进制到 `.vibecoding/bin/` 并提示 gitignore；默认不写入、不提交。
 
 ## 模式 B 降级声明
 
-无 CLI 时，Agent 按规则手工维护 task.json 与 Git，放弃：原子写、文件锁与租约、状态机强制、Git 权限阻断、测试缓存复用、MANIFEST 校验、升级冲突检测与回滚。安装 CLI 后 `vcf init --mode a` 可升级为混合运行，task.json 保持同一 schema，不迁移。
+无 CLI 时，Agent 按规则手工维护 task.json 与 Git，放弃：原子写、文件锁与租约、状态机强制、Git 权限阻断、测试缓存复用、MANIFEST 校验、升级冲突检测与回滚。逐项自检清单见 `.vibecoding/core/MODE_B_CHECKLIST.md`。安装 CLI 后 `vcf init --mode a` 可升级为混合运行，task.json 保持同一 schema，不迁移。

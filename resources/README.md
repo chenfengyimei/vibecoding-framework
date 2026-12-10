@@ -14,7 +14,7 @@ resources/
 ├─ embed.go         embed.FS 声明（core adapters templates schemas toolchains config entrypoints）
 ├─ README.md        本导航（八要素）
 ├─ config/          default.json（框架默认配置，安全底线为 false）
-├─ core/            15 个核心规则 + README（九大系统，统一九节）
+├─ core/            15 个核心规则 + 模式 B 清单 + README（九大系统，统一九节）
 ├─ adapters/        codex/ dsh/ claude-code/ generic/（INSTRUCTIONS.md + capabilities.json）+ README
 ├─ templates/       10 个文档模板 + README（统一占位字段）
 ├─ schemas/         8 个 JSON Schema（draft-07）+ README

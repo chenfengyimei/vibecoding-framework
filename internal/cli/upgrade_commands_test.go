@@ -1,0 +1,112 @@
+package cli
+
+import (
+	"bytes"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/chenfengyimei/vibecoding-framework/resources"
+)
+
+// runReal 用真实嵌入资源执行命令，覆盖 M7 正路径。
+func runReal(t *testing.T, args ...string) (Result, int) {
+	t.Helper()
+	SetResources(resources.FS)
+	var out, errOut bytes.Buffer
+	code := run(args, &out, &errOut)
+	var r Result
+	if err := json.Unmarshal(out.Bytes(), &r); err != nil {
+		t.Fatalf("invalid JSON (code=%d): %v\n%s\nstderr=%s", code, err, out.String(), errOut.String())
+	}
+	return r, code
+}
+
+func realProject(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	if _, code := runReal(t, "init", "--project", root, "--git-init", "--json"); code != ExitOK {
+		t.Fatalf("init failed: %d", code)
+	}
+	return root
+}
+
+func TestValidateAllTargets(t *testing.T) {
+	root := realProject(t)
+	for _, target := range []string{"config", "task", "docs", "repo", "all"} {
+		r, code := runReal(t, "validate", target, "--project", root, "--json")
+		if code != ExitOK || !r.OK {
+			t.Fatalf("validate %s failed: %+v", target, r)
+		}
+	}
+}
+
+func TestUpdateUsageErrors(t *testing.T) {
+	root := realProject(t)
+	if _, code := runReal(t, "update", "--project", root, "--json"); code != ExitUsage {
+		t.Fatalf("bare update should be usage error, got %d", code)
+	}
+	if _, code := runReal(t, "update", "check", "--project", root, "--json"); code != ExitUsage {
+		t.Fatalf("check without --source should be usage error, got %d", code)
+	}
+	r, code := runReal(t, "update", "rollback", "--project", root, "--json")
+	if code != ExitUsage || r.Details["available"] == nil {
+		t.Fatalf("rollback without --backup-id should list backups: %+v", r)
+	}
+}
+
+func TestUpdateApplyAndRollback(t *testing.T) {
+	root := realProject(t)
+	source := filepath.Join(t.TempDir(), ".vibecoding")
+	if _, code := runReal(t, "init", "--project", filepath.Dir(source), "--json"); code != ExitOK {
+		t.Fatalf("source init failed: %d", code)
+	}
+	rule := filepath.Join(source, "core", "PRINCIPLES.md")
+	data, err := os.ReadFile(rule)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(rule, append(data, []byte("\n<!-- v2 -->\n")...), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	r, code := runReal(t, "update", "apply", "--source", source, "--project", root, "--json")
+	if code != ExitOK || !r.OK {
+		t.Fatalf("apply failed: %+v", r)
+	}
+	backup, _ := r.Details["backup_id"].(string)
+	if backup == "" {
+		t.Fatal("apply did not report backup id")
+	}
+	local := filepath.Join(root, ".vibecoding", "core", "PRINCIPLES.md")
+	upgraded, _ := os.ReadFile(local)
+	if !bytes.Contains(upgraded, []byte("v2")) {
+		t.Fatal("framework rule not upgraded")
+	}
+
+	if _, code := runReal(t, "update", "rollback", "--backup-id", backup, "--project", root, "--json"); code != ExitOK {
+		t.Fatalf("rollback failed: %d", code)
+	}
+	restored, _ := os.ReadFile(local)
+	if bytes.Contains(restored, []byte("v2")) {
+		t.Fatal("rollback did not restore framework rule")
+	}
+}
+
+func TestAcceptanceSuites(t *testing.T) {
+	root := realProject(t)
+	r, code := runReal(t, "acceptance", "--suite", "all", "--record", "--project", root, "--json")
+	if code != ExitOK || !r.OK {
+		t.Fatalf("acceptance all failed: %+v", r)
+	}
+	if r.Details["manual_pending"] != float64(6) {
+		t.Fatalf("expected 6 manual behavior cases, got %v", r.Details["manual_pending"])
+	}
+	if r.Details["evidence_dir"] == "" {
+		t.Fatal("--record did not report evidence dir")
+	}
+	if _, code := runReal(t, "acceptance", "--suite", "nope", "--project", root, "--json"); code != ExitUsage {
+		t.Fatalf("unknown suite should be usage error, got %d", code)
+	}
+}

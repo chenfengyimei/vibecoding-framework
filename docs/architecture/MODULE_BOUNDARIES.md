@@ -21,9 +21,10 @@
 | checkpoint | 检查点与恢复 | 依赖 task/git/platform |
 | persistence | JSON 存储、schema、rev 乐观并发 | 唯一持久化原语 |
 | update | 升级、回滚、MANIFEST、冲突报告 | 只处理 framework-owned |
-| validation | 统一验证引擎 | 被 cli/quality 调用 |
+| validation | 跨系统聚合：config/task/docs/repo 验证 | 只读判定，可依赖系统包 |
+| acceptance | 跨系统聚合：项目现场验收与证据采集 | 只读判定 + 证据落盘，行为项人工判定 |
 | platform | OS 适配、文件锁、原子写 | 无业务依赖 |
 
 ## 依赖方向
 
-cli → 各系统包 → 支撑包（persistence/platform/security/validation）。支撑包不反向依赖系统包。git 是唯一 Git 出口；task 是唯一 task.json 写入口；persistence 是唯一持久化原语。
+cli → 各系统包 → 支撑包（persistence/platform/security）。支撑包不反向依赖系统包。validation/acceptance/quality 是跨系统聚合层，允许向下依赖系统包做只读判定，不得被系统包反向依赖。git 是唯一 Git 出口；task 是唯一 task.json 写入口；persistence 是唯一持久化原语。

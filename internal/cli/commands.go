@@ -3,7 +3,6 @@ package cli
 import (
 	"encoding/json"
 	"flag"
-	"fmt"
 	"io"
 	"io/fs"
 	"os"
@@ -167,25 +166,6 @@ func cmdConfig(opts options, args []string, stdout, stderr io.Writer) int {
 		return emit(stdout, stderr, opts, Result{OK: true, Command: "config", Details: map[string]any{"valid": true, "warnings": warnings}}, ExitOK)
 	default:
 		return emit(stdout, stderr, opts, Result{Command: "config", ErrorCode: ExitUsage, Message: "unknown subcommand: " + sub}, ExitUsage)
-	}
-}
-
-func cmdValidate(opts options, args []string, stdout, stderr io.Writer) int {
-	sub := "all"
-	if len(args) > 0 {
-		sub = args[0]
-	}
-	switch sub {
-	case "config":
-		return cmdConfig(opts, []string{"validate"}, stdout, stderr)
-	case "docs", "repo", "task", "all":
-		return emit(stdout, stderr, opts, Result{
-			Command: "validate", ErrorCode: 3,
-			Message:    fmt.Sprintf("validate %s 将在后续里程碑交付（M1 仅支持 config）", sub),
-			NextAction: "Use 'vcf validate config' for now.",
-		}, 3)
-	default:
-		return emit(stdout, stderr, opts, Result{Command: "validate", ErrorCode: ExitUsage, Message: "unknown target: " + sub}, ExitUsage)
 	}
 }
 

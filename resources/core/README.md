@@ -27,7 +27,8 @@ core/
 ├─ TOOL_EFFICIENCY.md         S08 工具与资源效率
 ├─ CONTEXT_MANAGEMENT.md      上下文管理
 ├─ SECURITY.md                安全底线
-└─ QUALITY_ASSURANCE.md       S09 质量与验收
+├─ QUALITY_ASSURANCE.md       S09 质量与验收
+└─ MODE_B_CHECKLIST.md        模式 B 自检清单与放弃项
 ```
 
 ## Entry Points

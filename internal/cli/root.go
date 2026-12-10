@@ -102,6 +102,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdConfig(opts, rest[1:], stdout, stderr)
 	case "validate":
 		return cmdValidate(opts, rest[1:], stdout, stderr)
+	case "update":
+		return cmdUpdate(opts, rest[1:], stdout, stderr)
+	case "acceptance":
+		return cmdAcceptance(opts, rest[1:], stdout, stderr)
 	case "self":
 		return cmdSelf(opts, rest[1:], stdout, stderr)
 	default:
@@ -185,7 +189,7 @@ func printHelp(w io.Writer, jsonOut bool) {
 			OK:      true,
 			Command: "help",
 			Details: map[string]any{
-				"commands": []string{"version", "help", "init", "doctor", "status", "scan", "task", "lease", "git", "guard", "test", "collab", "config", "validate", "self"},
+				"commands": []string{"version", "help", "init", "doctor", "status", "scan", "task", "lease", "git", "guard", "test", "collab", "config", "validate", "update", "acceptance", "self"},
 				"flags":    []string{"--json", "--project", "--timeout", "--no-color", "--yes"},
 			},
 		})
@@ -210,7 +214,9 @@ Commands:
   test      plan|run|evidence|invalidate 测试治理（--task --level --command）
   collab    claim|release|check|integrator 多 Agent 协作
   config    get|set|validate 配置（--key --value）
-  validate  config|docs|repo|task|all（M1 仅 config）
+  validate  config|docs|repo|task|all 统一验证引擎
+  update    check|apply|rollback 框架升级与回滚（--source --backup-id）
+  acceptance --suite smoke|git|tasks|upgrade|behavior|all [--record] 自动化验收
   self      path|install-local 本地二进制管理
 
 Global flags:
