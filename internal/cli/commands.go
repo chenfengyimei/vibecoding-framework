@@ -2,6 +2,7 @@ package cli
 
 import (
 	"encoding/json"
+	"errors"
 	"flag"
 	"io"
 	"io/fs"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/chenfengyimei/vibecoding-framework/internal/bootstrap"
 	"github.com/chenfengyimei/vibecoding-framework/internal/config"
+	"github.com/chenfengyimei/vibecoding-framework/internal/git"
 	"github.com/chenfengyimei/vibecoding-framework/internal/intelligence"
 	"github.com/chenfengyimei/vibecoding-framework/internal/platform"
 	"github.com/chenfengyimei/vibecoding-framework/internal/workspace"
@@ -46,10 +48,11 @@ func toMap(v any) map[string]any {
 }
 
 func classify(err error) int {
+	if errors.Is(err, git.ErrGit) {
+		return 4
+	}
 	msg := strings.ToLower(err.Error())
 	switch {
-	case strings.Contains(msg, "git"):
-		return 4
 	case strings.Contains(msg, "schema"), strings.Contains(msg, "config"), strings.Contains(msg, "parse"):
 		return ExitUsage
 	default:

@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/chenfengyimei/vibecoding-framework/internal/platform"
+	"github.com/chenfengyimei/vibecoding-framework/internal/version"
 )
 
 // DirName 是用户项目内的框架目录名。
@@ -57,7 +58,7 @@ func Materialize(fsys fs.FS, projectRoot string, opts Options) (*Manifest, error
 		opts.Mode = "a"
 	}
 	if opts.RulesVersion == "" {
-		opts.RulesVersion = "1.0.0"
+		opts.RulesVersion = version.Rules
 	}
 	root := Root(projectRoot)
 	if err := platform.EnsureDir(root, 0o755); err != nil {

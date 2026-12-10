@@ -6,6 +6,20 @@
 
 暂无未发布变更。
 
+## [1.0.1] - 2026-12-11
+
+退出码契约修复。CLI 与规则版本均为 `1.0.1`，状态 schema 仍为 `1`；规则内容与 1.0.0 相同，无迁移。
+
+### Fixed
+- **退出码随项目路径漂移**：`classify` 对错误文本搜 `"git"` 判定 Git 失败，导致位于任何含 `git` 字样目录下的项目（如 `D:\github\myproj`）把纯文件系统前置条件错误报成 `4`（Git 操作失败）而非 `3`。改为按错误来源判定：`internal/git` 的子进程错误统一包装 `git.ErrGit`，分类用 `errors.Is`。`gitgov`/`guard` 的冲突（5）与权限阻断（6）优先级不变。
+- **非法 `--repo`/`--release` 取值返回 3 而非 2**：这是用法错误，Agent 应改参数而不是重试。新增 `update.ErrInvalidArgument` 哨兵，CLI 映射为 `2`。
+
+### Added
+- `internal/version`：CLI 与规则版本号的唯一来源。此前 `internal/cli`、`internal/bootstrap`、`internal/workspace` 各硬编码一份，发版易漂移；新增测试断言 `VERSION` 文件与两个常量相等。
+
+### Notes
+- 1.0.0 的 `--repo`/路径相关退出码不符合 docs/cli/CLI.md 契约，建议升级到 1.0.1。其余命令面、目录布局、状态 schema 与 1.0.0 完全一致。
+
 ## [1.0.0] - 2026-12-10
 
 V1.0 首个正式版。CLI 与规则版本均为 `1.0.0`，状态 schema 为 `1`。M0–M8 全部内容随本版发布。

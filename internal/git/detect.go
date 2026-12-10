@@ -3,11 +3,16 @@ package git
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os/exec"
 	"strings"
 	"time"
 )
+
+// ErrGit 标记错误源自 Git 子进程。退出码分类必须据此判定，不能对错误文本搜 "git"：
+// 项目路径含 "git"（如 github/）会把纯文件系统错误误判为 Git 失败。
+var ErrGit = errors.New("git operation failed")
 
 // defaultTimeout 是常规 Git 命令超时，可由 CLI 的 --timeout 覆盖。
 var defaultTimeout = 60 * time.Second
@@ -36,10 +41,10 @@ func run(dir string, timeout time.Duration, args ...string) (string, error) {
 	out, err := cmd.CombinedOutput()
 	text := strings.TrimSpace(string(out))
 	if ctx.Err() == context.DeadlineExceeded {
-		return text, fmt.Errorf("git %s timed out", strings.Join(args, " "))
+		return text, fmt.Errorf("%w: git %s timed out", ErrGit, strings.Join(args, " "))
 	}
 	if err != nil {
-		return text, fmt.Errorf("git %s: %w (%s)", strings.Join(args, " "), err, text)
+		return text, fmt.Errorf("%w: git %s: %w (%s)", ErrGit, strings.Join(args, " "), err, text)
 	}
 	return text, nil
 }
@@ -60,10 +65,10 @@ func runRaw(dir string, timeout time.Duration, args ...string) (string, error) {
 	)
 	out, err := cmd.Output()
 	if ctx.Err() == context.DeadlineExceeded {
-		return string(out), fmt.Errorf("git %s timed out", strings.Join(args, " "))
+		return string(out), fmt.Errorf("%w: git %s timed out", ErrGit, strings.Join(args, " "))
 	}
 	if err != nil {
-		return string(out), fmt.Errorf("git %s: %w", strings.Join(args, " "), err)
+		return string(out), fmt.Errorf("%w: git %s: %w", ErrGit, strings.Join(args, " "), err)
 	}
 	return string(out), nil
 }

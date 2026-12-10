@@ -11,11 +11,12 @@ import (
 	"time"
 
 	"github.com/chenfengyimei/vibecoding-framework/internal/git"
+	"github.com/chenfengyimei/vibecoding-framework/internal/version"
 )
 
 const (
-	CLIVersion   = "1.0.0"
-	RulesVersion = "1.0.0"
+	CLIVersion   = version.CLI
+	RulesVersion = version.Rules
 )
 
 const (

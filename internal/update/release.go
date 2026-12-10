@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -18,6 +19,9 @@ import (
 
 // DefaultRepo 是框架发布仓库。
 const DefaultRepo = "chenfengyimei/vibecoding-framework"
+
+// ErrInvalidArgument 标记 --repo/--release 取值非法：属用法错误（退出码 2），不是前置条件失败。
+var ErrInvalidArgument = errors.New("invalid argument")
 
 var (
 	repoPattern = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
@@ -40,10 +44,10 @@ type releaseInfo struct {
 // 调用方负责执行 cleanup。tag 为 "latest" 时取最新 Release。
 func FetchRelease(repo, tag string, timeout time.Duration) (string, func(), error) {
 	if !repoPattern.MatchString(repo) {
-		return "", nil, fmt.Errorf("invalid repo: %s", repo)
+		return "", nil, fmt.Errorf("%w: repo %q", ErrInvalidArgument, repo)
 	}
 	if tag != "latest" && !tagPattern.MatchString(tag) {
-		return "", nil, fmt.Errorf("invalid tag: %s", tag)
+		return "", nil, fmt.Errorf("%w: tag %q", ErrInvalidArgument, tag)
 	}
 	if timeout <= 0 {
 		timeout = 60 * time.Second

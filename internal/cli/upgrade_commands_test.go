@@ -111,8 +111,33 @@ func TestUpdateReleaseUsage(t *testing.T) {
 	if _, code := runReal(t, "update", "check", "--source", "x", "--release", "latest", "--project", root, "--json"); code != ExitUsage {
 		t.Fatalf("--source and --release must be mutually exclusive, got %d", code)
 	}
-	if _, code := runReal(t, "update", "check", "--release", "bad tag", "--project", root, "--json"); code == ExitOK {
-		t.Fatal("invalid tag must not succeed")
+	// 非法 tag/repo 是用法错误（2），不是前置条件失败（3）：Agent 据此改参数而非重试。
+	for _, args := range [][]string{
+		{"--release", "bad tag"},
+		{"--release", "v1.0.0/../x"},
+		{"--release", "latest", "--repo", "bad format"},
+		{"--release", "latest", "--repo", "a/b/c"},
+	} {
+		full := append([]string{"update", "check"}, args...)
+		full = append(full, "--project", root, "--json")
+		if _, code := runReal(t, full...); code != ExitUsage {
+			t.Errorf("%v should be usage error (2), got %d", args, code)
+		}
+	}
+}
+
+// 退出码不得随项目路径文本漂移：路径含 "git"（如 github/）曾把文件系统前置条件错误误判为 Git 失败。
+func TestExitCodeIndependentOfProjectPath(t *testing.T) {
+	base := t.TempDir()
+	for _, name := range []string{"github", "plain"} {
+		root := filepath.Join(base, name, "proj")
+		if err := os.MkdirAll(root, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		_, code := runReal(t, "update", "check", "--source", filepath.Join(base, "absent"), "--project", root, "--json")
+		if code != 3 {
+			t.Errorf("path %q: uninitialized project must be precondition (3), got %d", name, code)
+		}
 	}
 }
 

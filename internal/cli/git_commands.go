@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"flag"
 	"io"
 	"strings"
@@ -17,7 +18,9 @@ func gitErrCode(err error) int {
 		return 5
 	case strings.Contains(msg, "blocked"), strings.Contains(msg, "forbidden"):
 		return 6
-	case strings.Contains(msg, "git"), strings.Contains(msg, "push"), strings.Contains(msg, "merge"), strings.Contains(msg, "remote"), strings.Contains(msg, "branch"):
+	case errors.Is(err, git.ErrGit):
+		return 4
+	case strings.Contains(msg, "push"), strings.Contains(msg, "merge"), strings.Contains(msg, "remote"), strings.Contains(msg, "branch"):
 		return 4
 	default:
 		return classify(err)

@@ -24,7 +24,8 @@
 | validation | 跨系统聚合：config/task/docs/repo 验证 | 只读判定，可依赖系统包 |
 | acceptance | 跨系统聚合：项目现场验收与证据采集 | 只读判定 + 证据落盘，行为项人工判定 |
 | platform | OS 适配、文件锁、原子写 | 无业务依赖 |
+| version | CLI/规则版本号常量 | 无依赖；与仓库 VERSION 一致性由测试守住 |
 
 ## 依赖方向
 
-cli → 各系统包 → 支撑包（persistence/platform/security）。支撑包不反向依赖系统包。validation/acceptance/quality 是跨系统聚合层，允许向下依赖系统包做只读判定，不得被系统包反向依赖。git 是唯一 Git 出口；task 是唯一 task.json 写入口；persistence 是唯一持久化原语。
+cli → 各系统包 → 支撑包（persistence/platform/security/version）。支撑包不反向依赖系统包。validation/acceptance/quality 是跨系统聚合层，允许向下依赖系统包做只读判定，不得被系统包反向依赖。git 是唯一 Git 出口；task 是唯一 task.json 写入口；persistence 是唯一持久化原语；version 是版本号唯一来源。

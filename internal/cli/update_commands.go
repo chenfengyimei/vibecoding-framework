@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"flag"
 	"io"
 	"time"
@@ -52,6 +53,9 @@ func cmdUpdate(opts options, args []string, stdout, stderr io.Writer) int {
 		if err != nil {
 			if cleanup != nil {
 				cleanup()
+			}
+			if errors.Is(err, update.ErrInvalidArgument) {
+				return emit(stdout, stderr, opts, Result{Command: "update", ErrorCode: ExitUsage, Message: err.Error()}, ExitUsage)
 			}
 			return fail(stdout, stderr, opts, "update", err)
 		}

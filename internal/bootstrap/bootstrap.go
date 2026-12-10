@@ -12,6 +12,7 @@ import (
 	"github.com/chenfengyimei/vibecoding-framework/internal/git"
 	"github.com/chenfengyimei/vibecoding-framework/internal/intelligence"
 	"github.com/chenfengyimei/vibecoding-framework/internal/platform"
+	"github.com/chenfengyimei/vibecoding-framework/internal/version"
 	"github.com/chenfengyimei/vibecoding-framework/internal/workspace"
 )
 
@@ -46,7 +47,7 @@ func Init(fsys fs.FS, projectRoot string, opts InitOptions) (InitResult, error) 
 		opts.Mode = "a"
 	}
 	if opts.RulesVersion == "" {
-		opts.RulesVersion = "1.0.0"
+		opts.RulesVersion = version.Rules
 	}
 	res := InitResult{ProjectRoot: root, Mode: opts.Mode, RulesVersion: opts.RulesVersion}
 
