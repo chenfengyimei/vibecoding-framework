@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- M6：多 Agent 协作（collaboration）Git common dir 共享锁、claim/release、路径不相交检查、同文件冲突检测、Integrator 门禁（依赖/审核/落后/未提交）；`vcf collab`；M01–M07 通过。
 - M5：智能测试治理 L0–L4 决策、影响分析、候选命令选择（toolchain 驱动）、sha256 缓存键复用与失效、证据落盘、失败不重复用；`vcf test plan|run|evidence|invalidate`；T01–T12 通过。
 - M4：Git 治理（gitgov）start/preflight/commit/push/sync/integrate/recover/cleanup/worktree；权限矩阵 guard、journal、冲突报告；只提交归属路径、排除敏感文件、push 失败保留本地；`vcf git`/`vcf guard`；集成验收 G01–G12 通过。
 - M3：task.json 权威状态、13 状态机与转换表、rev 乐观并发与文件锁、租约、检查点、交接、恢复、看板、归档；`vcf task`/`vcf lease` 命令；集成验收 L01–L10 通过。

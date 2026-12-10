@@ -96,3 +96,8 @@ func IsDirty(dir string) (bool, error) {
 	}
 	return strings.TrimSpace(out) != "", nil
 }
+
+// CommonDir 返回 Git common directory（worktree 共享锁位置）。
+func CommonDir(dir string) (string, error) {
+	return run(dir, defaultTimeout, "rev-parse", "--git-common-dir")
+}

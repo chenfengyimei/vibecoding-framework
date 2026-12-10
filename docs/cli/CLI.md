@@ -61,6 +61,7 @@
 | `vcf git status\|start\|preflight\|commit\|push\|sync\|integrate\|recover\|cleanup\|worktree` | `--task --message --target` | 不可用 | ✅ M4 |
 | `vcf guard check` | `--op force-push\|reset-hard\|clean\|delete-branch` | 不可用 | ✅ M4 |
 | `vcf test plan\|run\|evidence\|invalidate` | `--task --level --scope` | 不可用 | ✅ M5 |
+| `vcf collab claim\|release\|check\|integrator` | `--task --holder --tasks --target` | 不可用 | ✅ M6 |
 | `vcf validate` | `config\|task\|docs\|repo\|all` | 仅人工 | ✅ M1(config) / 🚧 M7 |
 | `vcf update check\|apply\|rollback` | `--backup-id --source` | `--source` 手工比对 | 🚧 M7 |
 | `vcf acceptance` | `--suite smoke\|git\|tasks\|upgrade\|behavior\|all --record` | 不可用 | 🚧 M7/M8 |

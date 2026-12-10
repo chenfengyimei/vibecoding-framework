@@ -96,6 +96,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdGuard(opts, rest[1:], stdout, stderr)
 	case "test":
 		return cmdTest(opts, rest[1:], stdout, stderr)
+	case "collab":
+		return cmdCollab(opts, rest[1:], stdout, stderr)
 	case "config":
 		return cmdConfig(opts, rest[1:], stdout, stderr)
 	case "validate":
@@ -183,7 +185,7 @@ func printHelp(w io.Writer, jsonOut bool) {
 			OK:      true,
 			Command: "help",
 			Details: map[string]any{
-				"commands": []string{"version", "help", "init", "doctor", "status", "scan", "task", "lease", "git", "guard", "test", "config", "validate", "self"},
+				"commands": []string{"version", "help", "init", "doctor", "status", "scan", "task", "lease", "git", "guard", "test", "collab", "config", "validate", "self"},
 				"flags":    []string{"--json", "--project", "--timeout", "--no-color", "--yes"},
 			},
 		})
@@ -206,6 +208,7 @@ Commands:
   git       status|start|preflight|commit|push|sync|integrate|recover|cleanup|worktree
   guard     check --op 危险操作权限裁决
   test      plan|run|evidence|invalidate 测试治理（--task --level --command）
+  collab    claim|release|check|integrator 多 Agent 协作
   config    get|set|validate 配置（--key --value）
   validate  config|docs|repo|task|all（M1 仅 config）
   self      path|install-local 本地二进制管理
