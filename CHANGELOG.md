@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- 行为验收 B01–B06 已执行：固定 fixture `tests/fixtures/behavior-go`、固定 setup 变异、逐例十节取证报告 `docs/release/evidence/`；六项判定要点均有证据，最终裁定待所有者。
 - M8：发布流水线 `release.yml`（tag 与 VERSION 一致性校验、六目标构建、规则包、SHA256SUMS、干净容器无运行时验证、GitHub Release）；`scripts/packrules` 生成模式 B 规则包（不含 bin/，附 AGENTS 区块模板）；`docs/release/` 安装说明、GATE-01..12 判定矩阵、B01–B06 行为取证套件；`tests/e2e` 真实二进制全生命周期自举验证；`tests/compatibility` P01–P05；L09 恢复不重复已完成项。
 - M8：`vcf task new|checkpoint --paths` 设置 owned_paths 白名单（此前无法通过 CLI 设置）。
 - M7：统一验证引擎（validation）config/task/docs/repo/all；升级与回滚（update）MANIFEST 基线 + SHA-256 分类 + 备份保留三次 + 冲突报告与 `.new` + 失败返回备份 ID；项目现场验收（acceptance）smoke/git/tasks/upgrade 自动判定与 behavior 人工项分离、`--record` 证据落盘；`vcf validate`/`vcf update`/`vcf acceptance`；模式 B 自检清单规则；U01–U07 通过。
@@ -24,6 +25,10 @@
 - M0：三平台 CI 工作流（windows / ubuntu / macos amd64+arm64）与六目标交叉编译校验。
 
 ### Fixed
+- CI Windows 暴露：源码检出即被转成 CRLF，`embed.FS` 嵌入 CRLF，各平台构建产出的 MANIFEST 哈希不一致；新增仓库根 `.gitattributes`（`eol=lf`）并在物化时把 `.md/.json/.txt` 归一为 LF 后再写入与计算哈希。
+- CI ubuntu/windows 暴露：兼容性测试只给子进程设置 git 身份，而 gitgov 在进程内调用 git；改用 `t.Setenv`，全量在 `GIT_CONFIG_GLOBAL/SYSTEM=/dev/null` 下通过。
+- 集成前置条件失败时泄漏 journal，误报可恢复状态（acceptance GT04）；journal 改为前置检查之后写入，checkout 失败即清除。
+- 集成/门禁的脏判定语义定稿：已跟踪的项目源码改动阻断（会被 checkout 覆盖），未跟踪文件不阻断也不提交，`AGENTS.md` 共同管理不计入。
 - 行为验收 B01–B03 暴露：`monorepo` 仅凭单个 `go.mod` 即命中，单模块项目被误判并混入 pnpm/turbo/nx/cargo 测试命令；toolchain detect 新增 `min_matches`，monorepo 设为 2。
 - 行为验收 B01 暴露：CLI 变更清单沿用被 TrimSpace 破坏的 porcelain 首行，路径首字符被截断（`docs/` → `ocs/`）；改用逐文件清单，并排除 `.vibecoding/` 以免框架自身文件抬高测试等级。
 - 行为验收 B03 暴露：`acceptance_criteria`、`completed_items`、`remaining_items`、`current_phase`、`test_level` 只读不写，长程进度无法记录；新增 `task.Update` 与 `--criteria/--completed/--remaining/--phase/--test-level`。

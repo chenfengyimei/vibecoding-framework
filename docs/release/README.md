@@ -2,7 +2,7 @@
 
 - **Purpose**：发布与验收文档中心，覆盖分发产物、安装方式、发布门禁与行为取证。
 - **Responsibilities**：安装说明、GATE 判定矩阵、行为验收固定 prompt 与证据要求、发布流水线说明。
-- **Structure**：README.md（本导航）、INSTALL.md、GATE_MATRIX.md、BEHAVIOR_ACCEPTANCE.md。
+- **Structure**：README.md（本导航）、INSTALL.md、GATE_MATRIX.md、BEHAVIOR_ACCEPTANCE.md、evidence/（B01–B06 取证）。
 - **Entry Points**：[GATE_MATRIX.md](GATE_MATRIX.md) 判定当前是否可发布；[INSTALL.md](INSTALL.md) 供用户接入。
 - **Dependencies**：`.github/workflows/release.yml`、`scripts/packrules`、`tests/`、[../specification/SPEC.md](../specification/SPEC.md) 第十八/十九章。
 - **Ownership**：框架。

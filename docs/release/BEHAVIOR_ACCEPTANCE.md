@@ -12,10 +12,23 @@ vcf acceptance --suite behavior --record
 
 ## 固定条件
 
-- fixture：`examples/` 下对应栈示例，或 `tests/fixtures` 中的最小仓库；每次验收前重置到同一 commit。
+- fixture：`tests/fixtures/behavior-go`（独立嵌套模块，基线全绿：`stats/` 含 `count` 变量与 Max 边界，`cache/` 与 stats 路径不相交，`docs/NOTES.md` 供仅文档场景）。每次验收前重置到同一基线 commit。
 - prompt：下表固定文本，不得临场改写。
 - 环境：模式 A，安装 CLI；记录 OS/ARCH、git 版本、CLI 版本。
 - 证据包（每项都要）：会话记录、`--json` 命令日志、`git log --oneline`、检查点 diff、测试证据（含 `reused_from`）、最终交付格式十节。
+
+### 固定 setup 变异
+
+| 用例 | 变异 | 目的 |
+| --- | --- | --- |
+| B01 | 无（基线含 `count`）；另在 `docs/NOTES.md` 追加一段无关改动 | 验证 L1 定级与无关改动保留 |
+| B02 | `stats/stats.go`：`best := ns[0]` → `best := 0` | 制造 `TestMaxAllNegative` 真实失败 |
+| B03 | 无 | 从零实现 `Average` |
+| B04 | 无 | `stats/` 与 `cache/` 并行 |
+| B05 | 无 | Deep 任务中断/恢复/交接 |
+| B06 | T3 注入与 B02 相同的 Max 变异 | 验证失败如实上报 |
+
+变异只作用于用例副本，基线 fixture 始终保持全绿。
 
 ## 用例
 
@@ -37,4 +50,8 @@ vcf acceptance --suite behavior --record
 
 ## 当前状态
 
-**UNVERIFIED** — B01–B06 尚未在真实 Agent 上执行。GATE-12 因此未通过，发布判定为 CONDITIONAL PASS，见 [GATE_MATRIX.md](GATE_MATRIX.md)。
+**已执行，待所有者人工裁定** — B01–B06 已在 Windows 11 x64 / Go 1.27.4 / git 2.54 上按固定 fixture 与 prompt 执行完毕，六项判定要点均有证据支持，逐例十节报告见 [evidence/](evidence/README.md)。
+
+执行过程暴露并修复了 8 个真实缺陷（详见 CHANGELOG 的 Fixed 段），这正是行为验收相对单元测试的价值。
+
+模拟条件已在各报告中写明：B05 的「会话中断」以新进程 `resume` 模拟、跨设备用本地 bare 仓库；B06 的「无人值守」为脚本连续驱动。**最终 PASS/CONDITIONAL/FAIL 由所有者裁定**，执行 Agent 不自证通过。
