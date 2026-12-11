@@ -1,7 +1,7 @@
 {
   "name": "kotlin",
   "detect": {
-    "markers": ["build.gradle.kts", "settings.gradle.kts", "pom.xml"],
+    "markers": ["build.gradle.kts", "settings.gradle.kts"],
     "globs": ["**/*.kt", "**/*.kts"]
   },
   "dirs": {

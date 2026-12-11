@@ -6,7 +6,7 @@ VCF 不要求安装 Go、Python、Node 或任何额外运行时。只需要目�
 
 ### 1. 下载二进制
 
-从 [GitHub Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/latest) 下载对应平台文件，校验 SHA-256 后放入 `PATH`（当前正式版 `v1.0.1`）：
+从 [GitHub Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/latest) 下载对应平台文件，校验 SHA-256 后放入 `PATH`（当前正式版 `v1.1.0`）：
 
 | 平台 | 文件 |
 | --- | --- |

@@ -78,3 +78,23 @@ func TestRepoFailsWithoutGit(t *testing.T) {
 		t.Fatal("non-git project must not pass repo validation")
 	}
 }
+
+// 终局审计目录是 1.1.0 新增的嵌套目录：存在就必须有八要素 README，
+// 不存在（旧版升级且未用过审计）则跳过，不能因此判失败。
+func TestDocsCoversAuditsDirOnlyWhenPresent(t *testing.T) {
+	root := initProject(t)
+	audits := filepath.Join(root, ".vibecoding", "state", "audits")
+	readme := filepath.Join(audits, "README.md")
+	if err := os.Remove(readme); err != nil {
+		t.Fatal(err)
+	}
+	if Docs(root).OK {
+		t.Fatal("state/audits 缺 README 未被发现")
+	}
+	if err := os.RemoveAll(audits); err != nil {
+		t.Fatal(err)
+	}
+	if !Docs(root).OK {
+		t.Fatalf("未使用审计的项目不应因缺目录失败: %+v", Docs(root).Checks)
+	}
+}

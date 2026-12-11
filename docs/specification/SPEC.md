@@ -197,6 +197,8 @@ config、task、checkpoint、manifest、project-index、test-result、handoff、
 
 每个技术栈一个 JSON：识别依据、常见目录、依赖管理、构建命令识别、测试框架识别、静态分析、生成目录排除、测试影响分析方法。纯声明式，不要求安装对应语言；只有实际开发/构建/测试时才需要项目自身工具链。内置：generic、python、javascript、typescript、rust、go、java、kotlin、csharp、cpp、swift、dart、unity、monorepo。
 
+`detect.markers` 只能放**该语言专属**的清单文件。通用构建/包管理文件（`Makefile`、`pom.xml`、`package.json`）不得作为某一语言的标记：marker 命中即判 high confidence，误报会把别族的构建与测试命令灌进项目地图并污染 `test plan` 候选。这类项目的识别交给 `detect.globs` 的源码后缀。
+
 ### 4.6 config/
 
 default.json（框架默认）、project.json（项目覆盖）、local.json（设备本地，不提交）。优先级见第十六章。

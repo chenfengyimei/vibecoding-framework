@@ -147,3 +147,86 @@ func TestMapsPreserveUserContent(t *testing.T) {
 		t.Fatal("duplicate AUTO block")
 	}
 }
+
+// 通用构建/清单文件不是语言专属证据：Makefile 在 Go/Python/Node 仓库里同样常见，
+// pom.xml 属 Maven（Java），package.json 属 npm（JavaScript）。只凭它们判栈会把
+// 别的语言的构建与测试命令灌进项目地图，进而污染 test plan 的候选命令。
+func TestGenericMarkersDoNotImplyOtherStacks(t *testing.T) {
+	cases := []struct {
+		name  string
+		files map[string]string
+		not   string
+		want  string
+	}{
+		{
+			name:  "go with makefile is not cpp",
+			files: map[string]string{"go.mod": "module x\n", "main.go": "package main\n", "Makefile": "all:\n\tgo build\n"},
+			not:   "cpp", want: "go",
+		},
+		{
+			name:  "java maven is not kotlin",
+			files: map[string]string{"pom.xml": "<project/>\n", "src/main/java/App.java": "class App {}\n"},
+			not:   "kotlin", want: "java",
+		},
+		{
+			name:  "plain npm package is not typescript",
+			files: map[string]string{"package.json": `{"name":"x"}`, "index.js": "module.exports={}\n"},
+			not:   "typescript", want: "javascript",
+		},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			idx, _, err := Scan(makeProject(t, c.files), resources.FS, Options{Full: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if hasStack(idx, c.not) {
+				t.Fatalf("%s falsely detected: %+v", c.not, idx.Stack)
+			}
+			if !hasStack(idx, c.want) {
+				t.Fatalf("%s missing: %+v", c.want, idx.Stack)
+			}
+		})
+	}
+}
+
+// 移除通用标记不得丢掉真阳性：这些项目靠自身源码后缀或专属清单仍被识别。
+func TestRealStacksStillDetectedWithoutGenericMarkers(t *testing.T) {
+	cases := []struct {
+		name  string
+		files map[string]string
+		want  string
+	}{
+		{
+			name:  "cpp via makefile and sources",
+			files: map[string]string{"Makefile": "all:\n\tg++ src/main.cpp\n", "src/main.cpp": "int main(){return 0;}\n"},
+			want:  "cpp",
+		},
+		{
+			name:  "kotlin via maven and sources",
+			files: map[string]string{"pom.xml": "<project/>\n", "src/main/kotlin/Main.kt": "fun main(){}\n"},
+			want:  "kotlin",
+		},
+		{
+			name:  "typescript via npm and sources",
+			files: map[string]string{"package.json": `{"name":"x"}`, "src/index.ts": "export const x=1\n"},
+			want:  "typescript",
+		},
+		{
+			name:  "typescript via tsconfig alone",
+			files: map[string]string{"tsconfig.json": "{}"},
+			want:  "typescript",
+		},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			idx, _, err := Scan(makeProject(t, c.files), resources.FS, Options{Full: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !hasStack(idx, c.want) {
+				t.Fatalf("%s not detected: %+v", c.want, idx.Stack)
+			}
+		})
+	}
+}

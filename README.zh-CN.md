@@ -42,9 +42,9 @@ VCF 会创建 `.vibecoding/` 并在 `AGENTS.md` 中维护专属区块。启动 A
 
 ## 状态
 
-V1.0 里程碑 M0–M8 已实现，**当前已发布版本为 v1.0.1**：六平台二进制、模式 B 规则包与 `SHA256SUMS` 见 [Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.1)。规则内容与 1.0.0 相同，无需迁移；但 1.0.1 修的是二进制里的退出码契约，升级须替换可执行文件，不能只跑 `vcf update`。
+里程碑 M0–M9 已实现，**当前已发布版本为 v1.1.0**：六平台二进制、模式 B 规则包与 `SHA256SUMS` 见 [Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.1.0)。状态 schema 仍为 `1`，无数据迁移；但规则内容有变更、新能力在引擎里，升级须 `vcf update` **并**替换可执行文件。
 
-**M9（v1.1.0）已实现，尚未发布。** 它补上了按规格逐项核对实现时发现的三个缺口：配置键可设置会校验却无人读取、安全底线只在 Agent 自愿调用 CLI 时生效、SPEC 要求的 S08 效率报告完全缺失。新增 `vcf hooks`（Git 层强制，已用真实 `git commit` 验证被拦下）、`vcf efficiency`（真实事件计数 + 跨进程并发闸门）、`vcf audit`（终局质量审计，结论由缺陷与证据数据推导，不可声明）。详见 [CHANGELOG.md](CHANGELOG.md) 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
+M9 补上了按规格逐项核对实现时发现的缺口：配置键可设置会校验却无人读取、安全底线只在 Agent 自愿调用 CLI 时生效、SPEC 要求的 S08 效率报告完全缺失。新增 `vcf hooks`（Git 层强制，已用真实 `git commit` 验证被拦下）、`vcf efficiency`（真实事件计数 + 跨进程并发闸门）、`vcf audit`（终局质量审计，结论由缺陷与证据数据推导，不可声明）。详见 [CHANGELOG.md](CHANGELOG.md) 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
 
 ## 仓库导航
 

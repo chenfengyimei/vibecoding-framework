@@ -1,7 +1,7 @@
 {
   "name": "typescript",
   "detect": {
-    "markers": ["tsconfig.json", "package.json"],
+    "markers": ["tsconfig.json"],
     "globs": ["**/*.ts", "**/*.tsx"]
   },
   "dirs": {

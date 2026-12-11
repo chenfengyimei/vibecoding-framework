@@ -164,6 +164,9 @@ func New(root, title, scope string) (*Audit, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := workspace.EnsureAuditsDir(root); err != nil {
+		return nil, err
+	}
 	now := time.Now().UTC().Format(time.RFC3339)
 	a := &Audit{
 		SchemaVersion: persistence.CurrentSchemaVersion,
@@ -232,11 +235,35 @@ func List(root string) ([]string, error) {
 // ValidSeverity 校验等级。
 func ValidSeverity(s string) bool { return s == P0 || s == P1 || s == P2 || s == P3 }
 
-// AddDefect 登记缺陷。
-func (a *Audit) AddDefect(d Defect) error {
+// validateDefect 校验缺陷字段。非法枚举必须在写入时拒绝：Evaluate 把未知等级
+// 归入 P2/P3，若允许写入，改一个字段就能把 P0 降级绕过门禁。
+func validateDefect(d Defect) error {
 	if !ValidSeverity(d.Severity) {
 		return fmt.Errorf("invalid severity %q (want P0/P1/P2/P3)", d.Severity)
 	}
+	switch d.Status {
+	case DefectOpen, DefectFixed, DefectAccepted:
+	default:
+		return fmt.Errorf("invalid status %q (want open/fixed/accepted)", d.Status)
+	}
+	switch d.Regression {
+	case RegressionPass, RegressionFail, RegressionNotRun:
+	default:
+		return fmt.Errorf("invalid regression %q (want pass/fail/not_run)", d.Regression)
+	}
+	if d.Status == DefectAccepted {
+		if d.Severity == P0 || d.Severity == P1 {
+			return fmt.Errorf("%s cannot be risk-accepted; fix it and record a passing regression", d.Severity)
+		}
+		if strings.TrimSpace(d.RiskNote) == "" {
+			return fmt.Errorf("accepting a risk requires a note")
+		}
+	}
+	return nil
+}
+
+// AddDefect 登记缺陷。
+func (a *Audit) AddDefect(d Defect) error {
 	if strings.TrimSpace(d.Title) == "" {
 		return fmt.Errorf("defect title required")
 	}
@@ -246,6 +273,9 @@ func (a *Audit) AddDefect(d Defect) error {
 	if d.Regression == "" {
 		d.Regression = RegressionNotRun
 	}
+	if err := validateDefect(d); err != nil {
+		return err
+	}
 	now := time.Now().UTC().Format(time.RFC3339)
 	d.ID = fmt.Sprintf("BUG-%03d", len(a.Defects)+1)
 	d.CreatedAt, d.UpdatedAt = now, now
@@ -253,12 +283,17 @@ func (a *Audit) AddDefect(d Defect) error {
 	return nil
 }
 
-// UpdateDefect 修改缺陷状态与回归结论。
+// UpdateDefect 修改缺陷状态与回归结论。校验作用于改后副本，非法则整条不落盘。
 func (a *Audit) UpdateDefect(id string, fn func(*Defect)) error {
 	for i := range a.Defects {
 		if a.Defects[i].ID == id {
-			fn(&a.Defects[i])
-			a.Defects[i].UpdatedAt = time.Now().UTC().Format(time.RFC3339)
+			next := a.Defects[i]
+			fn(&next)
+			if err := validateDefect(next); err != nil {
+				return err
+			}
+			next.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
+			a.Defects[i] = next
 			return nil
 		}
 	}
@@ -348,7 +383,11 @@ func (a *Audit) Evaluate() Verdict {
 			v.Blockers = append(v.Blockers, fmt.Sprintf("验收项 %s %s 失败", c.ID, c.Name))
 		case CheckNotRun:
 			v.ChecksNotRun++
-			v.Limitations = append(v.Limitations, fmt.Sprintf("验收项 %s 未执行：%s", c.ID, c.Reason))
+			note := fmt.Sprintf("验收项 %s 未执行", c.ID)
+			if c.Reason != "" {
+				note += "：" + c.Reason
+			}
+			v.Limitations = append(v.Limitations, note)
 		}
 	}
 	v.RoundsDone = len(a.Rounds)

@@ -1,7 +1,7 @@
 {
   "name": "cpp",
   "detect": {
-    "markers": ["CMakeLists.txt", "Makefile", "meson.build", "conanfile.txt", "conanfile.py", "vcpkg.json", "configure.ac"],
+    "markers": ["CMakeLists.txt", "meson.build", "conanfile.txt", "conanfile.py", "vcpkg.json", "configure.ac"],
     "globs": ["**/*.cpp", "**/*.cc", "**/*.cxx", "**/*.hpp", "**/*.h", "**/*.c"]
   },
   "dirs": {

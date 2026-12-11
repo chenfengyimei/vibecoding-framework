@@ -84,10 +84,11 @@ var eightElements = []string{"Purpose", "Responsibilities", "Structure", "Entry 
 func Docs(root string) Report {
 	var checks []Check
 	vcf := workspace.Root(root)
-	dirs := []string{"", "core", "adapters", "templates", "schemas", "toolchains", "config", "project", "state", "runtime", "bin"}
+	dirs := []string{"", "core", "adapters", "templates", "schemas", "toolchains", "config", "project", "state", "runtime", "bin", "state/audits"}
 	for _, d := range dirs {
 		// bin/ 是可选本地 CLI 目录，模式 B 规则包不含它。
-		if d == "bin" {
+		// state/audits/ 只在项目用过终局审计后存在（旧版升级来的项目可能没有）。
+		if d == "bin" || d == "state/audits" {
 			if _, err := os.Stat(filepath.Join(vcf, d)); err != nil {
 				continue
 			}

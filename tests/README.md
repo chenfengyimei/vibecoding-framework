@@ -13,7 +13,7 @@
 - `integration/`：A01–A08、G01–G12、L01–L10、U01–U07 与备份保留、examples 九栈；`TestFrameworkDirectoryNavigation` 动态遍历仓库，强制 SPEC §21 的八要素 README（`vcf validate docs` 只覆盖用户项目的 `.vibecoding/`，管不到框架源码树）。
 - `e2e/`：`TestLifecycleWithBuiltBinary` 用真实编译产物跑 init→scan→task→git→checkpoint→integrate→validate→acceptance。
 - `compatibility/`：P01–P05（LF/slash 归一、Worktree 状态、同远程交接、归属路径匹配与敏感过滤、缓存环境隔离）。
-- 包内单测：`internal/task`（13×13 矩阵）、`internal/testing`（T01–T12 + 复用开关/重试上限）、`internal/collaboration`（M01–M07）、`internal/cli`（契约与退出码、C01–C14 配置生效）、`internal/git`（H01–H06 钩子门禁）、`internal/efficiency`（E01–E05 计数与并发闸门）、`internal/quality`（Q01–Q08 审计判定）、`internal/validation`、`internal/acceptance`、`scripts/packrules`。
+- 包内单测：`internal/task`（13×13 矩阵）、`internal/testing`（T01–T12 + 复用开关/重试上限）、`internal/collaboration`（M01–M07）、`internal/cli`（契约与退出码、C01–C14 配置生效）、`internal/git`（H01–H06 钩子门禁）、`internal/efficiency`（E01–E05 计数与并发闸门）、`internal/quality`（Q01–Q08 审计判定 + 写入校验）、`internal/intelligence`（技术栈识别与通用标记误报）、`internal/validation`、`internal/acceptance`、`scripts/packrules`。
 
 M9 新增用例的落点：
 - **C01–C14 配置生效**：`internal/cli/config_behavior_test.go`（C04/C05 在 `internal/testing/config_test.go`）。每项断言「改配置 → 行为改变」，而不是只断言配置能读写。
@@ -56,12 +56,23 @@ M9 新增用例的落点：
 | Q01 | 全新审计不得 PASS，验收项初始全未执行 | `TestFreshAuditIsNotPass` |
 | Q02 | 未闭环 P0/P1 或验收项 fail 判 FAIL | `TestOpenP0BlocksRelease`、`TestFailedCheckBlocks` |
 | Q03 | 声称 fixed 但回归非 pass 不算闭环 | `TestFixedWithoutRegressionIsNotResolved` |
-| Q04 | P0/P1 不接受风险豁免 | `TestP0CannotBeRiskAccepted` |
+| Q04 | P0/P1 不接受风险豁免（写入即拒 + 判定层独立守住） | `TestP0CannotBeRiskAccepted` |
 | Q05 | pass 需证据；not_run 需原因且降级为 CONDITIONAL | `TestPassCheckRequiresEvidence`、`TestNotRunCheckRequiresReasonAndDowngrades` |
 | Q06 | 三轮视角必须不同，不足三轮降级 | `TestRoundsMustDifferAndReachThree` |
 | Q07 | 未闭环 P2/P3 或已接受风险为 CONDITIONAL 并列限制 | `TestP2RiskAcceptedIsConditional`、`TestOpenP3IsConditionalNotPass` |
 | Q08 | 六份交付物齐备、反映结论、缺失显式标注 | `TestRenderReportsWritesAllDeliverables`、`TestReportsMarkMissingDataExplicitly`、`TestSaveLoadRoundTrip`、`TestInvalidSeverityAndStatusRejected` |
 | — | governance 现场套件：未装钩子记待办，装后转机器通过 | `TestGovernanceHooksCaseClearsAfterInstall` |
+
+发布前自验证补的断言（不属 C/H/E/Q 编号，守的是自验证查出的三项缺陷）：
+
+| 断言内容 | 测试 |
+| --- | --- |
+| `Makefile`/`pom.xml`/`package.json` 不得推出 cpp/kotlin/typescript | `TestGenericMarkersDoNotImplyOtherStacks` |
+| 移除通用标记后真实 C++/Kotlin/TS 仍被识别 | `TestRealStacksStillDetectedWithoutGenericMarkers` |
+| 改 severity 为非法值不得绕过 P0 门禁；非法 status/regression 不落盘 | `TestUpdateDefectRejectsInvalidEnumsAndDowngrade` |
+| 接受 P2/P3 风险必须给理由 | `TestAcceptedRiskRequiresNote` |
+| 首次建审计补齐 `state/audits/README.md`，不覆盖已有 | `TestNewEnsuresAuditsDirReadme` |
+| `validate docs` 覆盖 `state/audits/`，目录不存在则跳过 | `TestDocsCoversAuditsDirOnlyWhenPresent` |
 
 - `fixtures/behavior-go/`：B01–B06 行为验收的固定 Go fixture（含嵌套模块、docs、stats、cache），配套 setup 变异脚本见 docs/release/evidence/raw/。
 - 安全底线用例在 `integration/init_test.go`（`TestSafetyFloorNotLoosenable`）与 `compatibility/platform_test.go`（`TestP04SensitiveInsideOwnedDir`），未单独建 `security/`。

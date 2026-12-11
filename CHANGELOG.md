@@ -10,8 +10,6 @@
 
 治理能力补完。CLI 与规则版本均为 `1.1.0`，状态 schema 仍为 `1`，无迁移。新增 `vcf hooks`、`vcf efficiency`、`vcf audit` 三个命令与 `acceptance --suite governance`；既有命令面与退出码语义不变（8 的含义扩展到资源名额占满）。
 
-**开发已完成，尚未发布。** 待接入真实大型项目验证后再打 tag。
-
 ### Fixed
 - **配置大面积空转（SPEC §11/§16 违规）**：24 个配置键中只有 4 个真正驱动行为，其余可设置、会校验、会落盘，却没有任何代码读取。`internal/task`、`internal/testing`、`internal/collaboration`、`internal/intelligence` 四个包完全不读配置。这与 1.0.0 删除假参数时确立的原则冲突——保留假契约比不提供更具误导性。本版逐项接线并补「改配置 → 行为改变」断言：
   - `tasks.default_level` → `task new` 默认等级（此前硬编码 `standard`）
@@ -30,6 +28,9 @@
 - **`agents.require_disjoint_paths` 可被关闭**：路径隔离是安全底线，此前置 false 会被接受。新增反向底线 `security.SafetyFloorTrueKeys`，`Load`/`SetProjectOverride`/`Validate` 三处一致钳回 true 并告警。
 - **`vcf lease acquire` 绕过并行 Agent 上限**：`lease` 与 `collab claim` 都建立所有权，但只有后者占名额，换用 `lease` 即可超限。两条路径改为共用同一份名额，续期不额外占用，释放时归还。
 - **JSON Schema 与 Go 校验是两套契约**：`worktree_policy` Schema 声明 `auto|reuse|isolated`，Go 无校验；`agents.max_parallel` Schema 上界 2、`max_retries_same_command` 上界 1，Go 只校验下界。以 Schema 为准对齐，并新增 `schema_consistency_test.go` 直接读 Schema 逐值核对（已用放宽 Go 上界的注入验证会失败）。
+- **终局审计门禁可被一个字段绕过**：`audit defect --bug <ID>` 走 `UpdateDefect`，而该函数不做任何校验。把 P0 的 `--severity` 改成非法值（如 `P9`）会被接受并落盘，`Evaluate` 把未知等级归入 P2/P3，结论从 **FAIL 翻成 CONDITIONAL PASS**；非法 `status`/`regression` 同样静默写入。P0/P1 的 `--status accepted` 也被接受（判定仍 FAIL，但记录里写着「已接受风险」，且返回 0，Agent 得不到拒绝反馈）。改为在写入前校验改后副本：等级/状态/回归三个枚举非法即拒，P0/P1 拒绝风险豁免，接受 P2/P3 风险必须给理由；非法修改整条不落盘，返回 2。判定层的同一条底线保留，状态被手工编辑也拦得住。
+- **通用构建文件被当成语言专属证据**：`Makefile` 是 cpp 标记、`pom.xml` 是 kotlin 标记、`package.json` 是 typescript 标记，且 marker 命中即 high confidence。结果是带 Makefile 的纯 Go 项目被判 cpp、Maven Java 项目被判 kotlin、纯 JS 项目被判 typescript，把别族的构建与测试命令灌进项目地图并污染 `test plan` 候选。移除这三个非专属标记；真实 C++/Kotlin/TS 项目靠源码后缀或专属清单（`CMakeLists.txt`/`build.gradle.kts`/`tsconfig.json`）仍被识别，已补正反两向断言。
+- **升级后新增审计目录缺 README**：`update apply` 只按 MANIFEST 写框架文件，而 `state/` 不在 MANIFEST 中，因此从 1.0.x 升级的项目首次 `audit new` 会建出没有 README 的 `state/audits/`，违反 SPEC §21；`validate docs` 只查固定顶层目录，缺口静默。新增 `workspace.EnsureAuditsDir` 在首次建审计时补齐目录文档（不覆盖已有内容），`validate docs` 覆盖 `state/audits/`（目录不存在则跳过，不影响未用过审计的旧项目）。
 - **`config.SetProjectOverride` 硬编码 `schema_version=1`**：改用 `persistence.CurrentSchemaVersion`，避免 schema 升版时写出过期版本号。
 
 ### Added

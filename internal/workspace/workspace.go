@@ -177,6 +177,25 @@ func Materialize(fsys fs.FS, projectRoot string, opts Options) (*Manifest, error
 	return manifest, nil
 }
 
+func auditsReadme() string {
+	return eight("state/audits/", "终局质量审计", "每次审计一个子目录，audit.json 为权威状态", "quality", "state/audits/")
+}
+
+// EnsureAuditsDir 补齐终局审计目录及其 README。
+// 升级只按 MANIFEST 写框架文件，state/ 不在 MANIFEST 中，因此从旧版升级的项目
+// 首次使用审计时目录会缺文档；这里保证「目录存在即有 README」，且不覆盖已有内容。
+func EnsureAuditsDir(projectRoot string) error {
+	dir := filepath.Join(Root(projectRoot), "state", "audits")
+	if err := platform.EnsureDir(dir, 0o755); err != nil {
+		return err
+	}
+	p := filepath.Join(dir, "README.md")
+	if _, err := os.Stat(p); err == nil {
+		return nil
+	}
+	return platform.AtomicWrite(p, []byte(auditsReadme()), 0o644)
+}
+
 func writeProjectDirs(root string) error {
 	docs := map[string]string{
 		"project/README.md":             eight("project/", "项目知识中心", "存放项目地图、索引、约定与架构决策", "intelligence/Agent", "project/"),
@@ -188,7 +207,7 @@ func writeProjectDirs(root string) error {
 		"state/integrations/README.md":  eight("state/integrations/", "多分支集成记录", "记录集成与冲突报告", "collaboration", "state/integrations/"),
 		"state/reports/README.md":       eight("state/reports/", "阶段与版本报告", "存放阶段/版本报告", "quality", "state/reports/"),
 		"state/archive/README.md":       eight("state/archive/", "已归档任务", "DONE 任务归档", "task", "state/archive/"),
-		"state/audits/README.md":        eight("state/audits/", "终局质量审计", "每次审计一个子目录，audit.json 为权威状态", "quality", "state/audits/"),
+		"state/audits/README.md":        auditsReadme(),
 		"runtime/README.md":             eight("runtime/", "本地运行数据", "cache/locks/logs/temporary/backups/downloads，不提交", "本地引擎", "runtime/"),
 		"bin/README.md":                 eight("bin/", "可选本地 CLI", "当前平台二进制，默认不提交", "发布程序", "bin/"),
 	}

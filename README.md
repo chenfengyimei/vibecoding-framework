@@ -26,9 +26,9 @@ VCF creates `.vibecoding/` and a managed block in `AGENTS.md`. Start your agent 
 
 ## Status
 
-V1.0 milestones M0-M8 are implemented and **v1.0.1 is the current published release**: six-platform binaries, the mode-B rules package, and `SHA256SUMS` are on [Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.1). Rules are unchanged from 1.0.0, so no migration — but 1.0.1 fixes exit-code contract violations in the binary, so replace the executable rather than only running `vcf update`.
+Milestones M0-M9 are implemented and **v1.1.0 is the current published release**: six-platform binaries, the mode-B rules package, and `SHA256SUMS` are on [Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.1.0). State schema stays at `1`, so there is no data migration — but the rules changed and the new capabilities live in the engine, so run `vcf update` **and** replace the executable.
 
-**M9 (v1.1.0) is implemented but not yet released.** It closes three gaps found by auditing the implementation against the spec: config keys that were validated and persisted but never read, a safety floor that only applied when the agent chose to call the CLI, and the missing S08 efficiency report. It adds `vcf hooks` (Git-level enforcement, verified against a real `git commit`), `vcf efficiency` (real event counters plus cross-process concurrency gates), and `vcf audit` (final quality audit whose verdict is derived from defect and evidence data, never asserted). See [CHANGELOG.md](CHANGELOG.md) and [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md).
+M9 closes the gaps found by auditing the implementation against the spec: config keys that were validated and persisted but never read, a safety floor that only applied when the agent chose to call the CLI, and the missing S08 efficiency report. It adds `vcf hooks` (Git-level enforcement, verified against a real `git commit`), `vcf efficiency` (real event counters plus cross-process concurrency gates), and `vcf audit` (final quality audit whose verdict is derived from defect and evidence data, never asserted). See [CHANGELOG.md](CHANGELOG.md) and [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md).
 
 ## Repository navigation
 

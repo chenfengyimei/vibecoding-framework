@@ -60,13 +60,66 @@ func TestFixedWithoutRegressionIsNotResolved(t *testing.T) {
 	}
 }
 
-// P0/P1 不接受"风险已接受"豁免。
+// P0/P1 不接受"风险已接受"豁免：写入就要被拒，而不是静默落盘。
 func TestP0CannotBeRiskAccepted(t *testing.T) {
+	for _, sev := range []string{P0, P1} {
+		_, a := newAudit(t)
+		err := a.AddDefect(Defect{Title: "权限绕过", Severity: sev, Status: DefectAccepted, RiskNote: "赶发布"})
+		if err == nil {
+			t.Fatalf("%s 风险豁免被接受", sev)
+		}
+		if len(a.Defects) != 0 {
+			t.Fatalf("%s 被拒绝后仍落盘: %+v", sev, a.Defects)
+		}
+		// 状态可能被手工编辑或来自旧版本，判定层必须独立守住同一条底线。
+		a.Defects = append(a.Defects, Defect{ID: "BUG-001", Title: "权限绕过", Severity: sev,
+			Status: DefectAccepted, Regression: RegressionNotRun, RiskNote: "赶发布"})
+		if v := a.Evaluate(); v.Result != VerdictFail {
+			t.Fatalf("%s 被风险豁免放行: %+v", sev, v)
+		}
+	}
+}
+
+// 非法枚举不得写入：Evaluate 把未知等级归入 P2/P3，
+// 若允许把 P0 改成非法等级，一个字段就能绕过 FAIL。
+func TestUpdateDefectRejectsInvalidEnumsAndDowngrade(t *testing.T) {
 	_, a := newAudit(t)
-	a.AddDefect(Defect{Title: "权限绕过", Severity: P0, Status: DefectAccepted, RiskNote: "赶发布"})
-	v := a.Evaluate()
-	if v.Result != VerdictFail {
-		t.Fatalf("P0 被风险豁免放行: %+v", v)
+	if err := a.AddDefect(Defect{Title: "权限绕过", Severity: P0}); err != nil {
+		t.Fatal(err)
+	}
+	bad := []struct {
+		name string
+		fn   func(*Defect)
+	}{
+		{"severity downgrade", func(d *Defect) { d.Severity = "P9" }},
+		{"empty severity", func(d *Defect) { d.Severity = "" }},
+		{"unknown status", func(d *Defect) { d.Status = "resolved" }},
+		{"unknown regression", func(d *Defect) { d.Regression = "maybe" }},
+		{"accept p0", func(d *Defect) { d.Status = DefectAccepted; d.RiskNote = "赶发布" }},
+	}
+	for _, c := range bad {
+		t.Run(c.name, func(t *testing.T) {
+			if err := a.UpdateDefect("BUG-001", c.fn); err == nil {
+				t.Fatalf("非法修改被接受: %s", c.name)
+			}
+			if d := a.Defects[0]; d.Severity != P0 || d.Status != DefectOpen || d.Regression != RegressionNotRun {
+				t.Fatalf("被拒绝的修改仍部分落盘: %+v", d)
+			}
+			if v := a.Evaluate(); v.Result != VerdictFail {
+				t.Fatalf("P0 门禁被绕过: %+v", v)
+			}
+		})
+	}
+}
+
+// 接受 P2/P3 风险必须给理由，否则"已接受"无从追溯。
+func TestAcceptedRiskRequiresNote(t *testing.T) {
+	_, a := newAudit(t)
+	if err := a.AddDefect(Defect{Title: "边缘样式", Severity: P2, Status: DefectAccepted}); err == nil {
+		t.Fatal("无理由的风险豁免被接受")
+	}
+	if err := a.AddDefect(Defect{Title: "边缘样式", Severity: P2, Status: DefectAccepted, RiskNote: "下版修复"}); err != nil {
+		t.Fatalf("带理由的风险豁免应放行: %v", err)
 	}
 }
 
@@ -257,4 +310,30 @@ func addThreeRounds(a *Audit) {
 	a.AddRound("功能与业务逻辑", nil)
 	a.AddRound("代码与系统逻辑", nil)
 	a.AddRound("攻击者与极端用户", nil)
+}
+
+// 从旧版升级的项目没有 state/audits/（升级只按 MANIFEST 写框架文件）。
+// 首次建审计必须补齐目录文档，且不得覆盖用户已有内容。
+func TestNewEnsuresAuditsDirReadme(t *testing.T) {
+	root, _ := newAudit(t)
+	p := filepath.Join(root, ".vibecoding", "state", "audits", "README.md")
+	data, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatalf("升级场景缺目录 README: %v", err)
+	}
+	for _, e := range []string{"Purpose", "Responsibilities", "Structure", "Entry Points", "Dependencies", "Ownership", "Rules", "Related"} {
+		if !strings.Contains(string(data), e) {
+			t.Fatalf("README 缺要素 %s", e)
+		}
+	}
+	if err := os.WriteFile(p, []byte("用户自己写的说明\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := New(root, "第二次审计", "全仓"); err != nil {
+		t.Fatal(err)
+	}
+	data, _ = os.ReadFile(p)
+	if string(data) != "用户自己写的说明\n" {
+		t.Fatalf("已有 README 被覆盖: %s", data)
+	}
 }

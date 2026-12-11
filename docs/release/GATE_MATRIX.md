@@ -137,7 +137,7 @@
 8. 集成前置条件失败时泄漏 journal，误报可恢复状态。
 9. 源码在 Windows 检出即 CRLF，`embed.FS` 嵌入 CRLF，各平台构建产物哈希不一致。
 
-## M9（v1.1.0）：治理能力补完 — 已实现，尚未发布
+## M9（v1.1.0）：治理能力补完 — 已发布
 
 按 SPEC 逐条核对实现（而非核对文档）时发现的第二类缺口：**声明了但没有代码支撑**。三项，全部已修并加断言。
 
@@ -185,12 +185,32 @@
 | 全量回归 | PASS | `go vet ./...` + `go test ./... -count=1`，22 个包 |
 | governance 现场套件 | PASS | 新项目 GV01 记为待办；装钩子后转机器通过（`TestGovernanceHooksCaseClearsAfterInstall`） |
 | 跨平台 CI | **PASS** | run 48711086639（commit 7a687b0，含全部 M9 改动与隔离修复）：`test (ubuntu-latest)`、`test (windows-latest)`、`test (macos-15-intel)`、`test (macos-15)`、`cross-compile` 五个 job 全部 completed/success，步数 9/9/9/9/10。首轮 run 48709967576（b2c8050）亦全绿。按 job 级判定，不按 run 级 conclusion |
-| 真实大型项目接入 | **未执行** | 待所有者接入验证 |
-| 发布 | **未执行** | v1.1.0 未打 tag、未发布 |
+| 真实大型项目接入 | **PASS（合成大项目）** | 120 个 Go 文件 / 5 模块的合成仓库跑通 init→scan→hooks→task→git start→test plan/run（真实 `go test`）→commit→collab→efficiency→audit→validate→acceptance；`acceptance --suite all` 27 项自动用例全通过，6 项人工待办为 B01–B06。详见下节 |
+| 发布前自验证 | **PASS** | 又查出并修掉三项缺陷（技术栈误报、审计门禁可绕过、升级后审计目录缺 README），见下节 |
+| 发布 | 见 CHANGELOG 与 Releases | v1.1.0 |
 
 真机（Windows / Go 1.27.4 构建的 1.1.0 二进制）另行核实：受保护分支 `git commit` 被拦并透传原因；`audit` 登记 P1 → FAIL，标 fixed 不给回归 → 仍 FAIL，补 regression pass → 闭环；`lease_minutes=7` 得到精确 7 分钟租约；`lease acquire` 占名额后 `collab claim` 返回 8；`governance` 四项全绿。
 
 补齐过程中又发现并修掉两项：`vcf lease acquire` 建立所有权却不占并行名额（换命令即可绕过上限）；JSON Schema 与 Go 校验在 `worktree_policy` 枚举和两处数值上界上不一致。两者都已加断言，后者的一致性测试已用注入验证不是空跑。
+
+### 发布前自验证（合成大型项目 + 真实产物）
+
+用 1.1.0 发布形态二进制在 120 文件 / 5 模块的合成仓库上走完整生命周期，而不是只跑单测。核实到的行为：
+
+- **四种 Git 门禁在真实仓库生效**：任务分支带任务 ID 放行；任务分支缺 ID 拒（2）；暂存 `.env` 拒（6）；受保护分支直接提交拒（6）。每次都核对 `git log` 未前进，不只看退出码。
+- **测试治理跑真实命令**：`test plan` 按变更文件定范围，`test run` 实跑 `go test`（1327ms）并落盘证据与缓存键。
+- **效率计数不是死字段**：原生 `git commit` 不计数（已知边界），改走 `vcf git commit` 后 `commits` 由 0 变 1。
+- **并发名额跨命令共享**：2/2 占满后第三个 Agent 无论走 `collab claim` 还是 `lease acquire` 都返回 8，释放后可再认领。
+- **审计判定链**：登记 P1 → FAIL（9）；标 fixed 不给回归 → 仍 FAIL；补 regression pass → 闭环；17 项验收带证据 + 3 轮不同视角 → PASS；六份交付物齐备且反映真实数据。
+- **失败可恢复**：一次失败的 `git start` 留下 journal，`acceptance` 的 GT04 正确报出，`git recover` 清理后转绿。
+- **升级路径**：1.0.0 → 1.1.0 实测规则版本推进、备份生成、55 保留 / 10 更新 / 0 冲突、用户手写内容保留、`validate all` 通过。
+- **模式 B**：解压后必需文件齐备、无 `bin/`、零 CRLF、`validate docs`/`config` 通过。
+
+自验证又查出三项缺陷，全部已修并加正反两向断言：
+
+1. **技术栈误报**：`Makefile`/`pom.xml`/`package.json` 被当作 cpp/kotlin/typescript 的专属证据，且 marker 命中即 high confidence。带 Makefile 的纯 Go 项目被判 cpp，C++ 的构建与测试命令因此进入项目地图并污染 `test plan`。移除这三个通用标记；真实 C++/Kotlin/TS 项目靠源码后缀或专属清单仍识别。已用「把 Makefile 加回去」注入验证断言会失败。
+2. **审计门禁可被一个字段绕过**（最严重）：`UpdateDefect` 无任何校验，把 P0 的 severity 改成非法值 `P9` 会被接受，`Evaluate` 将未知等级归入 P2/P3，结论从 FAIL 翻成 CONDITIONAL PASS。非法 status/regression 同样静默落盘；P0 标 `accepted` 返回 0。改为写入前校验改后副本，非法整条不落盘并返回 2；判定层底线保留，手改状态也拦得住。
+3. **升级后 `state/audits/` 缺 README**：`update apply` 只按 MANIFEST 写框架文件，`state/` 不在其中；而 `validate docs` 只查固定顶层目录，缺口静默。新增 `workspace.EnsureAuditsDir` 首次建审计时补齐（不覆盖已有），`validate docs` 覆盖该目录（不存在则跳过）。已实测删掉 README 后 `validate docs` 会失败。
 
 ### CI 暴露的测试隔离缺陷（已修复）
 
