@@ -177,15 +177,20 @@
 
 | 项 | 状态 | 证据 |
 | --- | --- | --- |
-| C01–C10 配置生效 | PASS | `internal/cli/config_behavior_test.go` |
-| H01–H06 钩子门禁 | PASS | `internal/git/hooks_test.go`，含真实 git commit 拦截 |
+| C01–C14 配置生效 | PASS | `internal/cli/config_behavior_test.go`、`internal/testing/config_test.go`；ID→测试对应见 [tests/README.md](../../tests/README.md) |
+| H01–H06 钩子门禁 | PASS | `internal/git/hooks_test.go`，含真实 git commit 拦截；e2e 用发布形态二进制再验一次 |
 | E01–E05 效率与并发 | PASS | `internal/efficiency/{efficiency,gate}_test.go` |
 | Q01–Q08 审计判定 | PASS | `internal/quality/quality_test.go` |
+| Schema/Go 契约一致 | PASS | `internal/config/schema_consistency_test.go`，已用放宽 Go 上界注入验证会失败 |
 | 全量回归 | PASS | `go vet ./...` + `go test ./... -count=1`，22 个包 |
 | governance 现场套件 | PASS | 新项目 GV01 记为待办；装钩子后转机器通过（`TestGovernanceHooksCaseClearsAfterInstall`） |
-| 跨平台 CI | **未执行** | 尚未推送 tag，四平台矩阵未跑 |
+| 跨平台 CI | **PASS** | run 48709967576（commit b2c8050）：`test (ubuntu-latest)`、`test (windows-latest)`、`test (macos-15-intel)`、`test (macos-15)`、`cross-compile` 五个 job 全部 completed/success，步数 9/9/9/9/10。按 job 级判定，不按 run 级 conclusion |
 | 真实大型项目接入 | **未执行** | 待所有者接入验证 |
 | 发布 | **未执行** | v1.1.0 未打 tag、未发布 |
+
+真机（Windows / Go 1.27.4 构建的 1.1.0 二进制）另行核实：受保护分支 `git commit` 被拦并透传原因；`audit` 登记 P1 → FAIL，标 fixed 不给回归 → 仍 FAIL，补 regression pass → 闭环；`lease_minutes=7` 得到精确 7 分钟租约；`lease acquire` 占名额后 `collab claim` 返回 8；`governance` 四项全绿。
+
+补齐过程中又发现并修掉两项：`vcf lease acquire` 建立所有权却不占并行名额（换命令即可绕过上限）；JSON Schema 与 Go 校验在 `worktree_policy` 枚举和两处数值上界上不一致。两者都已加断言，后者的一致性测试已用注入验证不是空跑。
 
 ## 已知限制
 

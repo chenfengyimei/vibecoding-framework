@@ -471,7 +471,7 @@ CLI semver、规则 semver、状态 schema 整数三轴独立。读者兼容旧�
 | M6 | 任务锁、多 worktree、交接、Integrator | M01–M07 |
 | M7 | validate、update/rollback、acceptance、模式 B 清单 | U01–U07 |
 | M8 | 发布流水线、SHA256SUMS、规则包、GATE、行为取证、自举 | B01–B06、P01–P05、GATE |
-| M9 | 配置全量接线、Git 钩子门禁、效率报告与并发闸门、终局质量审计 | C01–C10、H01–H06、E01–E05、Q01–Q08 |
+| M9 | 配置全量接线、Git 钩子门禁、效率报告与并发闸门、终局质量审计 | C01–C14、H01–H06、E01–E05、Q01–Q08 |
 
 ---
 
@@ -487,10 +487,10 @@ CLI semver、规则 semver、状态 schema 整数三轴独立。读者兼容旧�
 - **U01–U07 升级**：正常升级/保留 project.json/保留地图手写/未完成任务完整/框架修改冲突报告/失败恢复/回滚不碰项目数据。
 - **P01–P05 跨平台**：Windows/macOS 初始化 Git Worktree 状态、同远程分支交接、路径大小写换行、缓存环境隔离。
 - **B01–B06 行为**：小变量修改、局部 Bug、完整功能、多分支并行、长程恢复、无人值守。固定 prompt + fixture + 证据包，人工判定。
-- **C01–C10 配置生效**：default_level / lease_minutes / checkpoint_on_phase_end / allow_result_reuse / max_retries_same_command / run_after_change_batch / git.enabled / worktree_policy / 隔离底线不可关闭 / 安全 guard 读配置。每项断言「改配置 → 行为改变」。
-- **H01–H06 钩子门禁**：受保护分支提交被拒、密钥暂存被拒、任务分支缺 ID 被拒、强推与删远程分支被拒、不覆盖已有钩子、真实 git commit 被拦。
-- **E01–E05 效率与并发**：事件计数真实、重复测试与复用区分、槽位/名额跨进程占满返回 8、TTL 过期回收、报告可写入 REPORT.md。
-- **Q01–Q08 终局审计**：新审计不得 PASS、未闭环 P0/P1 判 FAIL、fixed 无回归不算闭环、P0 不可风险豁免、pass 需证据、not_run 需原因并降级、三轮视角必须不同、六份交付物齐备且缺失显式标注。
+- **C01–C14 配置生效**：每项断言「改配置 → 行为改变」，而不是只断言配置能读写。逐项与测试的对应见 [tests/README.md](../../tests/README.md)。
+- **H01–H06 钩子门禁**：受保护分支提交被拒、密钥暂存被拒、任务分支缺 ID 被拒（非任务分支不约束）、强推/删远程分支/推受保护分支被拒、不覆盖已有钩子且安装幂等、真实 `git commit` 被拦。
+- **E01–E05 效率与并发**：事件计数真实且未初始化项目不写入、重复测试与复用区分、阻塞时长（含未解除）、槽位/名额跨进程占满返回 8 且 TTL 过期回收、报告可写入 REPORT.md。
+- **Q01–Q08 终局审计**：新审计不得 PASS、未闭环 P0/P1 或验收失败判 FAIL、fixed 无回归不算闭环、P0 不可风险豁免、pass 需证据且 not_run 需原因并降级、三轮视角必须不同、P2/P3 未闭环为 CONDITIONAL、六份交付物齐备且缺失显式标注。
 
 ---
 

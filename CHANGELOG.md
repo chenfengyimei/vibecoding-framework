@@ -45,6 +45,8 @@
 ### Notes
 - 规则内容有变更（core/ 五份文件），升级到本版需 `vcf update` **并**替换可执行文件。
 - 本地钩子可被 `--no-verify` 绕过，也可能因缺少 CLI 失效；受保护分支的最终防线仍须由远程仓库权限提供。
+- 跨平台 CI 已核实：run 48709967576 五个 job（ubuntu / windows / macos-15-intel / macos-15 / cross-compile）全部成功。
+- SPEC 第十八章的 C/H/E/Q 验收 ID 与具体测试的对应表见 [tests/README.md](tests/README.md)，表中 64 个测试名已逐个核对存在。
 
 ## [1.0.1] - 2026-12-11
 

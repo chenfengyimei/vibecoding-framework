@@ -2,10 +2,30 @@ package cli
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
+
+func gitRun(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	if !gitOK(dir, args...) {
+		t.Fatalf("git %s failed", strings.Join(args, " "))
+	}
+}
+
+func gitOK(dir string, args ...string) bool {
+	cmd := exec.Command("git", args...)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(),
+		"GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@t",
+		"GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@t",
+		"GIT_TERMINAL_PROMPT=0", "LC_ALL=C",
+	)
+	return cmd.Run() == nil
+}
 
 func minutesBetween(t *testing.T, from, to string) int {
 	t.Helper()
@@ -227,6 +247,145 @@ func TestAgentQuotaSharedAcrossLeaseAndClaim(t *testing.T) {
 	}
 	if _, code := runJSON(t, "collab", "claim", "--task", b, "--holder", "dsh", "--project", root, "--json"); code != ExitOK {
 		t.Fatal("归还名额后应可认领")
+	}
+}
+
+// C03 tasks.checkpoint_on_phase_end：阶段收尾自动写检查点，关闭后不写。
+func TestCheckpointOnPhaseEndDrivesTransition(t *testing.T) {
+	root := t.TempDir()
+	runJSON(t, "init", "--project", root, "--json")
+	advance := func(id string, to ...string) map[string]any {
+		var last map[string]any
+		for _, s := range to {
+			r, code := runJSON(t, "task", "transition", "--id", id, "--to", s, "--project", root, "--json")
+			if code != ExitOK {
+				t.Fatalf("transition to %s failed: %+v", s, r)
+			}
+			last = r.Details
+		}
+		return last
+	}
+	chain := []string{"ANALYZING", "PLANNED", "READY", "IN_PROGRESS", "VALIDATING"}
+
+	r, _ := runJSON(t, "task", "new", "--title", "on", "--project", root, "--json")
+	d := advance(r.TaskID, chain...)
+	if d["last_checkpoint"] != "CHECKPOINT.md" {
+		t.Fatalf("checkpoint_on_phase_end=true 未写检查点: %v", d["last_checkpoint"])
+	}
+
+	runJSON(t, "config", "set", "--key", "tasks.checkpoint_on_phase_end", "--value", "false", "--project", root, "--json")
+	r2, _ := runJSON(t, "task", "new", "--title", "off", "--project", root, "--json")
+	d2 := advance(r2.TaskID, chain...)
+	if d2["last_checkpoint"] == "CHECKPOINT.md" {
+		t.Fatal("checkpoint_on_phase_end=false 仍写了检查点")
+	}
+}
+
+// efficiency.incremental_project_scan=false 必须强制全量，不复用增量结果。
+func TestIncrementalProjectScanConfigForcesFull(t *testing.T) {
+	root := t.TempDir()
+	runJSON(t, "init", "--project", root, "--json")
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module demo\n\ngo 1.23\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	runJSON(t, "scan", "--project", root, "--json")
+
+	runJSON(t, "config", "set", "--key", "efficiency.incremental_project_scan", "--value", "false", "--project", root, "--json")
+	r, code := runJSON(t, "scan", "--project", root, "--json")
+	if code != ExitOK {
+		t.Fatalf("scan failed: %+v", r)
+	}
+	if r.Details["reused"] != false {
+		t.Fatalf("incremental_project_scan=false 仍复用了增量结果: %v", r.Details["reused"])
+	}
+
+	runJSON(t, "config", "set", "--key", "efficiency.incremental_project_scan", "--value", "true", "--project", root, "--json")
+	r, _ = runJSON(t, "scan", "--project", root, "--json")
+	if r.Details["reused"] != true {
+		t.Fatalf("incremental_project_scan=true 未复用增量结果: %v", r.Details["reused"])
+	}
+}
+
+// git.auto_push_task_branches：提交后自动推送；关闭后不推送。
+func TestAutoPushTaskBranchesDrivesCommit(t *testing.T) {
+	root := t.TempDir()
+	remote := filepath.Join(t.TempDir(), "remote.git")
+	gitRun(t, "", "init", "--bare", "-b", "main", remote)
+	runJSON(t, "init", "--project", root, "--git-init", "--json")
+	gitRun(t, root, "remote", "add", "origin", remote)
+	if err := os.WriteFile(filepath.Join(root, "a.txt"), []byte("a\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitRun(t, root, "add", "a.txt")
+	gitRun(t, root, "commit", "-m", "chore: seed")
+	gitRun(t, root, "push", "-u", "origin", "main")
+
+	r, _ := runJSON(t, "task", "new", "--title", "push", "--paths", "b.txt", "--project", root, "--json")
+	id := r.TaskID
+	runJSON(t, "git", "start", "--task", id, "--project", root, "--json")
+	branch := "vcf/" + strings.ToLower(id)
+	if err := os.WriteFile(filepath.Join(root, "b.txt"), []byte("b\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	runJSON(t, "config", "set", "--key", "git.auto_push_task_branches", "--value", "false", "--project", root, "--json")
+	c, _ := runJSON(t, "git", "commit", "--task", id, "--message", "feat: b", "--project", root, "--json")
+	if c.Details["pushed"] == true {
+		t.Fatal("auto_push=false 仍自动推送")
+	}
+	if gitOK(remote, "show-ref", "--verify", "--quiet", "refs/heads/"+branch) {
+		t.Fatal("auto_push=false 时远程分支已被创建")
+	}
+
+	if err := os.WriteFile(filepath.Join(root, "b.txt"), []byte("b2\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	runJSON(t, "config", "set", "--key", "git.auto_push_task_branches", "--value", "true", "--project", root, "--json")
+	c, _ = runJSON(t, "git", "commit", "--task", id, "--message", "feat: b2", "--project", root, "--json")
+	if c.Details["pushed"] != true {
+		t.Fatalf("auto_push=true 未自动推送: %v", c.Details)
+	}
+	gitRun(t, remote, "show-ref", "--verify", "refs/heads/"+branch)
+}
+
+// git.auto_integrate：门禁通过后是否自动合并。关闭时只出裁决。
+func TestAutoIntegrateDrivesIntegrator(t *testing.T) {
+	root := t.TempDir()
+	runJSON(t, "init", "--project", root, "--git-init", "--json")
+	if err := os.WriteFile(filepath.Join(root, "a.txt"), []byte("a\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitRun(t, root, "add", "a.txt")
+	gitRun(t, root, "commit", "-m", "chore: seed")
+
+	r, _ := runJSON(t, "task", "new", "--title", "int", "--paths", "b.txt", "--test-level", "L0", "--project", root, "--json")
+	id := r.TaskID
+	runJSON(t, "task", "checkpoint", "--id", id, "--test-level", "L0", "--project", root, "--json")
+	runJSON(t, "git", "start", "--task", id, "--project", root, "--json")
+	if err := os.WriteFile(filepath.Join(root, "b.txt"), []byte("b\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	runJSON(t, "config", "set", "--key", "git.auto_push_task_branches", "--value", "false", "--project", root, "--json")
+	runJSON(t, "git", "commit", "--task", id, "--message", "feat: b", "--project", root, "--json")
+	for _, s := range []string{"ANALYZING", "PLANNED", "READY", "IN_PROGRESS", "VALIDATING", "REVIEW"} {
+		if _, code := runJSON(t, "task", "transition", "--id", id, "--to", s, "--project", root, "--json"); code != ExitOK {
+			t.Fatalf("transition %s failed", s)
+		}
+	}
+
+	runJSON(t, "config", "set", "--key", "git.auto_integrate", "--value", "false", "--project", root, "--json")
+	g, code := runJSON(t, "collab", "integrator", "--task", id, "--target", "main", "--project", root, "--json")
+	if code != ExitOK {
+		t.Fatalf("门禁应通过: %+v", g)
+	}
+	if g.Details["integrated"] == true {
+		t.Fatal("auto_integrate=false 仍自动合并")
+	}
+
+	runJSON(t, "config", "set", "--key", "git.auto_integrate", "--value", "true", "--project", root, "--json")
+	g, code = runJSON(t, "collab", "integrator", "--task", id, "--target", "main", "--project", root, "--json")
+	if code != ExitOK || g.Details["integrated"] != true {
+		t.Fatalf("auto_integrate=true 未自动合并: code=%d %+v", code, g.Details)
 	}
 }
 
