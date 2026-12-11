@@ -4,7 +4,10 @@ import (
 	"flag"
 	"io"
 	"strings"
+	"time"
 
+	"github.com/chenfengyimei/vibecoding-framework/internal/config"
+	"github.com/chenfengyimei/vibecoding-framework/internal/efficiency"
 	"github.com/chenfengyimei/vibecoding-framework/internal/task"
 )
 
@@ -34,7 +37,7 @@ func cmdTask(opts options, args []string, stdout, stderr io.Writer) int {
 	f := flag.NewFlagSet("task", flag.ContinueOnError)
 	id := f.String("id", "", "任务 ID")
 	title := f.String("title", "", "标题")
-	level := f.String("level", "standard", "等级 quick|standard|deep")
+	level := f.String("level", "", "等级 quick|standard|deep（默认取 tasks.default_level）")
 	priority := f.String("priority", "medium", "优先级")
 	to := f.String("to", "", "目标状态")
 	reason := f.String("reason", "", "原因")
@@ -49,6 +52,14 @@ func cmdTask(opts options, args []string, stdout, stderr io.Writer) int {
 	testLevel := f.String("test-level", "", "测试等级 L0–L4")
 	if err := f.Parse(args[1:]); err != nil {
 		return emit(stdout, stderr, opts, Result{Command: "task", ErrorCode: ExitUsage, Message: err.Error()}, ExitUsage)
+	}
+
+	cfg, _, err := config.Load(root)
+	if err != nil {
+		return fail(stdout, stderr, opts, "task", err)
+	}
+	if *level == "" {
+		*level = cfg.Tasks.DefaultLevel
 	}
 
 	switch sub {
@@ -89,11 +100,18 @@ func cmdTask(opts options, args []string, stdout, stderr io.Writer) int {
 		if err != nil {
 			return failTask(stdout, stderr, opts, "task", err)
 		}
+		from := t.Status
 		if err := task.Transition(t, *to, *reason); err != nil {
 			return failTask(stdout, stderr, opts, "task", err)
 		}
 		if err := task.Save(root, t, t.Rev-1); err != nil {
 			return failTask(stdout, stderr, opts, "task", err)
+		}
+		recordStatusEvent(root, t.ID, *agent, from, t.Status)
+		if cfg.Tasks.CheckpointOnPhaseEnd && phaseEnding(t.Status) {
+			if t, err = task.Checkpoint(root, t.ID, *agent); err != nil {
+				return failTask(stdout, stderr, opts, "task", err)
+			}
 		}
 		_ = task.Board(root)
 		return emit(stdout, stderr, opts, Result{OK: true, Command: "task", TaskID: t.ID, Details: toMap(t)}, ExitOK)
@@ -156,6 +174,28 @@ func cmdTask(opts options, args []string, stdout, stderr io.Writer) int {
 	}
 }
 
+// phaseEnding 标记一个开发阶段收尾的状态，用于 tasks.checkpoint_on_phase_end。
+func phaseEnding(status string) bool {
+	switch status {
+	case task.StatusValidating, task.StatusReview, task.StatusIntegrating, task.StatusDone:
+		return true
+	}
+	return false
+}
+
+func recordStatusEvent(root, id, holder, from, to string) {
+	kind := ""
+	switch {
+	case to == task.StatusBlocked:
+		kind = efficiency.KindBlock
+	case from == task.StatusBlocked:
+		kind = efficiency.KindUnblock
+	}
+	if kind != "" {
+		efficiency.Record(root, efficiency.Event{Kind: kind, TaskID: id, Holder: holder, Detail: from + "->" + to})
+	}
+}
+
 func cmdLease(opts options, args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		return emit(stdout, stderr, opts, Result{Command: "lease", ErrorCode: ExitUsage, Message: "usage: vcf lease acquire|renew|release"}, ExitUsage)
@@ -165,19 +205,38 @@ func cmdLease(opts options, args []string, stdout, stderr io.Writer) int {
 	f := flag.NewFlagSet("lease", flag.ContinueOnError)
 	id := f.String("id", "", "任务 ID")
 	holder := f.String("holder", "agent", "持有者")
-	minutes := f.Int("minutes", 120, "租约分钟")
+	minutes := f.Int("minutes", 0, "租约分钟（默认取 tasks.lease_minutes）")
 	if err := f.Parse(args[1:]); err != nil {
 		return emit(stdout, stderr, opts, Result{Command: "lease", ErrorCode: ExitUsage, Message: err.Error()}, ExitUsage)
 	}
+	cfg, _, err := config.Load(root)
+	if err != nil {
+		return fail(stdout, stderr, opts, "lease", err)
+	}
+	if *minutes == 0 {
+		*minutes = cfg.Tasks.LeaseMinutes
+	}
 	var t *task.Task
-	var err error
 	switch sub {
-	case "acquire":
-		t, err = task.AcquireLease(root, *id, *holder, *minutes)
-	case "renew":
-		t, err = task.RenewLease(root, *id, *holder, *minutes)
+	case "acquire", "renew":
+		// lease 与 collab claim 都建立所有权，必须共用同一份并行名额，
+		// 否则换用 lease 就能绕过 agents.max_parallel。
+		if err := efficiency.AcquireHolder(root, efficiency.ResourceAgent, cfg.Agents.MaxParallel, *holder, time.Duration(*minutes)*time.Minute); err != nil {
+			return failTask(stdout, stderr, opts, "lease", err)
+		}
+		if sub == "acquire" {
+			t, err = task.AcquireLease(root, *id, *holder, *minutes)
+		} else {
+			t, err = task.RenewLease(root, *id, *holder, *minutes)
+		}
+		if err != nil {
+			efficiency.ReleaseHolder(root, efficiency.ResourceAgent, *holder)
+		}
 	case "release":
 		t, err = task.ReleaseLease(root, *id, *holder)
+		if err == nil {
+			efficiency.ReleaseHolder(root, efficiency.ResourceAgent, *holder)
+		}
 	default:
 		return emit(stdout, stderr, opts, Result{Command: "lease", ErrorCode: ExitUsage, Message: "unknown subcommand: " + sub}, ExitUsage)
 	}

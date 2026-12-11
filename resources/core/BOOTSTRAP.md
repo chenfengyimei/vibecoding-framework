@@ -19,6 +19,38 @@
 3. 生成 config（default/project/local）→ 完整性检查 → 写 MANIFEST 与 VERSION。
 4. 会话启动恢复顺序：AGENTS.md → 框架版本 → Git 分支 → 未完成任务 → task.json → CHECKPOINT → PROGRESS → 核对代码与 Commit → 未提交修改 → 已执行测试 → 恢复状态。
 
+## Agent 启动协议
+每次新会话按顺序执行，任一必要条件不满足即暂停并报告，不得自行猜测补齐：
+
+1. 读取根 AGENTS.md 与当前目录适用的局部 AGENTS.md。
+2. 读取 `.vibecoding/README.md` 与 VERSION，确认框架版本与运行模式。
+3. 识别仓库与当前分支（`vcf git status`）。
+4. 确认 Worktree 路径；多任务并行时确认自己只在被分配的工作区内。
+5. 检查未提交修改，确认不会覆盖他人成果。
+6. 查未完成任务（`vcf task list` / `vcf task board`）。
+7. 确认 Task ID；无任务分配时停止并请求分配，不自行创建分支。
+8. 读 task.json → CHECKPOINT.md → PROGRESS.md → DECISIONS.md。
+9. 核对代码与检查点 Commit 是否一致；不一致以实际 Git 与文件为准并记录差异。
+10. 确认任务占用与租约（`vcf collab claim`），确认文件修改范围（owned_paths）。
+11. 确认已执行测试与证据是否仍然有效，不重跑已通过测试。
+12. 输出启动报告，获得许可后开始开发。
+
+## Agent 启动报告
+开始任务前统一报告以下字段，缺失项写"未确认"而不是省略：
+
+```text
+Agent Identity:
+Task ID:
+Repository:
+Current Branch:
+Worktree:
+Task Scope:
+Assigned Files:
+Git Status:
+Dependencies:
+Permission Status:
+```
+
 ## Decision Rules
 - 模式选择：有 CLI 用 A（`vcf init`）；无 CLI 用 B（`vcf init --mode b` 或解压规则包）。
 - 检测到未完成任务 → 先恢复（`vcf task resume`），不无条件重规划/重扫/重跑已通过测试。
@@ -36,6 +68,7 @@
 ## Verification
 - `vcf doctor --json` / `vcf status --json` 确认目录完整、版本一致、Git 状态。
 - `vcf validate repo` 检查八要素 README 与 MANIFEST SHA-256。
+- `vcf hooks status` 确认本地门禁已安装；未安装时提示执行 `vcf hooks install`。
 
 ## Related Documents
 - [PRINCIPLES.md](PRINCIPLES.md)、[PROJECT_INTELLIGENCE.md](PROJECT_INTELLIGENCE.md)、[LONG_RUNNING_TASKS.md](LONG_RUNNING_TASKS.md)、[CONTEXT_MANAGEMENT.md](CONTEXT_MANAGEMENT.md)

@@ -8,8 +8,10 @@ import (
 	"os"
 	"runtime"
 	"strconv"
+	"strings"
 	"time"
 
+	"github.com/chenfengyimei/vibecoding-framework/internal/efficiency"
 	"github.com/chenfengyimei/vibecoding-framework/internal/git"
 	"github.com/chenfengyimei/vibecoding-framework/internal/version"
 )
@@ -66,6 +68,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 	git.SetTimeout(time.Duration(opts.timeout) * time.Second)
 
 	cmd := rest[0]
+	// 一次 CLI 调用即 Agent 的一次工具调用，构成 SPEC §11 效率报告的分母。
+	// hooks run 由 git 自动触发，不是 Agent 的调用，计入会虚高。
+	if cmd != "help" && cmd != "version" && cmd != "hooks" {
+		efficiency.Record(projectRoot(opts), efficiency.Event{Kind: efficiency.KindTool, Command: strings.Join(rest, " ")})
+	}
 	switch cmd {
 	case "version":
 		return emit(stdout, stderr, opts, Result{
@@ -98,10 +105,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdGit(opts, rest[1:], stdout, stderr)
 	case "guard":
 		return cmdGuard(opts, rest[1:], stdout, stderr)
+	case "hooks":
+		return cmdHooks(opts, rest[1:], stdout, stderr)
 	case "test":
 		return cmdTest(opts, rest[1:], stdout, stderr)
 	case "collab":
 		return cmdCollab(opts, rest[1:], stdout, stderr)
+	case "efficiency":
+		return cmdEfficiency(opts, rest[1:], stdout, stderr)
+	case "audit":
+		return cmdAudit(opts, rest[1:], stdout, stderr)
 	case "config":
 		return cmdConfig(opts, rest[1:], stdout, stderr)
 	case "validate":
@@ -189,7 +202,7 @@ func printHelp(w io.Writer, jsonOut bool) {
 			OK:      true,
 			Command: "help",
 			Details: map[string]any{
-				"commands": []string{"version", "help", "init", "doctor", "status", "scan", "task", "lease", "git", "guard", "test", "collab", "config", "validate", "update", "acceptance", "self"},
+				"commands": []string{"version", "help", "init", "doctor", "status", "scan", "task", "lease", "git", "guard", "hooks", "test", "collab", "efficiency", "audit", "config", "validate", "update", "acceptance", "self"},
 				"flags":    []string{"--json", "--project", "--timeout"},
 			},
 		})
@@ -211,8 +224,11 @@ Commands:
   lease     acquire|renew|release 任务租约（--id --holder --minutes）
   git       status|start|preflight|commit|push|sync|integrate|recover|cleanup|worktree
   guard     check --op 危险操作权限裁决
+  hooks     install|uninstall|status 安装 Git 门禁钩子（不覆盖已有钩子）
   test      plan|run|evidence|invalidate 测试治理（--task --level --command）
   collab    claim|release|check|integrator 多 Agent 协作
+  efficiency report|resources 效率报告与并发名额（--task --write）
+  audit     new|defect|check|round|feature|status|report|list 终局质量审计
   config    get|set|validate 配置（--key --value）
   validate  config|docs|repo|task|all 统一验证引擎
   update    check|apply|rollback 框架升级与回滚（--source --backup-id）

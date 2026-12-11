@@ -138,6 +138,10 @@ func ClampSafetyFloor(cfg *Config) []string {
 		cfg.Security.AllowExternalPublish = false
 		warnings = append(warnings, "security.allow_external_publish")
 	}
+	if !cfg.Agents.RequireDisjointPaths {
+		cfg.Agents.RequireDisjointPaths = true
+		warnings = append(warnings, "agents.require_disjoint_paths")
+	}
 	return warnings
 }
 
@@ -149,8 +153,8 @@ func Validate(cfg Config) error {
 	if strings.TrimSpace(cfg.Git.BranchPrefix) == "" {
 		return fmt.Errorf("git.branch_prefix must not be empty")
 	}
-	if cfg.Testing.MaxRetriesSameCommand < 0 {
-		return fmt.Errorf("testing.max_retries_same_command must be >= 0")
+	if cfg.Testing.MaxRetriesSameCommand < 0 || cfg.Testing.MaxRetriesSameCommand > 1 {
+		return fmt.Errorf("testing.max_retries_same_command must be 0 or 1")
 	}
 	if cfg.Testing.MaxParallelTests < 1 {
 		return fmt.Errorf("testing.max_parallel_tests must be >= 1")
@@ -163,8 +167,8 @@ func Validate(cfg Config) error {
 	default:
 		return fmt.Errorf("tasks.default_level must be quick/standard/deep")
 	}
-	if cfg.Agents.MaxParallel < 1 {
-		return fmt.Errorf("agents.max_parallel must be >= 1")
+	if cfg.Agents.MaxParallel < 1 || cfg.Agents.MaxParallel > 2 {
+		return fmt.Errorf("agents.max_parallel must be 1 or 2")
 	}
 	if cfg.Efficiency.MaxParallelBuilds < 1 {
 		return fmt.Errorf("efficiency.max_parallel_builds must be >= 1")
@@ -177,6 +181,20 @@ func Validate(cfg Config) error {
 		if b, ok := v.(bool); ok && b {
 			return fmt.Errorf("safety floor %s must be false", k)
 		}
+	}
+	for _, k := range security.SafetyFloorTrueKeys {
+		v, err := GetKey(cfg, k)
+		if err != nil {
+			return err
+		}
+		if b, ok := v.(bool); ok && !b {
+			return fmt.Errorf("safety floor %s must be true", k)
+		}
+	}
+	switch cfg.Git.WorktreePolicy {
+	case "auto", "reuse", "isolated":
+	default:
+		return fmt.Errorf("git.worktree_policy must be auto/reuse/isolated")
 	}
 	return nil
 }

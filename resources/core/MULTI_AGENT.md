@@ -17,16 +17,42 @@
 - 创建 Worktree 前先把任务状态提交到基础分支，否则 Worktree 内没有 task.json，任务感知命令不可用。
 
 ## Workflow
-1. 规划分工 → 确认 owned_paths 互不相交（require_disjoint_paths）。
-2. `vcf lease acquire --id <TASK>` 获取所有权；并行 Agent ≤ 2。
+1. 规划分工 → 确认 owned_paths 互不相交（require_disjoint_paths，安全底线不可关闭）。
+2. `vcf collab claim --task <TASK> --holder <agent>` 获取所有权与并行名额；名额上限 agents.max_parallel。
 3. 各自独立 Worktree 开发 → 阶段检查点 → 必要测试。
 4. 交接：`vcf task handoff --id <TASK>` 生成 HANDOFF.md 与结构化记录。
-5. 集成：指定 Integrator 执行 `vcf git integrate --target <branch>`。
+5. 集成：指定 Integrator 先 `vcf collab integrator --task <TASK>` 过门禁，再 `vcf git integrate --target <branch>`。
+6. 收尾 `vcf collab release --task <TASK> --holder <agent>` 归还租约与名额。
 
 ## Decision Rules
 - 是否并行：路径/接口/迁移是否重叠？重叠 → 顺序或协调，不无协调并行。
 - 接管：租约过期 + heartbeat 停止 + 分支 tip 未前进 → 才可接管；否则等待或协调。
 - Reviewer 只审核不改实现；Integrator 统一集成。
+
+## 特殊情况处理
+每种情况都有确定动作，不允许 Agent 临场自行决定：
+
+| 情况 | 处理 |
+| --- | --- |
+| 任务没有分支 | `vcf git start --task <TASK>`；无任务分配时停止并请求分配 |
+| 指定分支已存在 | 不覆盖、不重建、不切换到其他分支；确认归属后复用或请求协调 |
+| Worktree 已被占用 | 停止；确认占用者与租约，等待或另建独立任务 |
+| Agent 在错误分支 | 停止修改；先保存现场（检查点），再按分配切回正确分支 |
+| 工作区有未提交修改 | 不覆盖、不 clean；优先独立 Worktree，或先归属确认再提交 |
+| 两个任务改同一文件 | `vcf collab check --tasks A,B` 检出重叠 → 指定单一负责人、约定顺序与接口 |
+| 远程分支领先本地 | `vcf git sync` 安全同步；不 force push |
+| Agent 擅自创建了分支 | 记录到 PROGRESS.md；不删除他人分支，请求 Integrator 裁定 |
+| 提交到了错误分支 | 不用 reset --hard；优先可审计 Revert 或 cherry-pick 到正确分支后 Revert |
+| Agent 中途退出 | 保留现场；接管者先读 HANDOFF.md 与 CHECKPOINT.md |
+| 任务被取消 | `vcf task transition --to CANCELLED --reason "..."`，必须记录原因 |
+| 任务需要拆分 | 拆为独立子任务、子分支、子 Worktree；不为并行拆分高耦合代码 |
+| 合并出现冲突 | 生成冲突报告（退出码 5），保留原分支，安全终止 Merge |
+| 远程仓库不可访问 | 继续本地开发并报告；不无意义重试，不删本地分支 |
+| 两台设备同时开发 | 各自独立本地仓库与 Worktree，通过远程任务分支交换；禁止同一任务分支双设备同时改 |
+| 原 Agent 无法恢复上下文 | 以 task.json + CHECKPOINT + 实际 Git 为准重建；差异记入 PROGRESS.md |
+| 并行名额占满 | 退出码 8；等待或串行，不绕过 CLI 直接并发 |
+
+跨设备补充：禁止用云盘同步正在工作的 Worktree 作为代码同步机制；路径分隔符、文件名大小写、换行符与文件权限差异由 `.gitattributes` 与 CLI 统一处理，不手工改写。
 
 ## Forbidden Operations
 - 禁止同文件无协调并行、同时集成同目标分支。

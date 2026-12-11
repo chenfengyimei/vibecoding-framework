@@ -54,3 +54,8 @@ var SafetyFloorKeys = []string{
 	"security.allow_production_commands",
 	"security.allow_external_publish",
 }
+
+// SafetyFloorTrueKeys 是反向底线：必须保持 true，关掉等于放弃隔离保护。
+var SafetyFloorTrueKeys = []string{
+	"agents.require_disjoint_paths",
+}

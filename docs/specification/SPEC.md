@@ -127,7 +127,7 @@ User-Project/
 │  ├─ toolchains/      generic python javascript typescript rust go java kotlin csharp cpp swift dart unity monorepo
 │  ├─ config/          default.json project.json local.json
 │  ├─ project/         项目知识中心
-│  ├─ state/           tasks/ integrations/ reports/ archive/ WORKBOARD.md
+│  ├─ state/           tasks/ integrations/ reports/ archive/ audits/ WORKBOARD.md
 │  ├─ runtime/         cache/{project,testing} locks logs temporary backups downloads
 │  └─ bin/             可选本地 CLI（默认不提交）
 └─ src/ tests/ ...     用户原有内容，不迁移
@@ -315,6 +315,20 @@ Conventional Commits：`type(scope): message [TASK-ID]`。按逻辑单元提交�
 
 不覆盖用户未提交修改；不删未合并分支；不用强制重置掩盖问题；优先可审计 Revert；操作前保存检查点；失败保留现场与报告。已合并分支默认保留，不自动删除历史。
 
+### 8.8 本地钩子门禁
+
+安全底线不能只在 Agent 调用 CLI 时生效。`vcf hooks install` 在 `core.hooksPath` 或 Git common directory 下安装 pre-commit / commit-msg / pre-push，使 Agent 直接使用原生 git 时同样受约束。钩子文件是薄壳，判定逻辑在 CLI（`vcf hooks run <name>`）以便测试覆盖。
+
+| 钩子 | 拦截 | 退出码 |
+| --- | --- | --- |
+| pre-commit | 受保护分支直接提交；暂存区含密钥/凭证文件 | 6 |
+| commit-msg | 任务分支缺少任务 ID（非任务分支不约束） | 2 |
+| pre-push | 推送受保护分支；删除远程分支；非快进推送 | 6 |
+
+已存在的非 VCF 钩子必须保留并报告，不得覆盖；`vcf hooks uninstall` 只删除带 VCF 标记的文件；重复安装幂等。
+
+**本地钩子不等于远程分支保护**：钩子可被 `--no-verify` 绕过，也可能因缺少 CLI 失效。受保护分支的最终防线必须由远程仓库权限提供；规则必须显式区分「Agent 行为规范」「本地自动检查」「远程权限控制」三层，不得宣称本地钩子等价于远程保护。
+
 ---
 
 ## 第九章 S05 智能测试
@@ -363,7 +377,9 @@ L4 不得成为普通任务默认等级。
 
 上下文：不每次重读整个项目；优先 AGENTS.md → VCF README → 当前任务 → 相关地图 → 涉及模块 → 直接依赖；必要时才扩大。工具调用：禁止重复只读命令、反复搜同文件、每改重扫、重复装依赖/构建/生成无价值报告、多 Agent 重复分析；鼓励批量读写、组合命令、用地图/增量 Diff/已有结果/检查点。
 
-资源并发默认：并行 Agent ≤2、重型测试 1、重型构建 1、避免 E2E 并发、同任务 1 主执行者；可由 project.json 调整。不得为并行导致资源严重竞争。Deep 任务记录效率报告（Agent 数、工具调用、测试次数、重复测试、构建、耗时、阻塞、瓶颈），目的是识别无效工作而非限制 Token。
+资源并发默认：并行 Agent ≤2、重型测试 1、重型构建 1、避免 E2E 并发、同任务 1 主执行者；可由 project.json 调整。**上限必须跨进程强制生效**：`agents.max_parallel` 在认领任务时占用具名名额，`testing.max_parallel_tests`、`efficiency.max_parallel_builds` 在执行前占用编号槽位；占满返回 8。名额与槽位靠 TTL 过期回收，进程崩溃不得永久占用。不得为并行导致资源严重竞争。
+
+Deep 任务记录效率报告（Agent 数、工具调用、测试次数、重复测试、构建、耗时、阻塞、瓶颈），由 `vcf efficiency report` 从 `runtime/logs/events.jsonl` 的真实事件聚合，不得估算或编造。缓存命中不计为重复测试；钩子自动触发不计为 Agent 工具调用。目的是识别无效工作而非限制 Token。
 
 ---
 
@@ -382,6 +398,18 @@ L4 不得成为普通任务默认等级。
 依赖：先判断现有依赖是否满足 → 评估必要性 → 兼容性 → 更新锁文件 → 记录理由 → 按项目策略安装审批。
 
 质量审核（交付前）：功能正确性、架构一致性、代码质量、类型接口、异常、安全、性能风险、测试覆盖、文档一致性、Git 状态、任务状态。REPORT.md 含 Task Summary/Implemented Changes/Modified Files/Architecture Changes/Git Information/Testing Evidence/Security Review/Known Limitations/Remaining Risks/Final Status。**不得将未执行测试描述为通过，不得将未解决问题描述为已修复。**
+
+### 13.5 终局质量审计
+
+项目收尾或发布前执行 `vcf audit`，权威状态存 `state/audits/<AUDIT-ID>/audit.json`。
+
+- 先建立功能清单，再分层测试；文档与代码不一致时以代码为审计对象并登记为缺陷。
+- 缺陷按 P0（致命，阻止发布）/P1（高，必须修复并回归）/P2（中，修复或明确接受风险）/P3（低，纳入收尾）登记，记录位置、复现、预期、实际、根因、修复与回归结论。
+- 验收清单覆盖功能/代码/安全/稳定性/发布五类，初始全部 `not_run`。`pass` 必须带证据；`not_run`/`na` 必须带原因。
+- 必须完成 **三轮不同视角**的主动缺陷挖掘（功能与业务逻辑 / 代码与系统逻辑 / 攻击者与极端用户），重复视角不计新一轮。
+- 结论由数据推导，不得声明：**FAIL** = 存在未闭环 P0/P1 或任一验收项 fail；**CONDITIONAL PASS** = 无阻塞但有未闭环 P2/P3、已接受风险、未执行项或挖掘不足三轮，且必须列出全部限制条件；**PASS** = 全部验收项有证据通过、无未闭环缺陷、三轮齐备。
+- **声称 fixed 但回归不是 pass 不算闭环；P0/P1 不接受风险豁免。**
+- 交付物：FINAL_ACCEPTANCE_REPORT、TEST_CASE_MATRIX、BUGS_AND_RISKS、CODE_AUDIT_REPORT、RELEASE_CHECKLIST、QA_PROGRESS。未记录内容显式标注，不得编造测试数据。
 
 ---
 
@@ -416,7 +444,7 @@ CLI semver、规则 semver、状态 schema 整数三轴独立。读者兼容旧�
 
 所有命令输出统一 JSON（`--json`）：`{ok, command, task_id, error_code, message, details, next_action}`。退出码：0 成功、2 参数/配置错误、3 前置条件不满足、4 Git 失败、5 冲突/需人工、6 权限/认证失败、7 非法状态转换、8 任务锁占用、9 验证失败；1 保留内部错误。
 
-命令面（详见 [CLI.md](../cli/CLI.md)）：init、doctor/status、scan、config、task、lease、git、test、validate、update、acceptance、guard、self。模式 B 下除人工校验外均不可用。
+命令面（详见 [CLI.md](../cli/CLI.md)）：init、doctor/status、scan、config、task、lease、git、guard、hooks、test、collab、efficiency、audit、validate、update、acceptance、self。模式 B 下除人工校验外均不可用。
 
 统一要求：路径规范化；Git 用参数数组（禁 shell 拼接不可信输入）；明确超时；错误信息可供 Agent 读取；不静默忽略失败；写操作原子化并可回滚。
 
@@ -425,6 +453,8 @@ CLI semver、规则 semver、状态 schema 整数三轴独立。读者兼容旧�
 ## 第十六章 配置规范
 
 优先级：内置默认 → config/default.json → config/project.json → config/local.json → CLI 显式参数。配置必须有 schema_version；升级不覆盖用户设置。**安全底线不可被普通配置解除**；project.json 只能收紧。default.json 覆盖 git/testing/tasks/agents/efficiency/security 各域（见 resources/config/default.json）。
+
+**每个声明的配置键必须有读取方。** 只校验、只落盘而无人消费的键是假契约，比不提供更误导；新增键必须同时提交「改配置 → 行为改变」的测试。无法强制执行的语义不得作为配置键暴露。反向底线（如 `agents.require_disjoint_paths`）必须保持 true，配置置 false 时钳回并告警。
 
 ---
 
@@ -441,6 +471,7 @@ CLI semver、规则 semver、状态 schema 整数三轴独立。读者兼容旧�
 | M6 | 任务锁、多 worktree、交接、Integrator | M01–M07 |
 | M7 | validate、update/rollback、acceptance、模式 B 清单 | U01–U07 |
 | M8 | 发布流水线、SHA256SUMS、规则包、GATE、行为取证、自举 | B01–B06、P01–P05、GATE |
+| M9 | 配置全量接线、Git 钩子门禁、效率报告与并发闸门、终局质量审计 | C01–C10、H01–H06、E01–E05、Q01–Q08 |
 
 ---
 
@@ -456,6 +487,10 @@ CLI semver、规则 semver、状态 schema 整数三轴独立。读者兼容旧�
 - **U01–U07 升级**：正常升级/保留 project.json/保留地图手写/未完成任务完整/框架修改冲突报告/失败恢复/回滚不碰项目数据。
 - **P01–P05 跨平台**：Windows/macOS 初始化 Git Worktree 状态、同远程分支交接、路径大小写换行、缓存环境隔离。
 - **B01–B06 行为**：小变量修改、局部 Bug、完整功能、多分支并行、长程恢复、无人值守。固定 prompt + fixture + 证据包，人工判定。
+- **C01–C10 配置生效**：default_level / lease_minutes / checkpoint_on_phase_end / allow_result_reuse / max_retries_same_command / run_after_change_batch / git.enabled / worktree_policy / 隔离底线不可关闭 / 安全 guard 读配置。每项断言「改配置 → 行为改变」。
+- **H01–H06 钩子门禁**：受保护分支提交被拒、密钥暂存被拒、任务分支缺 ID 被拒、强推与删远程分支被拒、不覆盖已有钩子、真实 git commit 被拦。
+- **E01–E05 效率与并发**：事件计数真实、重复测试与复用区分、槽位/名额跨进程占满返回 8、TTL 过期回收、报告可写入 REPORT.md。
+- **Q01–Q08 终局审计**：新审计不得 PASS、未闭环 P0/P1 判 FAIL、fixed 无回归不算闭环、P0 不可风险豁免、pass 需证据、not_run 需原因并降级、三轮视角必须不同、六份交付物齐备且缺失显式标注。
 
 ---
 

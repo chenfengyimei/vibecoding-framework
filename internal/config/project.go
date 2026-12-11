@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/chenfengyimei/vibecoding-framework/internal/persistence"
 	"github.com/chenfengyimei/vibecoding-framework/internal/platform"
 	"github.com/chenfengyimei/vibecoding-framework/internal/security"
 )
@@ -23,7 +24,7 @@ func SetProjectOverride(projectRoot, key, value string) ([]string, error) {
 	} else if !os.IsNotExist(err) {
 		return nil, err
 	}
-	m["schema_version"] = float64(1)
+	m["schema_version"] = float64(persistence.CurrentSchemaVersion)
 
 	parts := strings.Split(key, ".")
 	cur := m
@@ -49,6 +50,18 @@ func SetProjectOverride(projectRoot, key, value string) ([]string, error) {
 		if sub, ok := m[fp[0]].(map[string]any); ok {
 			if b, ok := sub[fp[1]].(bool); ok && b {
 				sub[fp[1]] = false
+				warnings = append(warnings, floor)
+			}
+		}
+	}
+	for _, floor := range security.SafetyFloorTrueKeys {
+		fp := strings.Split(floor, ".")
+		if len(fp) != 2 {
+			continue
+		}
+		if sub, ok := m[fp[0]].(map[string]any); ok {
+			if b, ok := sub[fp[1]].(bool); ok && !b {
+				sub[fp[1]] = true
 				warnings = append(warnings, floor)
 			}
 		}

@@ -137,8 +137,61 @@
 8. 集成前置条件失败时泄漏 journal，误报可恢复状态。
 9. 源码在 Windows 检出即 CRLF，`embed.FS` 嵌入 CRLF，各平台构建产物哈希不一致。
 
+## M9（v1.1.0）：治理能力补完 — 已实现，尚未发布
+
+按 SPEC 逐条核对实现（而非核对文档）时发现的第二类缺口：**声明了但没有代码支撑**。三项，全部已修并加断言。
+
+### 1. 配置大面积空转（SPEC §11 / §16）
+
+`config.Load` 此前只出现在 gitgov、bootstrap、acceptance、cli、validation。`internal/task`、`internal/testing`、`internal/collaboration`、`internal/intelligence` **四个包完全不读配置**。24 个键里只有 4 个真正驱动行为（`git.branch_prefix`、`delete_merged_branches`、`allow_force_push`、`allow_reset_hard`）。
+
+具体证据：`task_commands.go` 硬编码 `level="standard"` 与 `minutes=120`；`internal/testing/testing.go` 无 config 引用。SPEC §11 明写并发上限「可由 project.json 调整」，实际调整无效。
+
+这与 1.0.0 删除 `--no-color`/`--yes` 时确立的原则直接冲突——当时的理由是「保留假契约比不提供更具误导性」，却漏了十几个假配置键。
+
+处置：逐项接线（见 CHANGELOG 1.1.0），并在 `internal/cli/config_behavior_test.go` 为每项加「改配置 → 行为改变」断言。`agents.require_disjoint_paths` 归入反向安全底线，不可关闭。**没有安全漏洞**：危险项此前就被硬钳为 false 且代码无条件拒绝，缺陷方向是「用户改了值系统静默不理会」。
+
+### 2. 安全底线只在 Agent 自愿调用 CLI 时生效（SPEC §8.6）
+
+`vcf guard check` 是查询接口，Agent 不调用就没有约束；直接用原生 `git commit` / `git push --force` 完全绕过。规格把底线写成「编译进二进制」，但二进制不参与真实 git 流程。
+
+处置：新增 `vcf hooks install|uninstall|status`，判定逻辑在 CLI（`hooks run <name>`）、钩子文件为薄壳。pre-commit 拦受保护分支提交与暂存密钥；commit-msg 只在任务分支要求任务 ID；pre-push 拦受保护分支推送、删远程分支、非快进推送。
+
+取证：`TestInstalledHookActuallyBlocksRealCommit` 构建真实 CLI、安装钩子、执行真实 `git commit`，断言命令失败且原因透传。`TestInstallUninstallNeverTouchesForeignHooks` 断言用户自有钩子逐字节不变。`TestHooksRespectCoreHooksPath` 断言装在 `core.hooksPath`。
+
+**明确未获得**：本地钩子可被 `--no-verify` 绕过，也可能因换机器缺少 CLI 失效。受保护分支的最终防线仍须远程仓库权限配置。规则与文档已显式区分三层，不宣称等价。
+
+### 3. S08 效率报告完全缺失（SPEC §11）
+
+规格要求「Deep 任务记录效率报告（Agent 数、工具调用、测试次数、重复测试、构建、耗时、阻塞、瓶颈）」，`TOOL_EFFICIENCY.md` 也写了，但没有任何代码采集或聚合，`internal/efficiency` 包不存在。
+
+处置：新建 `internal/efficiency`，事件追加 `runtime/logs/events.jsonl`，`vcf efficiency report` 聚合真实计数，`--write` 追加到 REPORT.md。缓存命中不计重复测试，钩子触发不计工具调用。同时提供跨进程资源闸门，使 `max_parallel_tests`/`max_parallel_builds`/`agents.max_parallel` 从声明变为强制（占满返回 8，TTL 过期回收）。
+
+### 4. 顺带补上的能力：终局质量审计（SPEC 新增 §13.5）
+
+原规格只有交付前质量审核清单，没有可持久化、可判定的审计机制。新增 `internal/quality` 与 `vcf audit`：P0–P3 缺陷登记、17 项验收清单（初始全部 `not_run`）、三轮不同视角主动挖掘、六份交付物。
+
+结论由数据推导，不可声明：**声称 fixed 但回归非 pass 不算闭环；P0/P1 不接受风险豁免；挖掘不足三轮自动降级**。这是把第十九章「不得用文档完成度代替功能完成度」变成机器判定。
+
+### M9 验证状态
+
+| 项 | 状态 | 证据 |
+| --- | --- | --- |
+| C01–C10 配置生效 | PASS | `internal/cli/config_behavior_test.go` |
+| H01–H06 钩子门禁 | PASS | `internal/git/hooks_test.go`，含真实 git commit 拦截 |
+| E01–E05 效率与并发 | PASS | `internal/efficiency/{efficiency,gate}_test.go` |
+| Q01–Q08 审计判定 | PASS | `internal/quality/quality_test.go` |
+| 全量回归 | PASS | `go vet ./...` + `go test ./... -count=1`，22 个包 |
+| governance 现场套件 | PASS | 新项目 GV01 记为待办；装钩子后转机器通过（`TestGovernanceHooksCaseClearsAfterInstall`） |
+| 跨平台 CI | **未执行** | 尚未推送 tag，四平台矩阵未跑 |
+| 真实大型项目接入 | **未执行** | 待所有者接入验证 |
+| 发布 | **未执行** | v1.1.0 未打 tag、未发布 |
+
 ## 已知限制
 
 - `vcf update --release` 只做规则包 SHA-256 校验与文件分类，不做 CLI 二进制自升级；二进制需按 [INSTALL.md](INSTALL.md) 手工替换。
 - `validate docs` 校验 `.vibecoding/` 各目录 README 八要素，不校验 `docs/architecture/` 与实现的语义一致性（后者由人工评审与导航更新规则约束）。
 - `acceptance` 是项目现场就绪判定，不重跑里程碑用例；里程碑用例由 `go test` 断言。
+- 本地 Git 钩子可被 `--no-verify` 绕过，不等于远程分支保护；`vcf hooks install` 是显式步骤，`init` 不隐式写入用户 git 钩子目录。
+- 并发闸门是 advisory 文件锁：绕过 CLI 直接并发跑重型命令不受约束；进程被强杀时名额靠 TTL 过期回收，不是立即释放。
+- `vcf audit` 的验收项与挖掘轮次由 Agent 记录，CLI 只校验证据字段是否齐全与结论是否自洽，不代替 Agent 实际执行测试。

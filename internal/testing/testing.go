@@ -12,9 +12,12 @@ import (
 	"path/filepath"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
+	"github.com/chenfengyimei/vibecoding-framework/internal/config"
+	"github.com/chenfengyimei/vibecoding-framework/internal/efficiency"
 	"github.com/chenfengyimei/vibecoding-framework/internal/intelligence"
 	"github.com/chenfengyimei/vibecoding-framework/internal/persistence"
 	"github.com/chenfengyimei/vibecoding-framework/internal/task"
@@ -216,9 +219,14 @@ func Fingerprint(root string, files []string) string {
 }
 
 // Run 执行项目声明的命令，复用有效缓存，落证据。命令来自项目配置，经 shell 执行。
+// 复用开关、重复上限与并发槽位均由配置驱动（SPEC §9.3/§9.4/§11）。
 func Run(root, taskID, command, scope, level string, sourceFiles, testFiles, lockFiles []string, timeout time.Duration) (*Evidence, error) {
 	if timeout <= 0 {
 		timeout = 120 * time.Second
+	}
+	cfg, _, err := config.Load(root)
+	if err != nil {
+		return nil, err
 	}
 	in := CacheInput{
 		Command:           command,
@@ -231,13 +239,27 @@ func Run(root, taskID, command, scope, level string, sourceFiles, testFiles, loc
 		ConfigHash:        Fingerprint(root, []string{".vibecoding/config/project.json"}),
 	}
 	key := CacheKey(in)
-	if prev, ok := LookupCache(root, key); ok {
-		reused := *prev
-		reused.ReusedFrom = prev.EvidenceID
-		reused.At = time.Now().UTC().Format(time.RFC3339)
-		_ = Record(root, taskID, &reused)
-		return &reused, nil
+	if cfg.Testing.AllowResultReuse {
+		if prev, ok := LookupCache(root, key); ok {
+			reused := *prev
+			reused.ReusedFrom = prev.EvidenceID
+			reused.At = time.Now().UTC().Format(time.RFC3339)
+			_ = Record(root, taskID, &reused)
+			efficiency.Record(root, efficiency.Event{Kind: efficiency.KindTestReused, TaskID: taskID, Command: command})
+			return &reused, nil
+		}
 	}
+
+	if n := attempts(root, key); n > cfg.Testing.MaxRetriesSameCommand {
+		return nil, fmt.Errorf("identical command already failed %d times (max_retries_same_command=%d); change the diagnosis instead of retrying",
+			n, cfg.Testing.MaxRetriesSameCommand)
+	}
+
+	slot, err := efficiency.AcquireSlot(root, efficiency.ResourceTest, cfg.Testing.MaxParallelTests, taskID, timeout+30*time.Second, timeout)
+	if err != nil {
+		return nil, err
+	}
+	defer slot.Release()
 
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
@@ -272,8 +294,37 @@ func Run(root, taskID, command, scope, level string, sourceFiles, testFiles, loc
 		StdoutDigest: hex.EncodeToString(digest[:]),
 		At:           time.Now().UTC().Format(time.RFC3339),
 	}
+	if exit == 0 {
+		clearAttempts(root, key)
+	} else {
+		bumpAttempts(root, key)
+	}
+	efficiency.Record(root, efficiency.Event{Kind: efficiency.KindTest, TaskID: taskID, Command: command, DurationMS: dur})
 	if recErr := Record(root, taskID, ev); recErr != nil {
 		return ev, recErr
 	}
 	return ev, nil
 }
+
+func attemptsPath(root, key string) string {
+	return filepath.Join(cacheDir(root), key+".attempts")
+}
+
+func attempts(root, key string) int {
+	data, err := os.ReadFile(attemptsPath(root, key))
+	if err != nil {
+		return 0
+	}
+	n, err := strconv.Atoi(strings.TrimSpace(string(data)))
+	if err != nil {
+		return 0
+	}
+	return n
+}
+
+func bumpAttempts(root, key string) {
+	_ = os.MkdirAll(cacheDir(root), 0o755)
+	_ = os.WriteFile(attemptsPath(root, key), []byte(strconv.Itoa(attempts(root, key)+1)), 0o644)
+}
+
+func clearAttempts(root, key string) { _ = os.Remove(attemptsPath(root, key)) }

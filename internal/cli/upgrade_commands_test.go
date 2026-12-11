@@ -147,8 +147,25 @@ func TestAcceptanceSuites(t *testing.T) {
 	if code != ExitOK || !r.OK {
 		t.Fatalf("acceptance all failed: %+v", r)
 	}
-	if r.Details["manual_pending"] != float64(6) {
-		t.Fatalf("expected 6 manual behavior cases, got %v", r.Details["manual_pending"])
+	cases, _ := r.Details["cases"].([]any)
+	manual := map[string]bool{}
+	for _, c := range cases {
+		cm, _ := c.(map[string]any)
+		if cm["manual"] == true {
+			manual[cm["id"].(string)] = true
+		}
+	}
+	for _, id := range []string{"B01", "B02", "B03", "B04", "B05", "B06"} {
+		if !manual[id] {
+			t.Fatalf("行为验收 %s 必须是人工判定项", id)
+		}
+	}
+	// 全新项目未安装钩子：GV01 是显式加固待办，不阻塞就绪判定。
+	if !manual["GV01"] {
+		t.Fatal("未安装钩子时 GV01 应记为待办")
+	}
+	if len(manual) != 7 {
+		t.Fatalf("待办项应为 6 个行为用例 + GV01，实际 %v", manual)
 	}
 	if r.Details["evidence_dir"] == "" {
 		t.Fatal("--record did not report evidence dir")

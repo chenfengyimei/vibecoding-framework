@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/chenfengyimei/vibecoding-framework/internal/git"
 	"github.com/chenfengyimei/vibecoding-framework/internal/platform"
 	"github.com/chenfengyimei/vibecoding-framework/internal/version"
 )
@@ -49,6 +50,18 @@ var frameworkDirs = []string{"core", "adapters", "templates", "schemas", "toolch
 // Root 返回 .vibecoding 绝对路径。
 func Root(projectRoot string) string {
 	return filepath.Join(projectRoot, DirName)
+}
+
+// LockDir 返回跨 worktree 共享的锁目录。同一仓库的多个 worktree 必须看到同一把锁，
+// 因此优先放在 Git common directory；非仓库回退到本地 runtime。
+func LockDir(projectRoot string) string {
+	if cd, err := git.CommonDir(projectRoot); err == nil && cd != "" {
+		if !filepath.IsAbs(cd) {
+			cd = filepath.Join(projectRoot, cd)
+		}
+		return filepath.Join(cd, "vcf", "locks")
+	}
+	return filepath.Join(Root(projectRoot), "runtime", "locks")
 }
 
 // Materialize 将嵌入资源物化到项目 .vibecoding/，生成项目/状态/运行目录与 MANIFEST。
@@ -170,11 +183,12 @@ func writeProjectDirs(root string) error {
 		"project/modules/README.md":     eight("project/modules/", "大型模块专属知识", "按模块存放深度知识", "Agent", "project/modules/"),
 		"project/conventions/README.md": eight("project/conventions/", "项目工程约定", "记录项目自身编码与目录约定", "用户/Agent", "project/conventions/"),
 		"project/decisions/README.md":   eight("project/decisions/", "架构决策记录", "存放 ADR", "用户/Agent", "project/decisions/"),
-		"state/README.md":               eight("state/", "长程任务状态", "tasks/integrations/reports/archive 与 WORKBOARD", "task/Agent", "state/"),
+		"state/README.md":               eight("state/", "长程任务状态", "tasks/integrations/reports/archive/audits 与 WORKBOARD", "task/Agent", "state/"),
 		"state/tasks/README.md":         eight("state/tasks/", "任务目录", "每任务一个子目录，task.json 为权威状态", "task", "state/tasks/"),
 		"state/integrations/README.md":  eight("state/integrations/", "多分支集成记录", "记录集成与冲突报告", "collaboration", "state/integrations/"),
 		"state/reports/README.md":       eight("state/reports/", "阶段与版本报告", "存放阶段/版本报告", "quality", "state/reports/"),
 		"state/archive/README.md":       eight("state/archive/", "已归档任务", "DONE 任务归档", "task", "state/archive/"),
+		"state/audits/README.md":        eight("state/audits/", "终局质量审计", "每次审计一个子目录，audit.json 为权威状态", "quality", "state/audits/"),
 		"runtime/README.md":             eight("runtime/", "本地运行数据", "cache/locks/logs/temporary/backups/downloads，不提交", "本地引擎", "runtime/"),
 		"bin/README.md":                 eight("bin/", "可选本地 CLI", "当前平台二进制，默认不提交", "发布程序", "bin/"),
 	}
@@ -185,7 +199,7 @@ func writeProjectDirs(root string) error {
 	}
 	for _, d := range []string{
 		"project/modules", "project/conventions", "project/decisions",
-		"state/tasks", "state/integrations", "state/reports", "state/archive",
+		"state/tasks", "state/integrations", "state/reports", "state/archive", "state/audits",
 		"runtime/cache/project", "runtime/cache/testing", "runtime/locks", "runtime/logs",
 		"runtime/temporary", "runtime/backups", "runtime/downloads", "bin",
 	} {

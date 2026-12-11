@@ -168,9 +168,30 @@ func TestLifecycleWithBuiltBinary(t *testing.T) {
 	vcf(t, bin, 0, p("git", "integrate", "--task", id, "--target", "main")...)
 	vcf(t, bin, 0, p("validate", "all")...)
 
+	// 治理机制在真实二进制里生效：装钩子后 GV01 转机器通过，且真实 git commit 被拦。
+	hooks := vcf(t, bin, 0, p("hooks", "install")...)
+	if hooks.Details["dir"] == "" {
+		t.Fatal("hooks install did not report dir")
+	}
+	if err := os.WriteFile(filepath.Join(root, "hook-probe.txt"), []byte("hook probe\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitCmd(t, root, "add", "hook-probe.txt")
+	probe := exec.Command("git", "commit", "-m", "feat: direct on protected main")
+	probe.Dir = root
+	probe.Env = gitEnv()
+	out, err := probe.CombinedOutput()
+	if err == nil {
+		t.Fatalf("protected-branch commit was not blocked by the installed hook:\n%s", out)
+	}
+	if !strings.Contains(string(out), "protected") {
+		t.Fatalf("block reason not surfaced to the user:\n%s", out)
+	}
+	gitCmd(t, root, "restore", "--staged", "hook-probe.txt")
+
 	acc := vcf(t, bin, 0, p("acceptance", "--suite", "all", "--record")...)
 	if acc.Details["manual_pending"] != float64(6) {
-		t.Fatalf("behavior cases must stay manual: %v", acc.Details["manual_pending"])
+		t.Fatalf("only the 6 behavior cases may stay manual: %v", acc.Details["manual_pending"])
 	}
 	if acc.Details["evidence_dir"] == "" {
 		t.Fatal("acceptance evidence not recorded")

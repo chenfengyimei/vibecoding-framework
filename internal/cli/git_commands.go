@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/chenfengyimei/vibecoding-framework/internal/config"
+	"github.com/chenfengyimei/vibecoding-framework/internal/efficiency"
 	"github.com/chenfengyimei/vibecoding-framework/internal/git"
 	"github.com/chenfengyimei/vibecoding-framework/internal/gitgov"
 )
@@ -52,6 +53,16 @@ func cmdGit(opts options, args []string, stdout, stderr io.Writer) int {
 	if *paths != "" {
 		owned = strings.Split(*paths, ",")
 	}
+	cfg, _, err := config.Load(root)
+	if err != nil {
+		return fail(stdout, stderr, opts, "git", err)
+	}
+	if !cfg.Git.Enabled && sub != "status" {
+		return emit(stdout, stderr, opts, Result{
+			Command: "git", ErrorCode: 3, Message: "git governance disabled by git.enabled",
+			NextAction: "Set git.enabled=true or follow mode B rules manually.",
+		}, 3)
+	}
 
 	switch sub {
 	case "status":
@@ -63,7 +74,15 @@ func cmdGit(opts options, args []string, stdout, stderr io.Writer) int {
 		if err != nil {
 			return failGit(stdout, stderr, opts, "git", err)
 		}
-		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: t.ID, Details: map[string]any{"branch": t.Branch, "base": t.BaseBranch}}, ExitOK)
+		details := map[string]any{"branch": t.Branch, "base": t.BaseBranch}
+		if cfg.Git.WorktreePolicy == "isolated" {
+			path, err := gitgov.Worktree(root, *id, *slug)
+			if err != nil {
+				return failGit(stdout, stderr, opts, "git", err)
+			}
+			details["worktree"] = path
+		}
+		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: t.ID, Details: details}, ExitOK)
 	case "preflight":
 		rep, err := gitgov.Preflight(root, *id)
 		if err != nil {
@@ -75,11 +94,23 @@ func cmdGit(opts options, args []string, stdout, stderr io.Writer) int {
 		if err != nil {
 			return failGit(stdout, stderr, opts, "git", err)
 		}
-		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: *id, Details: map[string]any{"commit": sha}}, ExitOK)
+		efficiency.Record(root, efficiency.Event{Kind: efficiency.KindCommit, TaskID: *id, Detail: sha})
+		details := map[string]any{"commit": sha}
+		// SPEC §8.4 任务分支默认自动 push；无远程或推送失败不影响已完成的本地提交。
+		if cfg.Git.AutoPushTaskBranches && git.RemoteExists(root, "origin") {
+			if pushErr := gitgov.Push(root, *id); pushErr != nil {
+				details["push_error"] = pushErr.Error()
+			} else {
+				details["pushed"] = true
+				efficiency.Record(root, efficiency.Event{Kind: efficiency.KindPush, TaskID: *id})
+			}
+		}
+		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: *id, Details: details}, ExitOK)
 	case "push":
 		if err := gitgov.Push(root, *id); err != nil {
 			return failGit(stdout, stderr, opts, "git", err)
 		}
+		efficiency.Record(root, efficiency.Event{Kind: efficiency.KindPush, TaskID: *id})
 		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: *id, Details: map[string]any{"pushed": true}}, ExitOK)
 	case "sync":
 		behind, err := gitgov.Sync(root, *id)
@@ -107,6 +138,11 @@ func cmdGit(opts options, args []string, stdout, stderr io.Writer) int {
 		}
 		return emit(stdout, stderr, opts, Result{OK: true, Command: "git", TaskID: *id, Details: map[string]any{"cleanup": msg}}, ExitOK)
 	case "worktree":
+		if cfg.Git.WorktreePolicy == "reuse" {
+			return emit(stdout, stderr, opts, Result{
+				Command: "git", ErrorCode: 3, Message: "worktree creation disabled by git.worktree_policy=reuse",
+			}, 3)
+		}
 		path, err := gitgov.Worktree(root, *id, *slug)
 		if err != nil {
 			return failGit(stdout, stderr, opts, "git", err)

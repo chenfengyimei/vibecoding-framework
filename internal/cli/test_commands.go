@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/chenfengyimei/vibecoding-framework/internal/config"
 	"github.com/chenfengyimei/vibecoding-framework/internal/git"
 	"github.com/chenfengyimei/vibecoding-framework/internal/intelligence"
 	vtesting "github.com/chenfengyimei/vibecoding-framework/internal/testing"
@@ -25,6 +26,19 @@ func changedPaths(root string) []string {
 		paths = append(paths, f)
 	}
 	return paths
+}
+
+// failTest 区分资源锁占用（8）与重复重试纪律违规（9），其余按通用分类。
+func failTest(stdout, stderr io.Writer, opts options, err error) int {
+	code := classify(err)
+	msg := strings.ToLower(err.Error())
+	switch {
+	case strings.Contains(msg, "lock busy"):
+		code = 8
+	case strings.Contains(msg, "max_retries_same_command"):
+		code = 9
+	}
+	return emit(stdout, stderr, opts, Result{Command: "test", ErrorCode: code, Message: err.Error()}, code)
 }
 
 func cmdTest(opts options, args []string, stdout, stderr io.Writer) int {
@@ -70,13 +84,24 @@ func cmdTest(opts options, args []string, stdout, stderr io.Writer) int {
 		if *command == "" {
 			return emit(stdout, stderr, opts, Result{Command: "test", ErrorCode: ExitUsage, Message: "--command required"}, ExitUsage)
 		}
+		cfg, _, err := config.Load(root)
+		if err != nil {
+			return fail(stdout, stderr, opts, "test", err)
+		}
+		// SPEC §9：测试单位是完整逻辑任务。批量模式下拒绝无任务归属的临时测试。
+		if cfg.Testing.RunAfterChangeBatch && *id == "" {
+			return emit(stdout, stderr, opts, Result{
+				Command: "test", ErrorCode: ExitUsage, Message: "--task required when testing.run_after_change_batch is true",
+				NextAction: "Attribute the run to a task, or set testing.run_after_change_batch=false.",
+			}, ExitUsage)
+		}
 		lvl := *level
 		if lvl == "" {
 			lvl = vtesting.L1
 		}
 		ev, err := vtesting.Run(root, *id, *command, *scope, lvl, changedPaths(root), nil, nil, time.Duration(opts.timeout)*time.Second)
 		if err != nil {
-			return fail(stdout, stderr, opts, "test", err)
+			return failTest(stdout, stderr, opts, err)
 		}
 		code := ExitOK
 		if ev.ExitCode != 0 {

@@ -9,10 +9,12 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 
 	"github.com/chenfengyimei/vibecoding-framework/internal/bootstrap"
 	"github.com/chenfengyimei/vibecoding-framework/internal/config"
+	"github.com/chenfengyimei/vibecoding-framework/internal/efficiency"
 	"github.com/chenfengyimei/vibecoding-framework/internal/git"
 	"github.com/chenfengyimei/vibecoding-framework/internal/intelligence"
 	"github.com/chenfengyimei/vibecoding-framework/internal/platform"
@@ -109,10 +111,17 @@ func cmdScan(opts options, args []string, stdout, stderr io.Writer) int {
 	if resourcesFS == nil {
 		return emit(stdout, stderr, opts, Result{Command: "scan", ErrorCode: ExitInternal, Message: "resources not loaded"}, ExitInternal)
 	}
-	idx, reused, err := intelligence.Scan(projectRoot(opts), resourcesFS, intelligence.Options{Full: *full})
+	root := projectRoot(opts)
+	cfg, _, err := config.Load(root)
 	if err != nil {
 		return fail(stdout, stderr, opts, "scan", err)
 	}
+	fullScan := *full || !cfg.Efficiency.IncrementalProjectScan
+	idx, reused, err := intelligence.Scan(root, resourcesFS, intelligence.Options{Full: fullScan})
+	if err != nil {
+		return fail(stdout, stderr, opts, "scan", err)
+	}
+	efficiency.Record(root, efficiency.Event{Kind: efficiency.KindScan, Detail: "full=" + strconv.FormatBool(fullScan) + " reused=" + strconv.FormatBool(reused)})
 	langs := make([]string, 0, len(idx.Stack))
 	for _, s := range idx.Stack {
 		langs = append(langs, s.Language)

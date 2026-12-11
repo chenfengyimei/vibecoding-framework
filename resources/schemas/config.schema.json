@@ -55,7 +55,7 @@
       "required": ["max_parallel", "require_disjoint_paths"],
       "properties": {
         "max_parallel": { "type": "integer", "minimum": 1, "maximum": 2, "description": "默认并行 Agent ≤ 2。" },
-        "require_disjoint_paths": { "type": "boolean" }
+        "require_disjoint_paths": { "type": "boolean", "const": true, "description": "反向安全底线：路径隔离不可关闭；置 false 会被钳回 true 并告警。" }
       }
     },
     "efficiency": {
@@ -72,7 +72,7 @@
       "additionalProperties": false,
       "required": ["allow_dependency_additions", "allow_production_commands", "allow_external_publish"],
       "properties": {
-        "allow_dependency_additions": { "type": "boolean", "description": "默认 false；新增依赖须按项目策略审批，project.json 只能收紧。" },
+        "allow_dependency_additions": { "type": "boolean", "description": "项目策略开关，默认 false。新增依赖是常规工程动作，可由项目显式授权为 true（guard check --op add-dependency 读取此键）；生产命令与外部发布不同，属硬底线不可放宽。" },
         "allow_production_commands": { "type": "boolean", "const": false, "description": "安全底线：禁止擅自执行生产命令。" },
         "allow_external_publish": { "type": "boolean", "const": false, "description": "安全底线：禁止未授权外部发布。" }
       }

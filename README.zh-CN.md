@@ -16,15 +16,19 @@
 - **智能测试**：L0–L4 分级、影响分析、缓存键复用、证据落盘。
 - **安全升级**：MANIFEST + SHA-256、冲突报告、备份与回滚，不覆盖项目数据。
 
-## 快速开始（预发布）
+## 快速开始
 
 ```bash
 # 从 Releases 下载对应平台二进制，然后：
 cd 你的项目
 vcf init
+vcf hooks install          # 启用 Git 层门禁（不覆盖已有钩子）
+vcf acceptance --suite all # 自检治理机制是否真的生效
 ```
 
 VCF 会创建 `.vibecoding/` 并在 `AGENTS.md` 中维护专属区块。启动 Agent 即可开始开发。
+
+**本地钩子不等于远程分支保护**：钩子可被 `--no-verify` 绕过，受保护分支的最终防线须在远程仓库配置。
 
 不安装 CLI 时，可解压规则包 `vcf-rules-vX.Y.Z.zip` 使用纯规则模式（能力降级，见规格书）。
 
@@ -38,7 +42,9 @@ VCF 会创建 `.vibecoding/` 并在 `AGENTS.md` 中维护专属区块。启动 A
 
 ## 状态
 
-V1.0 里程碑 M0–M8 已实现，CI 四平台全绿，GATE-01..12 全部通过。**v1.0.1 已发布**：六平台二进制、模式 B 规则包与 `SHA256SUMS` 见 [Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.1)；发布流水线的干净环境验证（无 Go/Python/Node）已通过。规则内容与 1.0.0 相同，无需迁移；但 1.0.1 修的是二进制里的退出码契约，升级须替换可执行文件，不能只跑 `vcf update`。详见 [CHANGELOG.md](CHANGELOG.md) 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
+V1.0 里程碑 M0–M8 已实现，**当前已发布版本为 v1.0.1**：六平台二进制、模式 B 规则包与 `SHA256SUMS` 见 [Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.1)。规则内容与 1.0.0 相同，无需迁移；但 1.0.1 修的是二进制里的退出码契约，升级须替换可执行文件，不能只跑 `vcf update`。
+
+**M9（v1.1.0）已实现，尚未发布。** 它补上了按规格逐项核对实现时发现的三个缺口：配置键可设置会校验却无人读取、安全底线只在 Agent 自愿调用 CLI 时生效、SPEC 要求的 S08 效率报告完全缺失。新增 `vcf hooks`（Git 层强制，已用真实 `git commit` 验证被拦下）、`vcf efficiency`（真实事件计数 + 跨进程并发闸门）、`vcf audit`（终局质量审计，结论由缺陷与证据数据推导，不可声明）。详见 [CHANGELOG.md](CHANGELOG.md) 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
 
 ## 仓库导航
 

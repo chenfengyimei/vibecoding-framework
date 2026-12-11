@@ -27,7 +27,7 @@ User-Project/
    ├─ README.md VERSION MANIFEST.json .gitignore
    ├─ core/ adapters/ templates/ schemas/ toolchains/ config/
    ├─ project/         知识中心
-   ├─ state/           tasks/ integrations/ reports/ archive/ WORKBOARD.md
+   ├─ state/           tasks/ integrations/ reports/ archive/ audits/ WORKBOARD.md
    ├─ runtime/         cache/ locks/ logs/ temporary/ backups/ downloads（不提交）
    └─ bin/             可选本地 CLI（不提交）
 ```

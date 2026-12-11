@@ -37,6 +37,21 @@ func Check(op string, cfg config.Config) Decision {
 		return Decision{Reason: "rewriting shared history is forbidden"}
 	case "push-protected":
 		return Decision{Reason: "pushing protected branches is not allowed by default"}
+	case "add-dependency":
+		if cfg.Security.AllowDependencyAdditions {
+			return Decision{Allowed: true}
+		}
+		return Decision{Reason: "adding dependencies requires security.allow_dependency_additions"}
+	case "production-command":
+		if cfg.Security.AllowProductionCommands {
+			return Decision{Allowed: true}
+		}
+		return Decision{Reason: "production commands are forbidden by safety floor"}
+	case "external-publish":
+		if cfg.Security.AllowExternalPublish {
+			return Decision{Allowed: true}
+		}
+		return Decision{Reason: "external publish is forbidden by safety floor"}
 	default:
 		return Decision{Allowed: true}
 	}

@@ -16,6 +16,7 @@ import (
 	"github.com/chenfengyimei/vibecoding-framework/internal/config"
 	"github.com/chenfengyimei/vibecoding-framework/internal/git"
 	"github.com/chenfengyimei/vibecoding-framework/internal/platform"
+	"github.com/chenfengyimei/vibecoding-framework/internal/quality"
 	"github.com/chenfengyimei/vibecoding-framework/internal/task"
 	"github.com/chenfengyimei/vibecoding-framework/internal/validation"
 	"github.com/chenfengyimei/vibecoding-framework/internal/workspace"
@@ -42,7 +43,7 @@ type Report struct {
 }
 
 // Suites 是可用套件。
-var Suites = []string{"smoke", "git", "tasks", "upgrade", "behavior", "all"}
+var Suites = []string{"smoke", "git", "tasks", "upgrade", "governance", "behavior", "all"}
 
 func validSuite(s string) bool {
 	for _, x := range Suites {
@@ -220,6 +221,59 @@ func behavior() []Case {
 	return cs
 }
 
+// governance 判定治理机制是否真的在这个项目里生效，而不只是规则文件存在。
+func governance(root string) []Case {
+	var cs []Case
+	if git.IsRepo(root) {
+		rep, err := git.HookStatus(root)
+		var missing []string
+		if err != nil {
+			missing = append(missing, err.Error())
+		} else {
+			for _, h := range rep.Hooks {
+				if h.State != "vcf" {
+					missing = append(missing, h.Name+"="+h.State)
+				}
+			}
+		}
+		// 安装钩子是显式加固动作，init 不隐式写入用户的 git 钩子目录。
+		// 未安装因此记为待办（Manual），不阻塞就绪判定，但必须显式提示。
+		c := Case{ID: "GV01", Suite: "governance", Name: "本地 Git 钩子门禁已安装", OK: len(missing) == 0}
+		if len(missing) > 0 {
+			c.Manual = true
+			c.Message = strings.Join(missing, ",") + "；运行 vcf hooks install 启用（已有自有钩子需自行链接 vcf hooks run）"
+		}
+		cs = append(cs, c)
+	} else {
+		cs = append(cs, Case{ID: "GV01", Suite: "governance", Name: "本地 Git 钩子门禁已安装", OK: true,
+			Message: "非 Git 仓库，跳过"})
+	}
+
+	cfg, warnings, err := config.Load(root)
+	cs = append(cs, Case{ID: "GV02", Suite: "governance", Name: "安全底线与隔离底线未被放宽",
+		OK: err == nil && len(warnings) == 0 && cfg.Agents.RequireDisjointPaths &&
+			!cfg.Git.AllowForcePush && !cfg.Git.AllowResetHard && !cfg.Git.DeleteMergedBranches,
+		Message: strings.Join(warnings, ",")})
+
+	cs = append(cs, Case{ID: "GV03", Suite: "governance", Name: "并发上限有效",
+		OK: err == nil && cfg.Agents.MaxParallel >= 1 && cfg.Testing.MaxParallelTests >= 1 && cfg.Efficiency.MaxParallelBuilds >= 1})
+
+	audits, _ := quality.List(root)
+	var failing []string
+	for _, id := range audits {
+		a, err := quality.Load(root, id)
+		if err != nil {
+			continue
+		}
+		if v := a.Evaluate(); v.Result == quality.VerdictFail {
+			failing = append(failing, id)
+		}
+	}
+	cs = append(cs, Case{ID: "GV04", Suite: "governance", Name: "无未闭环 P0/P1 的审计", OK: len(failing) == 0,
+		Message: strings.Join(failing, ",")})
+	return cs
+}
+
 // Run 执行套件；record 为 true 时把证据写入 state/reports/acceptance/<时间戳>/。
 func Run(root, suite string, record bool) (*Report, error) {
 	if !validSuite(suite) {
@@ -239,6 +293,8 @@ func Run(root, suite string, record bool) (*Report, error) {
 			cs = append(cs, tasksSuite(root)...)
 		case "upgrade":
 			cs = append(cs, upgradeSuite(root)...)
+		case "governance":
+			cs = append(cs, governance(root)...)
 		case "behavior":
 			cs = append(cs, behavior()...)
 		}

@@ -16,13 +16,19 @@ You do not need to install Go or Python. You do not need to manage Git yourself.
 # Download the binary for your platform from Releases, then:
 cd your-project
 vcf init
+vcf hooks install          # enable the Git-level gate (never overwrites existing hooks)
+vcf acceptance --suite all # verify the governance mechanisms are actually in effect
 ```
 
 VCF creates `.vibecoding/` and a managed block in `AGENTS.md`. Start your agent and begin development.
 
+**Local hooks are not remote branch protection.** Hooks can be bypassed with `--no-verify`; the final defence for protected branches must be configured on the remote.
+
 ## Status
 
-V1.0 milestones M0-M8 are implemented, CI is green on all four platforms, and GATE-01..12 all pass. **v1.0.1 is released**: six-platform binaries, the mode-B rules package, and `SHA256SUMS` are on [Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.1), and the clean-environment check (no Go/Python/Node) passed in the release pipeline. Rules are unchanged from 1.0.0, so no migration — but 1.0.1 fixes exit-code contract violations in the binary, so replace the executable rather than only running `vcf update`. See [CHANGELOG.md](CHANGELOG.md) and [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md).
+V1.0 milestones M0-M8 are implemented and **v1.0.1 is the current published release**: six-platform binaries, the mode-B rules package, and `SHA256SUMS` are on [Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.1). Rules are unchanged from 1.0.0, so no migration — but 1.0.1 fixes exit-code contract violations in the binary, so replace the executable rather than only running `vcf update`.
+
+**M9 (v1.1.0) is implemented but not yet released.** It closes three gaps found by auditing the implementation against the spec: config keys that were validated and persisted but never read, a safety floor that only applied when the agent chose to call the CLI, and the missing S08 efficiency report. It adds `vcf hooks` (Git-level enforcement, verified against a real `git commit`), `vcf efficiency` (real event counters plus cross-process concurrency gates), and `vcf audit` (final quality audit whose verdict is derived from defect and evidence data, never asserted). See [CHANGELOG.md](CHANGELOG.md) and [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md).
 
 ## Repository navigation
 

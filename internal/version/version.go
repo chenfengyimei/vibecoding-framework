@@ -2,6 +2,6 @@
 package version
 
 const (
-	CLI   = "1.0.1"
-	Rules = "1.0.1"
+	CLI   = "1.1.0"
+	Rules = "1.1.0"
 )

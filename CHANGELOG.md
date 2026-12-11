@@ -6,6 +6,46 @@
 
 暂无未发布变更。
 
+## [1.1.0] - 2026-12-11
+
+治理能力补完。CLI 与规则版本均为 `1.1.0`，状态 schema 仍为 `1`，无迁移。新增 `vcf hooks`、`vcf efficiency`、`vcf audit` 三个命令与 `acceptance --suite governance`；既有命令面与退出码语义不变（8 的含义扩展到资源名额占满）。
+
+**开发已完成，尚未发布。** 待接入真实大型项目验证后再打 tag。
+
+### Fixed
+- **配置大面积空转（SPEC §11/§16 违规）**：24 个配置键中只有 4 个真正驱动行为，其余可设置、会校验、会落盘，却没有任何代码读取。`internal/task`、`internal/testing`、`internal/collaboration`、`internal/intelligence` 四个包完全不读配置。这与 1.0.0 删除假参数时确立的原则冲突——保留假契约比不提供更具误导性。本版逐项接线并补「改配置 → 行为改变」断言：
+  - `tasks.default_level` → `task new` 默认等级（此前硬编码 `standard`）
+  - `tasks.lease_minutes` → `lease`/`collab claim` 默认租约（此前硬编码 `120`）
+  - `tasks.checkpoint_on_phase_end` → 阶段收尾状态自动写检查点
+  - `testing.allow_result_reuse` → 真正禁用缓存复用
+  - `testing.max_retries_same_command` → 同一代码+命令重复失败超限返回 9，源码变化后计数自然重置
+  - `testing.run_after_change_batch` → 批量模式下 `test run` 必须带 `--task`
+  - `git.enabled` → 关闭时拒绝治理操作，只读 `status` 不受影响
+  - `git.worktree_policy` → `isolated` 时 `git start` 连带建 worktree，`reuse` 时拒绝创建；非法取值验证失败
+  - `git.auto_push_task_branches` → 提交后自动推送，推送失败不影响本地提交
+  - `git.auto_integrate` → 门禁通过后自动合并，关闭时只出裁决
+  - `efficiency.incremental_project_scan` → 关闭时 `scan` 强制全量
+  - `agents.max_parallel` → 认领任务时占用具名名额，跨进程强制
+  - `security.allow_dependency_additions`/`allow_production_commands`/`allow_external_publish` → `guard check` 新增对应 op 并读取配置
+- **`agents.require_disjoint_paths` 可被关闭**：路径隔离是安全底线，此前置 false 会被接受。新增反向底线 `security.SafetyFloorTrueKeys`，`Load`/`SetProjectOverride`/`Validate` 三处一致钳回 true 并告警。
+- **`vcf lease acquire` 绕过并行 Agent 上限**：`lease` 与 `collab claim` 都建立所有权，但只有后者占名额，换用 `lease` 即可超限。两条路径改为共用同一份名额，续期不额外占用，释放时归还。
+- **JSON Schema 与 Go 校验是两套契约**：`worktree_policy` Schema 声明 `auto|reuse|isolated`，Go 无校验；`agents.max_parallel` Schema 上界 2、`max_retries_same_command` 上界 1，Go 只校验下界。以 Schema 为准对齐，并新增 `schema_consistency_test.go` 直接读 Schema 逐值核对（已用放宽 Go 上界的注入验证会失败）。
+- **`config.SetProjectOverride` 硬编码 `schema_version=1`**：改用 `persistence.CurrentSchemaVersion`，避免 schema 升版时写出过期版本号。
+
+### Added
+- **`vcf hooks install|uninstall|status`（SPEC §8.8）**：把安全底线从「Agent 自愿调用 CLI」变成 Git 层强制。pre-commit 拒绝受保护分支提交与暂存密钥；commit-msg 只在任务分支上要求任务 ID；pre-push 拒绝受保护分支推送、删远程分支与非快进推送。判定逻辑在 CLI（`hooks run <name>`）以便测试覆盖，钩子文件只是薄壳。装在 `core.hooksPath` 或 Git common dir，多 worktree 共享。**已存在的非 VCF 钩子一律保留并报告，绝不覆盖**；卸载只删带 VCF 标记的文件；重复安装幂等。已用真实 `git commit` 验证被拦下。
+- **`internal/efficiency`（SPEC §11）**：工程事件追加到 `runtime/logs/events.jsonl`，`vcf efficiency report` 聚合真实计数（Agent 数、工具调用、测试/复用/重复、构建、提交、推送、扫描、耗时、阻塞、瓶颈），`--write` 追加到任务 REPORT.md。缓存命中不计重复，钩子触发不计工具调用。此前 SPEC 要求的 Deep 任务效率报告完全没有实现。
+- **跨进程资源闸门**：编号槽位用于重型测试/构建，具名名额用于并行 Agent，使 `max_parallel_*` 真正生效而非声明。占满返回 8；名额靠 TTL 过期回收，进程崩溃不会永久占用；持有者名收敛为安全文件名，防路径穿越。
+- **`internal/quality` 与 `vcf audit`（SPEC §13.5）**：终局质量审计。缺陷按 P0–P3 登记（位置、复现、预期、实际、根因、修复、回归），17 项验收清单覆盖功能/代码/安全/稳定性/发布且初始全部 `not_run`，三轮不同视角主动挖掘。结论由数据推导：**声称 fixed 但回归不是 pass 不算闭环，P0/P1 不接受风险豁免**，挖掘不足三轮自动降级。生成六份交付物，未记录内容显式标注。
+- **`acceptance --suite governance`**：判定治理机制是否真的在这个项目生效（钩子归属、安全与隔离底线、并发上限、审计阻塞）。未装钩子时 GV01 记为待办而非失败——安装是显式加固动作，`init` 不隐式写入用户 git 钩子目录。
+- `state/audits/` 目录与其八要素 README；`workspace.LockDir` 统一共享锁位置。
+- 规则层：BOOTSTRAP 增 12 步 Agent 启动协议与启动报告；MULTI_AGENT 增 17 种特殊情况的确定处理；GIT_GOVERNANCE 增本地钩子门禁与「本地钩子 ≠ 远程分支保护」三层区分；TOOL_EFFICIENCY 说明效率数据来源；QUALITY_ASSURANCE 增终局审计流程与分级。
+- SPEC 新增第十八章 C01–C10 / H01–H06 / E01–E05 / Q01–Q08 验收用例与 M9 里程碑；§16 明确「每个声明的配置键必须有读取方」。
+
+### Notes
+- 规则内容有变更（core/ 五份文件），升级到本版需 `vcf update` **并**替换可执行文件。
+- 本地钩子可被 `--no-verify` 绕过，也可能因缺少 CLI 失效；受保护分支的最终防线仍须由远程仓库权限提供。
+
 ## [1.0.1] - 2026-12-11
 
 退出码契约修复。CLI 与规则版本均为 `1.0.1`，状态 schema 仍为 `1`；规则内容与 1.0.0 相同，无迁移。
