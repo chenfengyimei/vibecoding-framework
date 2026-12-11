@@ -187,7 +187,7 @@
 | 跨平台 CI | **PASS** | run 48727918325（commit e6d8e32，含全部 M9 改动、隔离修复与发布前自验证的三项修复）：`test (ubuntu-latest)`、`test (windows-latest)`、`test (macos-15-intel)`、`test (macos-15)`、`cross-compile` 五个 job 全部 completed/success。此前 run 48709967576（b2c8050）、48711086639（7a687b0）、48711606560（5134b51）亦全绿。按 job 级判定，不按 run 级 conclusion |
 | 真实大型项目接入 | **PASS（合成大项目）** | 120 个 Go 文件 / 5 模块的合成仓库跑通 init→scan→hooks→task→git start→test plan/run（真实 `go test`）→commit→collab→efficiency→audit→validate→acceptance；`acceptance --suite all` 27 项自动用例全通过，6 项人工待办为 B01–B06。详见下节 |
 | 发布前自验证 | **PASS** | 又查出并修掉三项缺陷（技术栈误报、审计门禁可绕过、升级后审计目录缺 README），见下节 |
-| 发布 | 见 CHANGELOG 与 Releases | v1.1.0 |
+| 发布 | **PASS** | tag `v1.1.0` → commit `ca6ffea`；Release run 48728757605 三 job 全绿，8 个资产已发布并下载复核。见下「v1.1.0 发布记录」 |
 
 真机（Windows / Go 1.27.4 构建的 1.1.0 二进制）另行核实：受保护分支 `git commit` 被拦并透传原因；`audit` 登记 P1 → FAIL，标 fixed 不给回归 → 仍 FAIL，补 regression pass → 闭环；`lease_minutes=7` 得到精确 7 分钟租约；`lease acquire` 占名额后 `collab claim` 返回 8；`governance` 四项全绿。
 
@@ -223,6 +223,14 @@ run 48710599880（commit fb014ce）在 `test (ubuntu-latest)` 与 `test (windows
 同时修正 CLI 自身帮助的漂移：`acceptance` 的 `--suite` 列表漏了新增的 `governance`。
 
 闭环证据：修复提交 7a687b0 的 run 48711086639 五个 job 全部 success，此前失败的 ubuntu 与 windows 均恢复通过。`tests/README.md` 已把「测试不得依赖机器上的全局 git 配置」写成目录规则，避免同类缺陷再进来。
+
+### v1.1.0 发布记录
+
+- tag `v1.1.0` 指向 commit `ca6ffea`；`VERSION`/CLI/规则均为 `1.1.0`，状态 schema 仍为 `1`，无数据迁移。
+- 打 tag 前该 commit 的 CI run **48728379721** 五个 job 全绿。
+- Release run **48728757605** 三个 job 全部 success：`build`（六平台交叉编译 + 规则包 + SHA256SUMS）、`clean-env`（debian-slim 仅 git/unzip，断言无 go/python/node，跑完整生命周期与模式 B 校验）、`publish`（从 CHANGELOG 抽取说明并创建 Release）。**CHANGELOG 抽取路径这次是端到端实跑通过的**，不再是未验证项。
+- 发布物核实：8 个资产（六平台二进制 + `vcf-rules-v1.1.0.zip` + `SHA256SUMS`），非 draft、非 prerelease；说明正文 8609 字节、含三项修复、无「尚未发布」字样。
+- **下载回真实发布产物**再验一遍（不是本地构建）：`sha256sum -c` 对 windows 二进制与规则包均 OK；二进制报 `vcf 1.1.0 (rules 1.1.0, go1.23.12)`；三项修复在正式包里生效——go+Makefile 只识别 go、受保护分支提交被拒（6）、P0 改非法 severity 被拒（2）且判定仍 FAIL、`state/audits/README.md` 存在。登记未闭环 P0 时 GV04 正确报错，闭环后 governance 转全绿。
 
 ## 已知限制
 
