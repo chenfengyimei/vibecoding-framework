@@ -10,7 +10,7 @@
 - **Related**：[../CONTRIBUTING.md](../CONTRIBUTING.md)、[../docs/specification/SPEC.md](../docs/specification/SPEC.md)。
 
 当前已实现：
-- `integration/`：A01–A08、G01–G12、L01–L10、U01–U07 与备份保留、examples 九栈。
+- `integration/`：A01–A08、G01–G12、L01–L10、U01–U07 与备份保留、examples 九栈；`TestFrameworkDirectoryNavigation` 动态遍历仓库，强制 SPEC §21 的八要素 README（`vcf validate docs` 只覆盖用户项目的 `.vibecoding/`，管不到框架源码树）。
 - `e2e/`：`TestLifecycleWithBuiltBinary` 用真实编译产物跑 init→scan→task→git→checkpoint→integrate→validate→acceptance。
 - `compatibility/`：P01–P05（LF/slash 归一、Worktree 状态、同远程交接、归属路径匹配与敏感过滤、缓存环境隔离）。
 - 包内单测：`internal/task`（13×13 矩阵）、`internal/testing`（T01–T12）、`internal/collaboration`（M01–M07）、`internal/cli`（契约与退出码）、`internal/validation`、`internal/acceptance`、`scripts/packrules`。

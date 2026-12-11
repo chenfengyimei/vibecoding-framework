@@ -40,6 +40,17 @@ VCF 会创建 `.vibecoding/` 并在 `AGENTS.md` 中维护专属区块。启动 A
 
 V1.0 里程碑 M0–M8 已实现，CI 四平台全绿，GATE-01..12 全部通过。**v1.0.1 已发布**：六平台二进制、模式 B 规则包与 `SHA256SUMS` 见 [Releases](https://github.com/chenfengyimei/vibecoding-framework/releases/tag/v1.0.1)；发布流水线的干净环境验证（无 Go/Python/Node）已通过。规则内容与 1.0.0 相同，无需迁移；但 1.0.1 修的是二进制里的退出码契约，升级须替换可执行文件，不能只跑 `vcf update`。详见 [CHANGELOG.md](CHANGELOG.md) 与 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
 
+## 仓库导航
+
+- **Purpose**：VCF 引擎、规则与规格的源码仓库，不是用户项目。
+- **Responsibilities**：构建 `vcf` 二进制、发布内嵌规则、定义 CLI 契约、证明发布门禁。
+- **Structure**：`cmd/` 入口、`internal/` 引擎、`resources/` 内嵌规则、`docs/` 规格与架构、`tests/` 验收套件、`examples/` 九栈样本、`scripts/` 构建期工具、`.github/` 流水线。
+- **Entry Points**：[docs/specification/SPEC.md](docs/specification/SPEC.md) 是唯一基线；[docs/cli/CLI.md](docs/cli/CLI.md) 是契约；[AGENTS.md](AGENTS.md) 约束在本仓库内的工作。
+- **Dependencies**：运行时仅 Go 标准库；目标机器需 git。无 Python/Node 层。
+- **Ownership**：框架。用户项目的 `.vibecoding/` 与 `AGENTS.md` 由 `vcf init` 生成，与本目录树无关。
+- **Rules**：每个主要目录含八要素 README（由 `tests/integration` 导航测试强制）；所有写入可审计可回滚；安全底线编译进二进制，配置只能收紧。
+- **Related**：[CONTRIBUTING.md](CONTRIBUTING.md)、[docs/architecture/README.md](docs/architecture/README.md)、[docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
+
 ## 许可证
 
 [MIT](LICENSE)

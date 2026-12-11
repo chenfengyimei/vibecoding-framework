@@ -115,6 +115,16 @@
   - `update apply --release v1.0.0` 升级成功、`validate` 通过、返回备份 ID；`update rollback --backup-id <id>` 恢复原版本，项目数据未动。
   - 已发布规则包在 Windows 解压后 `validate docs` / `validate config` 均 ok，`VERSION` 为 `1.0.0`，无 `bin/`、无 CRLF。
 
+## 发布后复核发现的规格违规（已修复）
+
+**§21 目录导航**：规格要求「框架源码与 `.vibecoding/` 每个主要目录必须含 README.md，八要素」。1.0.1 发布后逐目录核对发现 **10 个目录缺 README**（docs/specification、docs/cli、docs/configuration、docs/decisions、scripts/packrules、tests/integration、tests/e2e、tests/compatibility、tests/fixtures、.github），另有 **4 个已有 README 不含八要素**（仓库根、docs/architecture、docs/getting-started、docs/release/evidence/raw）。
+
+根因不是疏忽而是**检查范围缺口**：`vcf validate docs` 的目录清单硬编码为 `.vibecoding/` 下的子目录，从不扫框架源码树。框架把导航规则写进规格与 AGENTS.md，却没有任何自动检查约束自己，于是 GATE-01/§21 的 PASS 在这一项上是虚的——正是第十九章禁止的「用文档完成度代替功能完成度」。
+
+处置：补齐 14 份 README；新增 `TestFrameworkDirectoryNavigation` **动态遍历**仓库（而非维护目录清单），新增目录自动纳入检查。豁免仅限叶子 Go 包（`internal/*`、`cmd/vcf`）、adapter 变体、`.github/workflows` 与样本项目子树（`examples/*`、`tests/fixtures/*`，它们 stand-in 用户项目）。该测试已用「新建无 README 目录」与「抹掉八要素」两种注入验证会失败，不是空跑。
+
+同时修正两处文档虚假声明：`docs/architecture/README.md` 原称「`vcf validate docs` 检查一致性」（实际不检查本目录）；`docs/getting-started` 与根 README 仍写「预发布」。
+
 ## 行为验收暴露的缺陷（均已修复并加回归测试）
 
 1. monorepo 仅凭单个 `go.mod` 命中，单模块项目混入 pnpm/turbo/nx/cargo 命令。

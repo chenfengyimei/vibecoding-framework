@@ -1,5 +1,14 @@
 # 原始取证记录
 
+- **Purpose**：保存 B01–B06 的原始执行输出，使上层十节报告可被独立审计复核。
+- **Responsibilities**：逐条命令与完整 JSON、退出码、测试证据、git 事实、固定 setup 与执行脚本。
+- **Structure**：`B0x-*.jsonl/json/txt`、`setup.sh`、`run-b456.sh`（见下表）。
+- **Entry Points**：先看 [../README.md](../README.md) 的逐例报告，再回本目录核对原始输出。
+- **Dependencies**：`tests/fixtures/behavior-go/`、构建出的 `vcf` 二进制。
+- **Ownership**：框架。一经归档不改写。
+- **Rules**：只记录实际发生的事实，失败、被拒绝的集成、BLOCKED 任务一律按原样保留，不美化；临时路径与时间戳属本轮环境，不是产品行为；模拟条件必须写明。
+- **Related**：[../README.md](../README.md)、[../../BEHAVIOR_ACCEPTANCE.md](../../BEHAVIOR_ACCEPTANCE.md)、[../../GATE_MATRIX.md](../../GATE_MATRIX.md)。
+
 本目录是 B01–B06 的**原始执行记录**，与上层十节报告一一对应，供审计复核。
 
 | 文件 | 内容 |
