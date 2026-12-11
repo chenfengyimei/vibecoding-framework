@@ -232,7 +232,7 @@ Commands:
   config    get|set|validate 配置（--key --value）
   validate  config|docs|repo|task|all 统一验证引擎
   update    check|apply|rollback 框架升级与回滚（--source --backup-id）
-  acceptance --suite smoke|git|tasks|upgrade|behavior|all [--record] 自动化验收
+  acceptance --suite smoke|git|tasks|upgrade|governance|behavior|all [--record] 自动化验收
   self      path|install-local 本地二进制管理
 
 Global flags:

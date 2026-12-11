@@ -192,6 +192,16 @@
 
 补齐过程中又发现并修掉两项：`vcf lease acquire` 建立所有权却不占并行名额（换命令即可绕过上限）；JSON Schema 与 Go 校验在 `worktree_policy` 枚举和两处数值上界上不一致。两者都已加断言，后者的一致性测试已用注入验证不是空跑。
 
+### CI 暴露的测试隔离缺陷（已修复）
+
+run 48710599880（commit fb014ce）在 `test (ubuntu-latest)` 与 `test (windows-latest)` 失败，两项均为新增的 `TestAutoPushTaskBranchesDrivesCommit`、`TestAutoIntegrateDrivesIntegrator`；macOS 两个 job 与 cross-compile 通过。
+
+根因不是引擎缺陷而是**测试依赖环境**：两个新测试没在临时仓库里设置 `user.name`/`user.email`，依赖机器上的全局 git 配置。CI 的 ubuntu/windows 镜像没有该配置，`gitgov.Commit` 失败，表现为「没东西可推」与「工作区永远脏」，而不是直白的身份错误。macOS 镜像恰好配了身份，因此掩盖了问题——**部分平台通过不代表测试是自洽的**。
+
+处置：新增 `gitIdentity` 在仓库内设置身份；提交断言改为显式检查退出码，让后续失败直接指向提交而不是下游症状。并已在本地用 `GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null` 且清空 author/committer 环境变量的「无身份」环境跑**全量** `go test ./... -count=1`，全绿——比只修这两个更能覆盖同类问题。
+
+同时修正 CLI 自身帮助的漂移：`acceptance` 的 `--suite` 列表漏了新增的 `governance`。
+
 ## 已知限制
 
 - `vcf update --release` 只做规则包 SHA-256 校验与文件分类，不做 CLI 二进制自升级；二进制需按 [INSTALL.md](INSTALL.md) 手工替换。

@@ -6,7 +6,7 @@
 - **Entry Points**：`go test ./...`。
 - **Dependencies**：internal 各包与 resources。
 - **Ownership**：框架。
-- **Rules**：集成测试用临时目录与本地 bare 仓库，不触碰真实项目；不跳过测试、不放宽断言。
+- **Rules**：集成测试用临时目录与本地 bare 仓库，不触碰真实项目；不跳过测试、不放宽断言；**测试不得依赖机器上的全局 git 配置**——需要提交身份的仓库必须在仓库内 `git config user.name/user.email`（见 `gitIdentity`、`initRepo`）。CI 的 ubuntu/windows 镜像没有全局身份，macOS 有，只靠本机通过会掩盖问题。
 - **Related**：[../CONTRIBUTING.md](../CONTRIBUTING.md)、[../docs/specification/SPEC.md](../docs/specification/SPEC.md)。
 
 当前已实现：

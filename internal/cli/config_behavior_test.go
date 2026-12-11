@@ -9,6 +9,15 @@ import (
 	"time"
 )
 
+// gitIdentity 在仓库内设置提交身份。测试不得依赖机器上的全局 git 配置：
+// CI 机器可能没有 user.name/user.email，届时 gitgov.Commit 会失败，
+// 表现为"没东西可推"或"工作区永远脏"，而不是直白的身份错误。
+func gitIdentity(t *testing.T, dir string) {
+	t.Helper()
+	gitRun(t, dir, "config", "user.email", "t@example.com")
+	gitRun(t, dir, "config", "user.name", "t")
+}
+
 func gitRun(t *testing.T, dir string, args ...string) {
 	t.Helper()
 	if !gitOK(dir, args...) {
@@ -312,6 +321,7 @@ func TestAutoPushTaskBranchesDrivesCommit(t *testing.T) {
 	remote := filepath.Join(t.TempDir(), "remote.git")
 	gitRun(t, "", "init", "--bare", "-b", "main", remote)
 	runJSON(t, "init", "--project", root, "--git-init", "--json")
+	gitIdentity(t, root)
 	gitRun(t, root, "remote", "add", "origin", remote)
 	if err := os.WriteFile(filepath.Join(root, "a.txt"), []byte("a\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -329,7 +339,10 @@ func TestAutoPushTaskBranchesDrivesCommit(t *testing.T) {
 	}
 
 	runJSON(t, "config", "set", "--key", "git.auto_push_task_branches", "--value", "false", "--project", root, "--json")
-	c, _ := runJSON(t, "git", "commit", "--task", id, "--message", "feat: b", "--project", root, "--json")
+	c, code := runJSON(t, "git", "commit", "--task", id, "--message", "feat: b", "--project", root, "--json")
+	if code != ExitOK {
+		t.Fatalf("commit failed: %+v", c)
+	}
 	if c.Details["pushed"] == true {
 		t.Fatal("auto_push=false 仍自动推送")
 	}
@@ -341,7 +354,10 @@ func TestAutoPushTaskBranchesDrivesCommit(t *testing.T) {
 		t.Fatal(err)
 	}
 	runJSON(t, "config", "set", "--key", "git.auto_push_task_branches", "--value", "true", "--project", root, "--json")
-	c, _ = runJSON(t, "git", "commit", "--task", id, "--message", "feat: b2", "--project", root, "--json")
+	c, code = runJSON(t, "git", "commit", "--task", id, "--message", "feat: b2", "--project", root, "--json")
+	if code != ExitOK {
+		t.Fatalf("second commit failed: %+v", c)
+	}
 	if c.Details["pushed"] != true {
 		t.Fatalf("auto_push=true 未自动推送: %v", c.Details)
 	}
@@ -352,6 +368,7 @@ func TestAutoPushTaskBranchesDrivesCommit(t *testing.T) {
 func TestAutoIntegrateDrivesIntegrator(t *testing.T) {
 	root := t.TempDir()
 	runJSON(t, "init", "--project", root, "--git-init", "--json")
+	gitIdentity(t, root)
 	if err := os.WriteFile(filepath.Join(root, "a.txt"), []byte("a\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -366,7 +383,9 @@ func TestAutoIntegrateDrivesIntegrator(t *testing.T) {
 		t.Fatal(err)
 	}
 	runJSON(t, "config", "set", "--key", "git.auto_push_task_branches", "--value", "false", "--project", root, "--json")
-	runJSON(t, "git", "commit", "--task", id, "--message", "feat: b", "--project", root, "--json")
+	if c, code := runJSON(t, "git", "commit", "--task", id, "--message", "feat: b", "--project", root, "--json"); code != ExitOK {
+		t.Fatalf("commit failed: %+v", c)
+	}
 	for _, s := range []string{"ANALYZING", "PLANNED", "READY", "IN_PROGRESS", "VALIDATING", "REVIEW"} {
 		if _, code := runJSON(t, "task", "transition", "--id", id, "--to", s, "--project", root, "--json"); code != ExitOK {
 			t.Fatalf("transition %s failed", s)
