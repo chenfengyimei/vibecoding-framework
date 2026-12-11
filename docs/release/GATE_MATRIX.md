@@ -184,7 +184,7 @@
 | Schema/Go 契约一致 | PASS | `internal/config/schema_consistency_test.go`，已用放宽 Go 上界注入验证会失败 |
 | 全量回归 | PASS | `go vet ./...` + `go test ./... -count=1`，22 个包 |
 | governance 现场套件 | PASS | 新项目 GV01 记为待办；装钩子后转机器通过（`TestGovernanceHooksCaseClearsAfterInstall`） |
-| 跨平台 CI | **PASS** | run 48709967576（commit b2c8050）：`test (ubuntu-latest)`、`test (windows-latest)`、`test (macos-15-intel)`、`test (macos-15)`、`cross-compile` 五个 job 全部 completed/success，步数 9/9/9/9/10。按 job 级判定，不按 run 级 conclusion |
+| 跨平台 CI | **PASS** | run 48711086639（commit 7a687b0，含全部 M9 改动与隔离修复）：`test (ubuntu-latest)`、`test (windows-latest)`、`test (macos-15-intel)`、`test (macos-15)`、`cross-compile` 五个 job 全部 completed/success，步数 9/9/9/9/10。首轮 run 48709967576（b2c8050）亦全绿。按 job 级判定，不按 run 级 conclusion |
 | 真实大型项目接入 | **未执行** | 待所有者接入验证 |
 | 发布 | **未执行** | v1.1.0 未打 tag、未发布 |
 
@@ -201,6 +201,8 @@ run 48710599880（commit fb014ce）在 `test (ubuntu-latest)` 与 `test (windows
 处置：新增 `gitIdentity` 在仓库内设置身份；提交断言改为显式检查退出码，让后续失败直接指向提交而不是下游症状。并已在本地用 `GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null` 且清空 author/committer 环境变量的「无身份」环境跑**全量** `go test ./... -count=1`，全绿——比只修这两个更能覆盖同类问题。
 
 同时修正 CLI 自身帮助的漂移：`acceptance` 的 `--suite` 列表漏了新增的 `governance`。
+
+闭环证据：修复提交 7a687b0 的 run 48711086639 五个 job 全部 success，此前失败的 ubuntu 与 windows 均恢复通过。`tests/README.md` 已把「测试不得依赖机器上的全局 git 配置」写成目录规则，避免同类缺陷再进来。
 
 ## 已知限制
 

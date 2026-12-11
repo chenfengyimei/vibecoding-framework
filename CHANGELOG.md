@@ -40,12 +40,12 @@
 - **`acceptance --suite governance`**：判定治理机制是否真的在这个项目生效（钩子归属、安全与隔离底线、并发上限、审计阻塞）。未装钩子时 GV01 记为待办而非失败——安装是显式加固动作，`init` 不隐式写入用户 git 钩子目录。
 - `state/audits/` 目录与其八要素 README；`workspace.LockDir` 统一共享锁位置。
 - 规则层：BOOTSTRAP 增 12 步 Agent 启动协议与启动报告；MULTI_AGENT 增 17 种特殊情况的确定处理；GIT_GOVERNANCE 增本地钩子门禁与「本地钩子 ≠ 远程分支保护」三层区分；TOOL_EFFICIENCY 说明效率数据来源；QUALITY_ASSURANCE 增终局审计流程与分级。
-- SPEC 新增第十八章 C01–C10 / H01–H06 / E01–E05 / Q01–Q08 验收用例与 M9 里程碑；§16 明确「每个声明的配置键必须有读取方」。
+- SPEC 新增第十八章 C01–C14 / H01–H06 / E01–E05 / Q01–Q08 验收用例与 M9 里程碑；§16 明确「每个声明的配置键必须有读取方」。
 
 ### Notes
 - 规则内容有变更（core/ 五份文件），升级到本版需 `vcf update` **并**替换可执行文件。
 - 本地钩子可被 `--no-verify` 绕过，也可能因缺少 CLI 失效；受保护分支的最终防线仍须由远程仓库权限提供。
-- 跨平台 CI 已核实：run 48709967576 五个 job（ubuntu / windows / macos-15-intel / macos-15 / cross-compile）全部成功。
+- 跨平台 CI 已核实：run 48711086639（commit 7a687b0）五个 job（ubuntu / windows / macos-15-intel / macos-15 / cross-compile）全部成功。中途 run 48710599880 曾在 ubuntu/windows 失败——两个新增 git 测试依赖机器全局 git 身份，已改为在临时仓库内设置身份；详见 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
 - SPEC 第十八章的 C/H/E/Q 验收 ID 与具体测试的对应表见 [tests/README.md](tests/README.md)，表中 64 个测试名已逐个核对存在。
 
 ## [1.0.1] - 2026-12-11
