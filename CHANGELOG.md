@@ -46,7 +46,8 @@
 ### Notes
 - 规则内容有变更（core/ 五份文件），升级到本版需 `vcf update` **并**替换可执行文件。
 - 本地钩子可被 `--no-verify` 绕过，也可能因缺少 CLI 失效；受保护分支的最终防线仍须由远程仓库权限提供。
-- 跨平台 CI 已核实：run 48711086639（commit 7a687b0）五个 job（ubuntu / windows / macos-15-intel / macos-15 / cross-compile）全部成功。中途 run 48710599880 曾在 ubuntu/windows 失败——两个新增 git 测试依赖机器全局 git 身份，已改为在临时仓库内设置身份；详见 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
+- 跨平台 CI 已核实：run 48727918325（commit e6d8e32）五个 job（ubuntu / windows / macos-15-intel / macos-15 / cross-compile）全部成功。中途 run 48710599880 曾在 ubuntu/windows 失败——两个新增 git 测试依赖机器全局 git 身份，已改为在临时仓库内设置身份；详见 [docs/release/GATE_MATRIX.md](docs/release/GATE_MATRIX.md)。
+- 发布前自验证用真实二进制在合成大型项目上跑完整生命周期，又查出并修掉三项缺陷（审计门禁可绕过、技术栈误报、升级后审计目录缺 README），详见 Fixed 与 GATE_MATRIX。
 - SPEC 第十八章的 C/H/E/Q 验收 ID 与具体测试的对应表见 [tests/README.md](tests/README.md)，表中 64 个测试名已逐个核对存在。
 
 ## [1.0.1] - 2026-12-11

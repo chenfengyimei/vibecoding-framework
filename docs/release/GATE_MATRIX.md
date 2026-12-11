@@ -184,7 +184,7 @@
 | Schema/Go 契约一致 | PASS | `internal/config/schema_consistency_test.go`，已用放宽 Go 上界注入验证会失败 |
 | 全量回归 | PASS | `go vet ./...` + `go test ./... -count=1`，22 个包 |
 | governance 现场套件 | PASS | 新项目 GV01 记为待办；装钩子后转机器通过（`TestGovernanceHooksCaseClearsAfterInstall`） |
-| 跨平台 CI | **PASS** | run 48711086639（commit 7a687b0，含全部 M9 改动与隔离修复）：`test (ubuntu-latest)`、`test (windows-latest)`、`test (macos-15-intel)`、`test (macos-15)`、`cross-compile` 五个 job 全部 completed/success，步数 9/9/9/9/10。首轮 run 48709967576（b2c8050）亦全绿。按 job 级判定，不按 run 级 conclusion |
+| 跨平台 CI | **PASS** | run 48727918325（commit e6d8e32，含全部 M9 改动、隔离修复与发布前自验证的三项修复）：`test (ubuntu-latest)`、`test (windows-latest)`、`test (macos-15-intel)`、`test (macos-15)`、`cross-compile` 五个 job 全部 completed/success。此前 run 48709967576（b2c8050）、48711086639（7a687b0）、48711606560（5134b51）亦全绿。按 job 级判定，不按 run 级 conclusion |
 | 真实大型项目接入 | **PASS（合成大项目）** | 120 个 Go 文件 / 5 模块的合成仓库跑通 init→scan→hooks→task→git start→test plan/run（真实 `go test`）→commit→collab→efficiency→audit→validate→acceptance；`acceptance --suite all` 27 项自动用例全通过，6 项人工待办为 B01–B06。详见下节 |
 | 发布前自验证 | **PASS** | 又查出并修掉三项缺陷（技术栈误报、审计门禁可绕过、升级后审计目录缺 README），见下节 |
 | 发布 | 见 CHANGELOG 与 Releases | v1.1.0 |
